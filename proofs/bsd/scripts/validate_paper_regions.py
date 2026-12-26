@@ -32,7 +32,7 @@ def main() -> None:
     paper = PAPER.read_text(encoding="utf-8")
     data = json.loads(DATA.read_text(encoding="utf-8"))
 
-    if regions.get("format") != "autoground.paper-claim-regions.v2":
+    if regions.get("format") != "autoground.paper-claim-regions.v3":
         fail("unexpected region format")
 
     truth_ids = set((data.get("truthNodes") or {}).keys())
@@ -58,6 +58,29 @@ def main() -> None:
 
     if "ratContext" not in decls:
         fail("missing ratContext theorem declaration")
+
+    default_lean = regions.get("defaultLeanFile")
+    if default_lean not in lean_files:
+        fail("defaultLeanFile must be one of leanFiles")
+
+    trust = regions.get("trustBoundary") or {}
+    for key in ("mathlibCommit", "permittedAxioms", "challengeFile", "comparatorConfig", "summary", "details"):
+        if key not in trust:
+            fail(f"trustBoundary missing {key}")
+    if not isinstance(trust.get("permittedAxioms"), list) or not trust["permittedAxioms"]:
+        fail("trustBoundary.permittedAxioms must be a non-empty list")
+    if not isinstance(trust.get("details"), list) or not trust["details"]:
+        fail("trustBoundary.details must be a non-empty list")
+
+    catalog = regions.get("bridgeCatalog") or {}
+    allowed_classes = {"definition", "classical", "analytic"}
+    reverse = regions.get("reverseAudit") or {}
+    clauses = reverse.get("clauses") or []
+    if not clauses:
+        fail("reverseAudit.clauses is required")
+    coverage = reverse.get("paperCoverage") or {}
+    if coverage.get("mappedClaims") != len(truth_ids) or coverage.get("totalClaims") != len(truth_ids):
+        fail("reverseAudit.paperCoverage must match the extracted claim count")
 
     for claim in claims:
         cid = claim["id"]
@@ -113,6 +136,8 @@ def main() -> None:
         for bridge in claim.get("bridges") or []:
             if bridge not in lean_nodes:
                 fail(f"{cid}: unknown bridge {bridge}")
+            if bridge not in catalog:
+                fail(f"{cid}: bridge {bridge} missing from bridgeCatalog")
         if not claim.get("bridgeNote"):
             fail(f"{cid}: bridgeNote is required")
 
@@ -133,7 +158,24 @@ def main() -> None:
             if bridge not in lean_nodes:
                 fail(f"{req['id']}: unknown bridge {bridge}")
 
+    for bridge_id, meta in catalog.items():
+        if bridge_id not in lean_nodes:
+            fail(f"bridgeCatalog unknown bridge {bridge_id}")
+        if meta.get("class") not in allowed_classes:
+            fail(f"bridgeCatalog {bridge_id} has invalid class")
+        if not meta.get("label"):
+            fail(f"bridgeCatalog {bridge_id} missing label")
+
+    for clause in clauses:
+        if not clause.get("id") or not clause.get("lean") or not clause.get("kind"):
+            fail("reverseAudit clause missing id, kind, or lean")
+        for cid in clause.get("claimIds") or []:
+            if cid not in truth_ids:
+                fail(f"reverseAudit {clause.get('id')}: unknown claim {cid}")
+
     for key, decl in decls.items():
+        if "gloss" in decl and (not isinstance(decl["gloss"], str) or not decl["gloss"].strip()):
+            fail(f"{key}: gloss must be a non-empty string")
         path = ROOT / decl["file"]
         if decl["file"] not in lean_files:
             fail(f"{key}: file {decl['file']} not listed in leanFiles")

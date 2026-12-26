@@ -1,9 +1,9 @@
 {
-  "format": "autoground.paper-claim-regions.v2",
+  "format": "autoground.paper-claim-regions.v3",
   "proofId": "bsd",
   "source": {
     "kind": "hardcoded",
-    "note": "Hand-placed BSD mappings for the paper-first explorer. Each claim separates theorem-entry bindings in BSD.lean from Mathlib definition bindings. Replace each claim's boxes with Jev box-question output later; keep htmlAnchor as the HTML paper binding."
+    "note": "Hand-placed BSD mappings for the paper-first explorer. Each claim separates theorem-entry bindings from Mathlib definition bindings. Glosses, reverse-audit clauses, trust-boundary facts, and bridge classes live in this file. Replace each claim's boxes with Jev box-question output later."
   },
   "coordinateSystem": {
     "kind": "normalized-page-box",
@@ -139,7 +139,8 @@
       "file": "lean/BSD.lean",
       "startLine": 28,
       "endLine": 33,
-      "label": "HasMeromorphicContinuation"
+      "label": "HasMeromorphicContinuation",
+      "gloss": "HasMeromorphicContinuation requires Meromorphic L and agreement with E.LSeries for Re(s) > 3/2. It does not itself prove that the L-series converges on that half-plane."
     },
     "WeierstrassCurve": {
       "file": "lean/mathlib/Weierstrass.lean",
@@ -151,13 +152,15 @@
       "file": "lean/mathlib/Weierstrass.lean",
       "startLine": 128,
       "endLine": 133,
-      "label": "WeierstrassCurve.Δ"
+      "label": "WeierstrassCurve.Δ",
+      "gloss": "Mathlib's WeierstrassCurve.Δ is the general discriminant. On y² = x³ + ax + b it equals −16(4a³ + 27b²), sixteen times the cubic discriminant used by Wiles."
     },
     "IsElliptic": {
       "file": "lean/mathlib/Weierstrass.lean",
       "startLine": 363,
       "endLine": 368,
-      "label": "IsElliptic"
+      "label": "IsElliptic",
+      "gloss": "IsElliptic asserts that the Weierstrass discriminant Δ is a unit. On a short model this Δ differs from the cubic discriminant by the factor 16."
     },
     "Affine": {
       "file": "lean/mathlib/Affine_Basic.lean",
@@ -187,13 +190,15 @@
       "file": "lean/mathlib/Affine_Point.lean",
       "startLine": 474,
       "endLine": 481,
-      "label": "Affine.Point"
+      "label": "Affine.Point",
+      "gloss": "Affine.Point always contains Point.zero, the point at infinity, together with nonsingular affine points Point.some x y h."
     },
     "PointZero": {
       "file": "lean/mathlib/Affine_Point.lean",
       "startLine": 608,
       "endLine": 615,
-      "label": "Point.zero"
+      "label": "Point.zero",
+      "gloss": "Point.zero is the unique point at infinity and the additive identity of the Affine.Point group."
     },
     "AddCommGroup": {
       "file": "lean/mathlib/Affine_Point.lean",
@@ -205,13 +210,15 @@
       "file": "lean/mathlib/Dimension_Basic.lean",
       "startLine": 53,
       "endLine": 69,
-      "label": "Module.rank"
+      "label": "Module.rank",
+      "gloss": "Module.rank is the supremum of the cardinalities of linearly independent subsets. The paper's rank r is the finite free rank after Mordell, not this cardinal in isolation."
     },
     "finrank": {
       "file": "lean/mathlib/Dimension_Finrank.lean",
       "startLine": 55,
       "endLine": 63,
-      "label": "Module.finrank"
+      "label": "Module.finrank",
+      "gloss": "Module.finrank is Cardinal.toNat of Module.rank, and Mathlib sets it to 0 when that supremum is infinite. Mordell's theorem is therefore load-bearing: without finite generation, finrank would not be the paper's rank r."
     },
     "minimal": {
       "file": "lean/mathlib/Reduction.lean",
@@ -235,7 +242,8 @@
       "file": "lean/mathlib/LFunction.lean",
       "startLine": 38,
       "endLine": 50,
-      "label": "localPolynomial"
+      "label": "localPolynomial",
+      "gloss": "localPolynomial is defined at every discrete valuation, including bad primes. Good reduction gives 1 − a T + q T²; split multiplicative, nonsplit multiplicative, and additive reduction give 1 − T, 1 + T, and 1. The residue cardinality q uses Nat.card, with junk value 0 if the residue field is infinite."
     },
     "localEulerFactor": {
       "file": "lean/mathlib/LFunction.lean",
@@ -247,19 +255,22 @@
       "file": "lean/mathlib/LFunction.lean",
       "startLine": 68,
       "endLine": 81,
-      "label": "LFunction"
+      "label": "LFunction",
+      "gloss": "WeierstrassCurve.LFunction takes the Euler product over all height-one prime ideals, including primes p | 2Δ. That is the complete L-series, not Wiles's incomplete product."
     },
     "curveLSeries": {
       "file": "lean/mathlib/LFunction.lean",
       "startLine": 83,
       "endLine": 85,
-      "label": "WeierstrassCurve.LSeries"
+      "label": "WeierstrassCurve.LSeries",
+      "gloss": "WeierstrassCurve.LSeries is the L-series of that complete Euler product, viewed as a function of s : ℂ."
     },
     "LSeries": {
       "file": "lean/mathlib/LSeries_Basic.lean",
       "startLine": 161,
       "endLine": 165,
-      "label": "LSeries"
+      "label": "LSeries",
+      "gloss": "LSeries is a tsum in s : ℂ. The definition itself does not prove convergence for Re(s) > 3/2."
     },
     "ofPowerSeries": {
       "file": "lean/mathlib/ArithmeticFunction_LFunction.lean",
@@ -277,19 +288,22 @@
       "file": "lean/mathlib/Meromorphic_Basic.lean",
       "startLine": 760,
       "endLine": 762,
-      "label": "Meromorphic"
+      "label": "Meromorphic",
+      "gloss": "Meromorphic L means MeromorphicAt L x for every x. This permits poles away from the point under discussion, unlike a holomorphic continuation to all of ℂ."
     },
     "meromorphicOrderAt": {
       "file": "lean/mathlib/Meromorphic_Order.lean",
       "startLine": 45,
       "endLine": 53,
-      "label": "meromorphicOrderAt"
+      "label": "meromorphicOrderAt",
+      "gloss": "If f is meromorphic at x, order n means f(z) = (z − x)^n g(z) with g analytic and g(x) ≠ 0, so a zero of order r has order +r. The order is ⊤ when f vanishes on a punctured neighbourhood. If f is not meromorphic at x, Mathlib uses the junk value 0."
     },
     "meromorphicOrderAt_eq_int_iff": {
       "file": "lean/mathlib/Meromorphic_Order.lean",
       "startLine": 95,
       "endLine": 99,
-      "label": "meromorphicOrderAt_eq_int_iff"
+      "label": "meromorphicOrderAt_eq_int_iff",
+      "gloss": "This lemma is the convention check: meromorphicOrderAt f x = n if and only if f factors as (z − x)^n times a non-vanishing analytic g near x."
     },
     "ratContext": {
       "file": "lean/BSD.lean",
@@ -1838,5 +1852,144 @@
       ],
       "bridgeNote": "The structure theorem and Mordell identify finrank with the free rank r in the paper's decomposition."
     }
-  ]
+  ],
+  "defaultLeanFile": "lean/BSD.lean",
+  "trustBoundary": {
+    "mathlibCommit": "d13f23b7",
+    "permittedAxioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "challengeFile": "lean/BSD.lean",
+    "comparatorConfig": "lean/BSD.json",
+    "summary": "Comparator checks the solution against BSD.lean using only propext, Classical.choice, and Quot.sound. BSD.lean itself is the challenge statement and ends in sorry.",
+    "details": [
+      "lean/BSD.json: challenge_module ComparatorChallenges.BSD, solution_module OAI.NumberTheory.BSD.WeakBSD, theorem_names [WeierstrassCurve.Affine.Rat.weakBSD], definition_names [], permitted_axioms [propext, Classical.choice, Quot.sound], enable_nanoda false.",
+      "correspondence.brief audit_bsd_imports_only_mathlib: BSD.lean has a single import (public import Mathlib), introduces no custom axioms, and declares HasMeromorphicContinuation, NumberField.WeakBSD, and theorem Rat.weakBSD with body sorry.",
+      "correspondence.brief ext_comparator_verified: running the Comparator verifies that OAI.NumberTheory.BSD.WeakBSD proves Rat.weakBSD with the exact type declared in BSD.lean using only those three axioms, without sorryAx. This check is an external tool boundary and was not executed locally.",
+      "data.json audit note: enable_nanoda is false, so Comparator's independent Rust kernel checker is disabled.",
+      "Pinned Mathlib commit recorded by the certificate: d13f23b7."
+    ]
+  },
+  "bridgeCatalog": {
+    "bridge_weierstrass_genus_one": {
+      "class": "definition",
+      "label": "Definition equivalence"
+    },
+    "bridge_long_to_short_integral": {
+      "class": "definition",
+      "label": "Definition equivalence"
+    },
+    "bridge_short_discriminant": {
+      "class": "definition",
+      "label": "Definition equivalence"
+    },
+    "bridge_rat_primes": {
+      "class": "definition",
+      "label": "Definition equivalence"
+    },
+    "bridge_good_primes_minimal": {
+      "class": "definition",
+      "label": "Definition equivalence"
+    },
+    "bridge_finrank_fg_abelian": {
+      "class": "definition",
+      "label": "Definition equivalence"
+    },
+    "bridge_mordell_background": {
+      "class": "classical",
+      "label": "Classical background theorem"
+    },
+    "bridge_modularity_uniqueness": {
+      "class": "classical",
+      "label": "Classical background theorem"
+    },
+    "bridge_dirichlet_euler_product": {
+      "class": "analytic",
+      "label": "Analytic / factor equivalence"
+    },
+    "bridge_meromorphic_order_taylor": {
+      "class": "analytic",
+      "label": "Analytic / factor equivalence"
+    },
+    "bridge_bad_factors_nonzero": {
+      "class": "analytic",
+      "label": "Analytic / factor equivalence"
+    }
+  },
+  "reverseAudit": {
+    "source": "correspondence.brief audit_bsd_statement_exact",
+    "statement": "Rat.weakBSD quantifies over E : Affine ℚ with [E.IsElliptic] and asserts that there exists L : ℂ → ℂ such that Meromorphic L, L s = E.LSeries s whenever 3/2 < Re(s), and meromorphicOrderAt L 1 = Module.finrank ℤ E.Point.",
+    "paperCoverage": {
+      "mappedClaims": 24,
+      "totalClaims": 24,
+      "note": "All 24 extracted truth.brief claims on pages 1–2 are mapped in this file."
+    },
+    "clauses": [
+      {
+        "id": "quant_affine_q",
+        "kind": "quantifier",
+        "lean": "variable (E : Affine ℚ)",
+        "claimIds": [
+          "p1_weierstrass_form",
+          "p1_weierstrass_int_coeffs",
+          "p1_ec_non_singular_proj"
+        ],
+        "note": "The theorem quantifies over affine Weierstrass models over ℚ, not over an arbitrary projective curve."
+      },
+      {
+        "id": "hyp_is_elliptic",
+        "kind": "hypothesis",
+        "lean": "[E.IsElliptic]",
+        "claimIds": [
+          "p1_ec_non_singular_proj",
+          "p1_discriminant"
+        ],
+        "note": "The only typeclass hypothesis on Rat.weakBSD is [E.IsElliptic], i.e. IsUnit E.Δ. There is no extra typeclass restriction in the rational statement."
+      },
+      {
+        "id": "exists_continuation",
+        "kind": "clause",
+        "lean": "∃ L : ℂ → ℂ",
+        "claimIds": [
+          "p2_l_series_complex_var",
+          "p2_l_series_holomorphic"
+        ],
+        "note": "WeakBSD asserts existence of a complex function L, matching the paper's view of the L-series as a function of the complex variable s."
+      },
+      {
+        "id": "meromorphic_l",
+        "kind": "clause",
+        "lean": "Meromorphic L",
+        "claimIds": [
+          "p2_l_series_holomorphic"
+        ],
+        "note": "BSD.lean requires a meromorphic continuation. Wiles states holomorphic continuation; correspondence.brief records this as a literal divergence, repaired at s = 1 by modularity and the identity theorem."
+      },
+      {
+        "id": "agree_half_plane",
+        "kind": "clause",
+        "lean": "∀ s : ℂ, 3 / 2 < s.re → L s = E.LSeries s",
+        "claimIds": [
+          "p2_l_series_convergence",
+          "p2_l_series_incomplete",
+          "p2_l_series_factor"
+        ],
+        "note": "Agreement is required on Re(s) > 3/2. E.LSeries is Mathlib's complete L-series over all primes, including p | 2Δ."
+      },
+      {
+        "id": "order_equals_finrank",
+        "kind": "clause",
+        "lean": "meromorphicOrderAt L 1 = Module.finrank ℤ E.Point",
+        "claimIds": [
+          "p2_bsd_taylor_form",
+          "p2_bsd_r_is_rank",
+          "p1_rank_def",
+          "p1_mordell_fg"
+        ],
+        "note": "The order at s = 1 is equated with Module.finrank ℤ E.Point. Identifying that number with the paper's rank r uses Mordell as background."
+      }
+    ]
+  }
 }

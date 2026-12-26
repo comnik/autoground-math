@@ -36,6 +36,17 @@
       </div>
     </header>
 
+    <div class="trust-region">
+      <div class="trust-bar" id="trust-bar">
+        <button type="button" class="trust-pill" id="trust-pill" aria-expanded="false" aria-controls="trust-drawer">
+          Trust boundary
+        </button>
+        <div class="triage" id="triage" role="toolbar" aria-label="Claim triage"></div>
+        <button type="button" class="text-btn" id="reverse-toggle" aria-pressed="false">Reverse audit (Lean → Paper)</button>
+      </div>
+      <div class="trust-drawer" id="trust-drawer" hidden></div>
+    </div>
+
     <div class="workbench">
       <section class="paper-pane" id="paper-pane" aria-label="Official paper">
         <div class="pane-head">
@@ -60,6 +71,7 @@
         </div>
 
         <div class="rhs-stack" id="rhs-stack">
+          <section class="reverse-audit" id="reverse-audit" hidden></section>
           <section class="inspector" id="inspector" aria-live="polite">
             <p class="inspector-empty">Select a claim on the paper to see the theorem entry, Mathlib definitions, and certificate.</p>
           </section>

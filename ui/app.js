@@ -19,8 +19,11 @@
     selectedClaimId: null,
     selectedReqId: null,
     hoverClaimId: null,
-    activeFile: "lean/BSD.lean",
+    activeFile: "",
     fullFileOpen: false,
+    filter: "all",
+    reverseOpen: false,
+    trustOpen: false,
     leanCache: new Map(),
     reqById: new Map(),
     claimById: new Map(),
@@ -38,6 +41,12 @@
   const leanScroll = document.getElementById("lean-scroll");
   const fullFile = document.getElementById("full-file");
   const pdfLink = document.getElementById("pdf-link");
+  const trustBar = document.getElementById("trust-bar");
+  const trustPill = document.getElementById("trust-pill");
+  const trustDrawer = document.getElementById("trust-drawer");
+  const triage = document.getElementById("triage");
+  const reverseToggle = document.getElementById("reverse-toggle");
+  const reverseAudit = document.getElementById("reverse-audit");
 
   function resolveAssetPath(relPath) {
     if (!relPath) return "";
@@ -120,6 +129,30 @@
     const ids = state.reqByClaim.get(claimId) || [];
     if (state.selectedReqId && ids.includes(state.selectedReqId)) return state.selectedReqId;
     return ids[0] || null;
+  }
+
+  const CATEGORY_RANK = { certified: 0, scope: 1, background: 2, divergence: 3 };
+
+  function claimCategory(claimId) {
+    const reqIds = state.reqByClaim.get(claimId) || [];
+    const primary = reqIds[0] ? state.reqById.get(reqIds[0]) : null;
+    return (primary && primary.lean && primary.lean.category) || "certified";
+  }
+
+  function matchesFilter(claimId) {
+    if (state.filter === "all") return true;
+    const cat = claimCategory(claimId);
+    if (state.filter === "direct") return cat === "certified";
+    if (state.filter === "divergence") return cat === "divergence";
+    if (state.filter === "background") return cat === "background" || cat === "scope";
+    return true;
+  }
+
+  function defaultLeanFile() {
+    if (state.regions && state.regions.defaultLeanFile) return state.regions.defaultLeanFile;
+    const files = (state.regions && state.regions.leanFiles) || [];
+    const statement = files.find((f) => f.role === "statement");
+    return (statement && statement.path) || (files[0] && files[0].path) || "";
   }
 
   function relatedClaimIds() {
@@ -237,6 +270,7 @@
       el.classList.toggle("is-selected", claimId === selected);
       el.classList.toggle("is-related", related.has(claimId) && claimId !== selected);
       el.classList.toggle("is-hover", claimId === hover);
+      el.classList.toggle("is-dimmed", !matchesFilter(claimId));
     };
 
     paperHtmlRoot.querySelectorAll(".claim[data-claim]").forEach((el) => paint(el, el.dataset.claim));
@@ -275,7 +309,76 @@
           <button type="button" class="text-btn" data-open-file="${escapeHtml(decl.file)}" data-open-line="${decl.startLine}">Open file</button>
         </header>
         <div class="snippet-body">${body.join("")}</div>
+        ${decl.gloss ? `<p class="snippet-gloss">${escapeHtml(decl.gloss)}</p>` : ""}
       </article>
+    `;
+  }
+
+  function renderTrustBar() {
+    const trust = (state.regions && state.regions.trustBoundary) || {};
+    const axioms = (trust.permittedAxioms || []).join(", ");
+    trustPill.textContent = `Trust boundary · ${axioms} · Mathlib ${trust.mathlibCommit || ""}`;
+    trustPill.setAttribute("aria-expanded", state.trustOpen ? "true" : "false");
+    trustDrawer.hidden = !state.trustOpen;
+    if (state.trustOpen) {
+      trustDrawer.innerHTML = `
+        <strong>Verified boundary.</strong> ${escapeHtml(trust.summary || "")}
+        <ul>${(trust.details || []).map((d) => `<li>${escapeHtml(d)}</li>`).join("")}</ul>
+      `;
+    }
+
+    const claims = (state.regions && state.regions.claims) || [];
+    const counts = { all: claims.length, direct: 0, divergence: 0, background: 0 };
+    for (const claim of claims) {
+      const cat = claimCategory(claim.id);
+      if (cat === "certified") counts.direct += 1;
+      else if (cat === "divergence") counts.divergence += 1;
+      else counts.background += 1;
+    }
+    const chips = [
+      ["all", `All (${counts.all})`],
+      ["direct", `Direct matches (${counts.direct})`],
+      ["divergence", `Literal divergences (${counts.divergence})`],
+      ["background", `Background / bridges (${counts.background})`],
+    ];
+    triage.innerHTML = chips
+      .map(
+        ([key, label]) =>
+          `<button type="button" class="triage-chip${state.filter === key ? " is-active" : ""}" data-filter="${key}">${escapeHtml(label)}</button>`
+      )
+      .join("");
+
+    reverseToggle.setAttribute("aria-pressed", state.reverseOpen ? "true" : "false");
+    reverseToggle.classList.toggle("is-active", state.reverseOpen);
+  }
+
+  function renderReverseAudit() {
+    reverseAudit.hidden = !state.reverseOpen;
+    inspector.hidden = state.reverseOpen;
+    if (!state.reverseOpen) return;
+    const rhs = document.getElementById("rhs-stack");
+    if (rhs) rhs.scrollTop = 0;
+    const audit = (state.regions && state.regions.reverseAudit) || {};
+    const coverage = audit.paperCoverage || {};
+    reverseAudit.innerHTML = `
+      <h3>Reverse audit (Lean → Paper)</h3>
+      <p class="rhs-note">${escapeHtml(audit.statement || "")}</p>
+      <p class="rhs-note">Paper coverage: ${coverage.mappedClaims || 0}/${coverage.totalClaims || 0} extracted claims mapped. ${escapeHtml(coverage.note || "")}</p>
+      ${(audit.clauses || [])
+        .map((clause) => {
+          const links = (clause.claimIds || [])
+            .map((cid) => `<button type="button" class="pill" data-claim="${escapeHtml(cid)}">${escapeHtml(cid)}</button>`)
+            .join(" ");
+          return `
+            <div class="reverse-clause">
+              <div class="reverse-kind">${escapeHtml(clause.kind)}</div>
+              <div class="reverse-lean">${escapeHtml(clause.lean)}</div>
+              <p class="rhs-note">${escapeHtml(clause.note || "")}</p>
+              <div class="lean-pills">${links}</div>
+            </div>
+          `;
+        })
+        .join("")}
     `;
   }
 
@@ -306,12 +409,17 @@
       definedSnips.push(await renderSnippet(key, []));
     }
 
+    const catalog = (state.regions && state.regions.bridgeCatalog) || {};
     const bridgeHtml = (claim.bridges || [])
       .map((id) => {
         const node = (state.data.leanNodes || {})[id];
+        const meta = catalog[id] || {};
+        const klass = meta.class ? ` bridge-card--${meta.class}` : "";
         return `
-          <div class="bridge-card">
-            <div class="bridge-id">${escapeHtml(id)}</div>
+          <div class="bridge-card${klass}">
+            <div class="bridge-id">${escapeHtml(id)}${
+              meta.label ? `<span class="bridge-class">${escapeHtml(meta.label)}</span>` : ""
+            }</div>
             <div class="bridge-text">${node ? node.html : escapeHtml(id)}</div>
           </div>
         `;
@@ -467,6 +575,7 @@
   async function selectClaim(claimId, opts = {}) {
     if (!state.claimById.has(claimId)) return;
     state.selectedClaimId = claimId;
+    if (!opts.keepReverse) state.reverseOpen = false;
     if (opts.reqId && (state.reqByClaim.get(claimId) || []).includes(opts.reqId)) {
       state.selectedReqId = opts.reqId;
     } else if (!opts.keepReq) {
@@ -474,6 +583,8 @@
     }
 
     applyClaimClasses();
+    renderTrustBar();
+    renderReverseAudit();
     await renderInspector();
     await renderLean();
 
@@ -552,6 +663,7 @@
     state.data = await dataResp.json();
     state.regions = await regionsResp.json();
     state.paperHtml = await paperResp.text();
+    state.activeFile = defaultLeanFile();
     indexData();
 
     const meta = state.data.meta || {};
@@ -568,6 +680,8 @@
     renderPaperHtml();
     renderScanView();
     applyClaimClasses();
+    renderTrustBar();
+    renderReverseAudit();
     await renderInspector();
 
     const requested = getUrlClaimId();
@@ -588,6 +702,36 @@
       </div>
     `;
   }
+
+  trustPill.addEventListener("click", () => {
+    state.trustOpen = !state.trustOpen;
+    renderTrustBar();
+  });
+
+  triage.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-filter]");
+    if (!btn) return;
+    state.filter = btn.dataset.filter;
+    renderTrustBar();
+    applyClaimClasses();
+    const first = ((state.regions && state.regions.claims) || []).find((c) => matchesFilter(c.id));
+    if (first && (state.filter !== "all") && (!state.selectedClaimId || !matchesFilter(state.selectedClaimId))) {
+      selectClaim(first.id, { scrollPaper: true, push: true });
+    }
+  });
+
+  reverseToggle.addEventListener("click", () => {
+    state.reverseOpen = !state.reverseOpen;
+    renderTrustBar();
+    renderReverseAudit();
+  });
+
+  reverseAudit.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-claim]");
+    if (!btn) return;
+    state.reverseOpen = false;
+    selectClaim(btn.dataset.claim, { scrollPaper: true, push: true });
+  });
 
   document.querySelector(".view-toggle").addEventListener("click", (e) => {
     const btn = e.target.closest(".view-btn");
