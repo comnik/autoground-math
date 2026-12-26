@@ -1,7 +1,7 @@
 /* ==========================================================================
    autoground math — Paper-first explorer
    LHS: official paper with extracted claim overlays
-   RHS: Lean formalization linked to the selected claim / contract clause
+   RHS: stacked theorem entry, Mathlib definitions, and certificate
    ========================================================================== */
 
 (function () {
@@ -20,6 +20,7 @@
     selectedReqId: null,
     hoverClaimId: null,
     activeFile: "lean/BSD.lean",
+    fullFileOpen: false,
     leanCache: new Map(),
     reqById: new Map(),
     claimById: new Map(),
@@ -35,6 +36,7 @@
   const fileTabs = document.getElementById("file-tabs");
   const leanCode = document.getElementById("lean-code");
   const leanScroll = document.getElementById("lean-scroll");
+  const fullFile = document.getElementById("full-file");
   const pdfLink = document.getElementById("pdf-link");
 
   function resolveAssetPath(relPath) {
@@ -130,46 +132,62 @@
     return ids;
   }
 
-  function leanKeysForSelection() {
-    const keys = new Set();
-    if (state.selectedReqId) {
-      const reqMap = (state.regions.requirements || []).find((r) => r.id === state.selectedReqId);
-      for (const k of (reqMap && reqMap.lean) || []) keys.add(k);
-    }
-    if (state.selectedClaimId) {
-      const claim = state.claimById.get(state.selectedClaimId);
-      for (const k of (claim && claim.lean) || []) keys.add(k);
-    }
-    return [...keys];
+  function selectedClaim() {
+    return state.selectedClaimId ? state.claimById.get(state.selectedClaimId) : null;
   }
 
-  function declarationsForKeys(keys) {
-    const decls = state.regions.leanDeclarations || {};
-    return keys.map((k) => decls[k]).filter(Boolean);
+  function theoremKeys() {
+    const claim = selectedClaim();
+    return (claim && claim.theorem && claim.theorem.decls) || [];
   }
 
-  function highlightLeanSource(src) {
-    return src
-      .split("\n")
-      .map((line) => {
-        const escaped = escapeHtml(line);
-        if (/^\s*(\/\-|\-\-)/.test(line) || /^\s*$/.test(line) && false) {
-          return `<span class="tok-cmt">${escaped}</span>`;
-        }
-        if (/^\s*\/\-/.test(line) || /^\s*\-\-/.test(line) || /^\s*\#/.test(line)) {
-          return `<span class="tok-cmt">${escaped}</span>`;
-        }
-        return escaped
-          .replace(/\b(theorem|lemma|def|abbrev|structure|class|instance|inductive|namespace|end|variable|open|noncomputable|protected|public|import|by|sorry)\b/g, '<span class="tok-kw">$1</span>');
-      });
+  function definedByKeys() {
+    const claim = selectedClaim();
+    return (claim && claim.definedBy) || [];
+  }
+
+  function allRoleKeys() {
+    return [...new Set([...theoremKeys(), ...definedByKeys()])];
+  }
+
+  function declaration(key) {
+    return (state.regions.leanDeclarations || {})[key] || null;
+  }
+
+  function claimsForDecl(key) {
+    return (state.regions.claims || []).filter((claim) => {
+      const theoremDecls = (claim.theorem && claim.theorem.decls) || [];
+      return theoremDecls.includes(key) || (claim.definedBy || []).includes(key);
+    });
+  }
+
+  function highlightLeanSource(line) {
+    const escaped = escapeHtml(line);
+    if (/^\s*\/\-/.test(line) || /^\s*\-\-/.test(line) || /^\s*\#/.test(line)) {
+      return `<span class="tok-cmt">${escaped}</span>`;
+    }
+    return escaped.replace(
+      /\b(theorem|lemma|def|abbrev|structure|class|instance|inductive|namespace|end|variable|open|noncomputable|protected|public|import|by|sorry)\b/g,
+      '<span class="tok-kw">$1</span>'
+    );
+  }
+
+  function markHighlights(html, tokens) {
+    let out = html;
+    const sorted = [...(tokens || [])].sort((a, b) => b.length - a.length);
+    for (const token of sorted) {
+      if (!token) continue;
+      const safe = escapeHtml(token).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      out = out.replace(new RegExp(safe, "g"), `<mark class="sym-hit">${escapeHtml(token)}</mark>`);
+    }
+    return out;
   }
 
   function renderPaperHtml() {
     paperHtmlRoot.innerHTML = state.paperHtml;
-    const reqByClaim = state.reqByClaim;
     paperHtmlRoot.querySelectorAll(".claim[data-claim]").forEach((el) => {
       const claimId = el.dataset.claim;
-      const reqIds = reqByClaim.get(claimId) || [];
+      const reqIds = state.reqByClaim.get(claimId) || [];
       const numbers = reqIds
         .map((id) => state.reqById.get(id))
         .filter(Boolean)
@@ -225,21 +243,80 @@
     paperScanRoot.querySelectorAll(".scan-box[data-claim]").forEach((el) => paint(el, el.dataset.claim));
   }
 
-  function renderInspector() {
+  async function ensureLeanFile(path) {
+    if (state.leanCache.has(path)) return state.leanCache.get(path);
+    const resp = await fetch(resolveAssetPath(path));
+    if (!resp.ok) throw new Error(`Failed to load ${path}`);
+    const text = await resp.text();
+    state.leanCache.set(path, text);
+    return text;
+  }
+
+  async function renderSnippet(key, highlights) {
+    const decl = declaration(key);
+    if (!decl) return "";
+    const text = await ensureLeanFile(decl.file);
+    const lines = text.split(/\r?\n/);
+    const body = [];
+    for (let n = decl.startLine; n <= decl.endLine; n += 1) {
+      const raw = lines[n - 1] || "";
+      body.push(`
+        <button type="button" class="snippet-line" data-decl="${escapeHtml(key)}" data-file="${escapeHtml(decl.file)}" data-line="${n}">
+          <span class="lean-ln">${n}</span>
+          <span class="lean-src">${markHighlights(highlightLeanSource(raw), highlights)}</span>
+        </button>
+      `);
+    }
+    return `
+      <article class="lean-snippet" id="snippet-${escapeHtml(key)}" data-decl="${escapeHtml(key)}">
+        <header class="snippet-head">
+          <span class="snippet-label">${escapeHtml(decl.label)}</span>
+          <span class="snippet-file">${escapeHtml(decl.file.replace(/^lean\//, ""))}</span>
+          <button type="button" class="text-btn" data-open-file="${escapeHtml(decl.file)}" data-open-line="${decl.startLine}">Open file</button>
+        </header>
+        <div class="snippet-body">${body.join("")}</div>
+      </article>
+    `;
+  }
+
+  async function renderInspector() {
     const claimId = state.selectedClaimId;
     if (!claimId) {
-      inspector.innerHTML = `<p class="inspector-empty">Select a claim on the paper to see the matching contract clause and Lean declarations.</p>`;
+      inspector.innerHTML = `<p class="inspector-empty">Select a claim on the paper to see the theorem entry, Mathlib definitions, and certificate.</p>`;
       return;
     }
 
+    const claim = selectedClaim();
     const truth = (state.data.truthNodes || {})[claimId];
     const reqId = state.selectedReqId || primaryReqForClaim(claimId);
     const req = reqId ? state.reqById.get(reqId) : null;
     const relatedReqs = (state.reqByClaim.get(claimId) || [])
       .map((id) => state.reqById.get(id))
       .filter(Boolean);
-    const decls = declarationsForKeys(leanKeysForSelection());
     const isCert = req && req.lean && req.lean.category === "certified";
+    const theorem = claim.theorem || {};
+    const highlights = theorem.highlight || [];
+
+    const theoremSnips = [];
+    for (const key of theorem.decls || []) {
+      theoremSnips.push(await renderSnippet(key, highlights));
+    }
+    const definedSnips = [];
+    for (const key of claim.definedBy || []) {
+      definedSnips.push(await renderSnippet(key, []));
+    }
+
+    const bridgeHtml = (claim.bridges || [])
+      .map((id) => {
+        const node = (state.data.leanNodes || {})[id];
+        return `
+          <div class="bridge-card">
+            <div class="bridge-id">${escapeHtml(id)}</div>
+            <div class="bridge-text">${node ? node.html : escapeHtml(id)}</div>
+          </div>
+        `;
+      })
+      .join("");
 
     const statusHtml = req
       ? `<span class="inspector-status ${isCert ? "inspector-status--ok" : "inspector-status--flag"}">${
@@ -254,43 +331,77 @@
         ${statusHtml}
       </div>
       <p class="inspector-claim">${truth ? truth.html : escapeHtml(claimId)}</p>
-      ${
-        req
-          ? `<p class="inspector-contract"><strong>Contract ${escapeHtml(req.number)}.</strong> ${escapeHtml(req.latex || req.text)}</p>`
-          : ""
-      }
-      ${
-        req && req.lean && req.lean.note
-          ? `<div class="inspector-note">${req.lean.note}</div>`
-          : ""
-      }
-      ${
-        relatedReqs.length
-          ? `<div class="req-pills">${relatedReqs
-              .map(
-                (r) =>
-                  `<button type="button" class="pill${r.id === reqId ? " is-active" : ""}" data-req="${escapeHtml(r.id)}">${escapeHtml(r.number)}</button>`
-              )
-              .join("")}</div>`
-          : ""
-      }
-      ${
-        decls.length
-          ? `<div class="lean-pills" style="margin-top:0.5rem">${decls
-              .map(
-                (d) =>
-                  `<button type="button" class="pill" data-lean-file="${escapeHtml(d.file)}" data-lean-line="${d.startLine}">${escapeHtml(d.label)}</button>`
-              )
-              .join("")}</div>`
-          : ""
-      }
+
+      <section class="rhs-block rhs-block--theorem">
+        <div class="rhs-block-head">
+          <h3>In theorem</h3>
+          <span>BSD.lean</span>
+        </div>
+        <p class="rhs-note">${escapeHtml(theorem.note || "")}</p>
+        ${theoremSnips.join("")}
+      </section>
+
+      <section class="rhs-block rhs-block--defined">
+        <div class="rhs-block-head">
+          <h3>Defined by</h3>
+          <span>Mathlib</span>
+        </div>
+        <div class="lean-pills">
+          ${(claim.definedBy || [])
+            .map((key) => {
+              const decl = declaration(key);
+              return `<button type="button" class="pill" data-scroll-snippet="${escapeHtml(key)}">${escapeHtml(
+                decl ? decl.label : key
+              )}</button>`;
+            })
+            .join("")}
+        </div>
+        ${definedSnips.join("")}
+      </section>
+
+      <section class="rhs-block rhs-block--bridge">
+        <div class="rhs-block-head">
+          <h3>Bridge / Certificate</h3>
+          <span>correspondence.brief</span>
+        </div>
+        ${
+          req
+            ? `<p class="inspector-contract"><strong>Contract ${escapeHtml(req.number)}.</strong> ${escapeHtml(req.latex || req.text)}</p>`
+            : ""
+        }
+        ${
+          relatedReqs.length
+            ? `<div class="req-pills">${relatedReqs
+                .map(
+                  (r) =>
+                    `<button type="button" class="pill${r.id === reqId ? " is-active" : ""}" data-req="${escapeHtml(r.id)}">${escapeHtml(r.number)}</button>`
+                )
+                .join("")}</div>`
+            : ""
+        }
+        <p class="rhs-note">${escapeHtml(claim.bridgeNote || "")}</p>
+        ${bridgeHtml}
+        ${
+          req && req.lean && req.lean.note
+            ? `<div class="inspector-note">${req.lean.note}</div>`
+            : ""
+        }
+        <button type="button" class="text-btn" id="toggle-full-file">${
+          state.fullFileOpen ? "Hide full file view" : "Open full file view"
+        }</button>
+      </section>
     `;
     typesetMath(inspector);
   }
 
   function renderFileTabs() {
     const files = state.regions.leanFiles || [];
-    const hitFiles = new Set(declarationsForKeys(leanKeysForSelection()).map((d) => d.file));
+    const hitFiles = new Set(
+      allRoleKeys()
+        .map((key) => declaration(key))
+        .filter(Boolean)
+        .map((d) => d.file)
+    );
     fileTabs.innerHTML = files
       .map((f) => {
         const active = f.path === state.activeFile ? " is-active" : "";
@@ -300,16 +411,10 @@
       .join("");
   }
 
-  async function ensureLeanFile(path) {
-    if (state.leanCache.has(path)) return state.leanCache.get(path);
-    const resp = await fetch(resolveAssetPath(path));
-    if (!resp.ok) throw new Error(`Failed to load ${path}`);
-    const text = await resp.text();
-    state.leanCache.set(path, text);
-    return text;
-  }
-
   async function renderLean() {
+    fullFile.hidden = !state.fullFileOpen;
+    if (!state.fullFileOpen) return;
+
     const path = state.activeFile;
     renderFileTabs();
     let text;
@@ -320,31 +425,26 @@
       return;
     }
 
-    const decls = declarationsForKeys(leanKeysForSelection()).filter((d) => d.file === path);
     const hitLines = new Set();
-    for (const d of decls) {
-      for (let n = d.startLine; n <= d.endLine; n += 1) hitLines.add(n);
+    for (const key of allRoleKeys()) {
+      const decl = declaration(key);
+      if (!decl || decl.file !== path) continue;
+      for (let n = decl.startLine; n <= decl.endLine; n += 1) hitLines.add(n);
     }
 
-    const highlighted = highlightLeanSource(text);
-    leanCode.innerHTML = highlighted
-      .map((html, idx) => {
+    leanCode.innerHTML = text
+      .split(/\r?\n/)
+      .map((line, idx) => {
         const n = idx + 1;
         const hit = hitLines.has(n);
-        const selected = hit && state.selectedClaimId;
-        return `<div class="lean-line${hit ? " is-hit" : ""}${selected ? " is-selected" : ""}" data-line="${n}" ${
-          hit ? `data-hit="1"` : ""
-        }><span class="lean-ln">${n}</span><span class="lean-src">${html}</span></div>`;
+        return `<div class="lean-line${hit ? " is-hit" : ""}${hit && state.selectedClaimId ? " is-selected" : ""}" data-line="${n}" data-file="${escapeHtml(path)}"><span class="lean-ln">${n}</span><span class="lean-src">${highlightLeanSource(line)}</span></div>`;
       })
       .join("");
 
-    const firstHit = decls[0];
+    const firstHit = [...hitLines][0];
     if (firstHit) {
-      const lineEl = leanCode.querySelector(`.lean-line[data-line="${firstHit.startLine}"]`);
-      if (lineEl) {
-        scrollChildInto(leanScroll, lineEl);
-        requestAnimationFrame(() => scrollChildInto(leanScroll, lineEl));
-      }
+      const lineEl = leanCode.querySelector(`.lean-line[data-line="${firstHit}"]`);
+      if (lineEl) scrollChildInto(leanScroll, lineEl);
     } else {
       leanScroll.scrollTo({ top: 0 });
     }
@@ -373,13 +473,8 @@
       state.selectedReqId = primaryReqForClaim(claimId);
     }
 
-    const decls = declarationsForKeys(leanKeysForSelection());
-    if (decls.length && !opts.keepFile) {
-      state.activeFile = decls[0].file;
-    }
-
     applyClaimClasses();
-    renderInspector();
+    await renderInspector();
     await renderLean();
 
     if (opts.scrollPaper) {
@@ -428,6 +523,18 @@
     });
   }
 
+  async function openFullFile(file, line) {
+    state.fullFileOpen = true;
+    if (file) state.activeFile = file;
+    await renderInspector();
+    await renderLean();
+    if (line) {
+      const lineEl = leanCode.querySelector(`.lean-line[data-line="${line}"]`);
+      if (lineEl) scrollChildInto(leanScroll, lineEl);
+    }
+    fullFile.scrollIntoView({ block: "nearest" });
+  }
+
   async function loadProof() {
     const entry = state.manifest.proofs[0];
     state.proofEntry = entry;
@@ -461,14 +568,13 @@
     renderPaperHtml();
     renderScanView();
     applyClaimClasses();
-    renderInspector();
-    await renderLean();
+    await renderInspector();
 
     const requested = getUrlClaimId();
     const initial =
       requested && state.claimById.has(requested)
         ? requested
-        : "p1_ec_has_rat_pt";
+        : "p1_ec_non_singular_proj";
     await selectClaim(initial, { scrollPaper: Boolean(requested), skipUrl: !requested });
   }
 
@@ -496,6 +602,12 @@
     await renderLean();
   });
 
+  document.getElementById("full-file-close").addEventListener("click", async () => {
+    state.fullFileOpen = false;
+    await renderInspector();
+    await renderLean();
+  });
+
   inspector.addEventListener("click", async (e) => {
     const reqBtn = e.target.closest("[data-req]");
     if (reqBtn) {
@@ -511,10 +623,38 @@
       }
       return;
     }
-    const leanBtn = e.target.closest("[data-lean-file]");
-    if (leanBtn) {
-      state.activeFile = leanBtn.dataset.leanFile;
+
+    const pill = e.target.closest("[data-scroll-snippet]");
+    if (pill) {
+      const snip = document.getElementById(`snippet-${pill.dataset.scrollSnippet}`);
+      if (snip) snip.scrollIntoView({ block: "nearest" });
+      return;
+    }
+
+    const openBtn = e.target.closest("[data-open-file]");
+    if (openBtn) {
+      await openFullFile(openBtn.dataset.openFile, Number(openBtn.dataset.openLine));
+      return;
+    }
+
+    if (e.target.closest("#toggle-full-file")) {
+      state.fullFileOpen = !state.fullFileOpen;
+      if (state.fullFileOpen) {
+        const firstDef = definedByKeys()[0];
+        const decl = firstDef ? declaration(firstDef) : declaration(theoremKeys()[0]);
+        if (decl) state.activeFile = decl.file;
+      }
+      await renderInspector();
       await renderLean();
+      return;
+    }
+
+    const snipLine = e.target.closest(".snippet-line");
+    if (snipLine) {
+      const linked = claimsForDecl(snipLine.dataset.decl);
+      if (linked.length) {
+        await selectClaim(linked[0].id, { scrollPaper: true, push: true });
+      }
     }
   });
 
@@ -522,24 +662,18 @@
     const line = e.target.closest(".lean-line.is-hit");
     if (!line) return;
     const n = Number(line.dataset.line);
-    const decls = state.regions.leanDeclarations || {};
+    const file = line.dataset.file;
     let matchedKey = null;
-    for (const [key, d] of Object.entries(decls)) {
-      if (d.file === state.activeFile && n >= d.startLine && n <= d.endLine) {
+    for (const [key, decl] of Object.entries(state.regions.leanDeclarations || {})) {
+      if (decl.file === file && n >= decl.startLine && n <= decl.endLine) {
         matchedKey = key;
         break;
       }
     }
     if (!matchedKey) return;
-    const claim = (state.regions.claims || []).find((c) => (c.lean || []).includes(matchedKey));
-    const req = (state.regions.requirements || []).find((r) => (r.lean || []).includes(matchedKey));
-    if (claim) {
-      selectClaim(claim.id, {
-        reqId: req ? req.id : undefined,
-        keepFile: true,
-        scrollPaper: true,
-        push: true,
-      });
+    const linked = claimsForDecl(matchedKey);
+    if (linked.length) {
+      selectClaim(linked[0].id, { scrollPaper: true, push: true });
     }
   });
 

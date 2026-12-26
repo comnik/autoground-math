@@ -11,7 +11,7 @@ The interactive page is a paper-first split view:
 - **Left:** HTML rendering of Wiles's official statement, with the 24 extracted `truth.brief` claims overlaid on the sentences they come from. A scan view shows the same claims as boxes on the page images.
 - **Right:** Lean 4 / Mathlib sources. Selecting a paper claim highlights the matching contract clause and the Lean declarations that formalize it; selecting a highlighted Lean declaration jumps back to the paper claim.
 
-Region boxes are currently hardcoded in [`paper_regions.json`](paper_regions.json) (`autoground.paper-claim-regions.v1`). Each claim stores an `htmlAnchor` plus normalized page boxes `{page, x, y, w, h}` so later Jev box-question output can replace the boxes without changing the explorer.
+Region boxes are currently hardcoded in [`paper_regions.json`](paper_regions.json) (`autoground.paper-claim-regions.v2`). Each claim stores an `htmlAnchor` plus normalized page boxes `{page, x, y, w, h}` so later Jev box-question output can replace the boxes without changing the explorer. The same file separates each claim's `theorem` entry in `BSD.lean` from its Mathlib `definedBy` declarations, so the right-hand side can show those roles stacked instead of jumping to a single winner declaration.
 
 Validate the mappings with:
 

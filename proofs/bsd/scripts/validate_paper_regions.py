@@ -19,15 +19,24 @@ def fail(msg: str) -> None:
     raise SystemExit(1)
 
 
+def check_decl_keys(owner: str, keys: list, decls: dict) -> None:
+    if not isinstance(keys, list):
+        fail(f"{owner}: expected a list of declaration keys")
+    for key in keys:
+        if key not in decls:
+            fail(f"{owner}: unknown lean declaration {key}")
+
+
 def main() -> None:
     regions = json.loads(REGIONS.read_text(encoding="utf-8"))
     paper = PAPER.read_text(encoding="utf-8")
     data = json.loads(DATA.read_text(encoding="utf-8"))
 
-    if regions.get("format") != "autoground.paper-claim-regions.v1":
+    if regions.get("format") != "autoground.paper-claim-regions.v2":
         fail("unexpected region format")
 
     truth_ids = set((data.get("truthNodes") or {}).keys())
+    lean_nodes = data.get("leanNodes") or {}
     req_ids = {
         req["id"]
         for sec in data.get("sections") or []
@@ -47,8 +56,13 @@ def main() -> None:
     decls = regions.get("leanDeclarations") or {}
     lean_files = {f["path"] for f in regions.get("leanFiles") or []}
 
+    if "ratContext" not in decls:
+        fail("missing ratContext theorem declaration")
+
     for claim in claims:
         cid = claim["id"]
+        if "lean" in claim:
+            fail(f"{cid}: legacy lean array should be replaced by theorem/definedBy")
         anchor = claim.get("htmlAnchor")
         if anchor != f"claim-{cid}":
             fail(f"{cid}: htmlAnchor should be claim-{cid}")
@@ -74,21 +88,50 @@ def main() -> None:
         for req_id in claim.get("requirementIds") or []:
             if req_id not in req_ids:
                 fail(f"{cid}: unknown requirement {req_id}")
-        for key in claim.get("lean") or []:
-            if key not in decls:
-                fail(f"{cid}: unknown lean declaration {key}")
+
+        theorem = claim.get("theorem") or {}
+        theorem_decls = theorem.get("decls") or []
+        if not theorem_decls:
+            fail(f"{cid}: theorem.decls is required")
+        check_decl_keys(f"{cid}.theorem", theorem_decls, decls)
+        for key in theorem_decls:
+            if decls[key]["file"] != "lean/BSD.lean":
+                fail(f"{cid}: theorem declaration {key} must live in lean/BSD.lean")
+        if not isinstance(theorem.get("highlight"), list):
+            fail(f"{cid}: theorem.highlight must be a list")
+        if not theorem.get("note"):
+            fail(f"{cid}: theorem.note is required")
+
+        defined = claim.get("definedBy") or []
+        if not defined:
+            fail(f"{cid}: definedBy is required")
+        check_decl_keys(f"{cid}.definedBy", defined, decls)
+        for key in defined:
+            if decls[key]["file"] == "lean/BSD.lean":
+                fail(f"{cid}: definedBy declaration {key} must be a Mathlib definition")
+
+        for bridge in claim.get("bridges") or []:
+            if bridge not in lean_nodes:
+                fail(f"{cid}: unknown bridge {bridge}")
+        if not claim.get("bridgeNote"):
+            fail(f"{cid}: bridgeNote is required")
 
     mapped_reqs = {r["id"] for r in regions.get("requirements") or []}
     if mapped_reqs != req_ids:
         fail(f"requirement map mismatch: {sorted(mapped_reqs ^ req_ids)}")
 
     for req in regions.get("requirements") or []:
+        if "lean" in req:
+            fail(f"{req['id']}: legacy lean array should be replaced by theorem/definedBy")
         for cid in req.get("claimIds") or []:
             if cid not in truth_ids:
                 fail(f"{req['id']}: unknown claim {cid}")
-        for key in req.get("lean") or []:
-            if key not in decls:
-                fail(f"{req['id']}: unknown lean declaration {key}")
+        theorem = req.get("theorem") or {}
+        check_decl_keys(f"{req['id']}.theorem", theorem.get("decls") or [], decls)
+        check_decl_keys(f"{req['id']}.definedBy", req.get("definedBy") or [], decls)
+        for bridge in req.get("bridges") or []:
+            if bridge not in lean_nodes:
+                fail(f"{req['id']}: unknown bridge {bridge}")
 
     for key, decl in decls.items():
         path = ROOT / decl["file"]

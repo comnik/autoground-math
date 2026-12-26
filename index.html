@@ -59,13 +59,21 @@
           </div>
         </div>
 
-        <section class="inspector" id="inspector" aria-live="polite">
-          <p class="inspector-empty">Select a claim on the paper to see the matching contract clause and Lean declarations.</p>
-        </section>
+        <div class="rhs-stack" id="rhs-stack">
+          <section class="inspector" id="inspector" aria-live="polite">
+            <p class="inspector-empty">Select a claim on the paper to see the theorem entry, Mathlib definitions, and certificate.</p>
+          </section>
 
-        <div class="file-tabs" id="file-tabs" role="tablist" aria-label="Lean source files"></div>
-        <div class="lean-scroll" id="lean-scroll">
-          <pre class="lean-code" id="lean-code" tabindex="0"></pre>
+          <section class="full-file" id="full-file" hidden>
+            <div class="full-file-head">
+              <span>Full file view</span>
+              <button type="button" class="text-btn" id="full-file-close">Close</button>
+            </div>
+            <div class="file-tabs" id="file-tabs" role="tablist" aria-label="Lean source files"></div>
+            <div class="lean-scroll" id="lean-scroll">
+              <pre class="lean-code" id="lean-code" tabindex="0"></pre>
+            </div>
+          </section>
         </div>
       </aside>
     </div>

@@ -1,15 +1,20 @@
 {
-  "format": "autoground.paper-claim-regions.v1",
+  "format": "autoground.paper-claim-regions.v2",
   "proofId": "bsd",
   "source": {
     "kind": "hardcoded",
-    "note": "Hand-placed BSD mappings for the paper-first explorer. Replace each claim's `boxes` with Jev box-question output later; keep `htmlAnchor` as the HTML paper binding, or drop it once the scan overlay is the sole view."
+    "note": "Hand-placed BSD mappings for the paper-first explorer. Each claim separates theorem-entry bindings in BSD.lean from Mathlib definition bindings. Replace each claim's boxes with Jev box-question output later; keep htmlAnchor as the HTML paper binding."
   },
   "coordinateSystem": {
     "kind": "normalized-page-box",
     "origin": "top-left",
     "units": "fraction-of-page",
-    "fields": ["x", "y", "w", "h"]
+    "fields": [
+      "x",
+      "y",
+      "w",
+      "h"
+    ]
   },
   "document": {
     "title": "The Birch and Swinnerton-Dyer Conjecture",
@@ -56,291 +61,1782 @@
     ]
   },
   "leanFiles": [
-    { "path": "lean/BSD.lean", "label": "BSD.lean", "role": "statement" },
-    { "path": "lean/mathlib/Weierstrass.lean", "label": "Weierstrass", "role": "mathlib" },
-    { "path": "lean/mathlib/Affine_Basic.lean", "label": "Affine", "role": "mathlib" },
-    { "path": "lean/mathlib/Affine_Point.lean", "label": "Point", "role": "mathlib" },
-    { "path": "lean/mathlib/Dimension_Basic.lean", "label": "rank", "role": "mathlib" },
-    { "path": "lean/mathlib/Dimension_Finrank.lean", "label": "finrank", "role": "mathlib" },
-    { "path": "lean/mathlib/Reduction.lean", "label": "Reduction", "role": "mathlib" },
-    { "path": "lean/mathlib/LFunction.lean", "label": "LFunction", "role": "mathlib" },
-    { "path": "lean/mathlib/LSeries_Basic.lean", "label": "LSeries", "role": "mathlib" },
-    { "path": "lean/mathlib/ArithmeticFunction_LFunction.lean", "label": "Euler", "role": "mathlib" },
-    { "path": "lean/mathlib/Meromorphic_Basic.lean", "label": "Meromorphic", "role": "mathlib" },
-    { "path": "lean/mathlib/Meromorphic_Order.lean", "label": "Order", "role": "mathlib" }
+    {
+      "path": "lean/BSD.lean",
+      "label": "BSD.lean",
+      "role": "statement"
+    },
+    {
+      "path": "lean/mathlib/Weierstrass.lean",
+      "label": "Weierstrass",
+      "role": "mathlib"
+    },
+    {
+      "path": "lean/mathlib/Affine_Basic.lean",
+      "label": "Affine",
+      "role": "mathlib"
+    },
+    {
+      "path": "lean/mathlib/Affine_Point.lean",
+      "label": "Point",
+      "role": "mathlib"
+    },
+    {
+      "path": "lean/mathlib/Dimension_Basic.lean",
+      "label": "rank",
+      "role": "mathlib"
+    },
+    {
+      "path": "lean/mathlib/Dimension_Finrank.lean",
+      "label": "finrank",
+      "role": "mathlib"
+    },
+    {
+      "path": "lean/mathlib/Reduction.lean",
+      "label": "Reduction",
+      "role": "mathlib"
+    },
+    {
+      "path": "lean/mathlib/LFunction.lean",
+      "label": "LFunction",
+      "role": "mathlib"
+    },
+    {
+      "path": "lean/mathlib/LSeries_Basic.lean",
+      "label": "LSeries",
+      "role": "mathlib"
+    },
+    {
+      "path": "lean/mathlib/ArithmeticFunction_LFunction.lean",
+      "label": "Euler",
+      "role": "mathlib"
+    },
+    {
+      "path": "lean/mathlib/Meromorphic_Basic.lean",
+      "label": "Meromorphic",
+      "role": "mathlib"
+    },
+    {
+      "path": "lean/mathlib/Meromorphic_Order.lean",
+      "label": "Order",
+      "role": "mathlib"
+    }
   ],
   "leanDeclarations": {
-    "weakBSD": { "file": "lean/BSD.lean", "startLine": 51, "endLine": 57, "label": "Rat.weakBSD" },
-    "WeakBSD": { "file": "lean/BSD.lean", "startLine": 44, "endLine": 47, "label": "NumberField.WeakBSD" },
-    "HasMeromorphicContinuation": { "file": "lean/BSD.lean", "startLine": 28, "endLine": 33, "label": "HasMeromorphicContinuation" },
-    "WeierstrassCurve": { "file": "lean/mathlib/Weierstrass.lean", "startLine": 75, "endLine": 87, "label": "WeierstrassCurve" },
-    "Delta": { "file": "lean/mathlib/Weierstrass.lean", "startLine": 128, "endLine": 133, "label": "WeierstrassCurve.Δ" },
-    "IsElliptic": { "file": "lean/mathlib/Weierstrass.lean", "startLine": 363, "endLine": 368, "label": "IsElliptic" },
-    "Affine": { "file": "lean/mathlib/Affine_Basic.lean", "startLine": 73, "endLine": 75, "label": "Affine" },
-    "Equation": { "file": "lean/mathlib/Affine_Basic.lean", "startLine": 146, "endLine": 150, "label": "Equation" },
-    "Nonsingular": { "file": "lean/mathlib/Affine_Basic.lean", "startLine": 205, "endLine": 212, "label": "Nonsingular" },
-    "equation_iff_nonsingular": { "file": "lean/mathlib/Affine_Basic.lean", "startLine": 249, "endLine": 251, "label": "equation_iff_nonsingular" },
-    "Point": { "file": "lean/mathlib/Affine_Point.lean", "startLine": 474, "endLine": 481, "label": "Affine.Point" },
-    "PointZero": { "file": "lean/mathlib/Affine_Point.lean", "startLine": 608, "endLine": 615, "label": "Point.zero" },
-    "AddCommGroup": { "file": "lean/mathlib/Affine_Point.lean", "startLine": 807, "endLine": 814, "label": "AddCommGroup Point" },
-    "rank": { "file": "lean/mathlib/Dimension_Basic.lean", "startLine": 53, "endLine": 69, "label": "Module.rank" },
-    "finrank": { "file": "lean/mathlib/Dimension_Finrank.lean", "startLine": 55, "endLine": 63, "label": "Module.finrank" },
-    "minimal": { "file": "lean/mathlib/Reduction.lean", "startLine": 300, "endLine": 302, "label": "minimal" },
-    "reduction": { "file": "lean/mathlib/Reduction.lean", "startLine": 316, "endLine": 320, "label": "reduction" },
-    "HasGoodReduction": { "file": "lean/mathlib/Reduction.lean", "startLine": 322, "endLine": 326, "label": "HasGoodReduction" },
-    "localPolynomial": { "file": "lean/mathlib/LFunction.lean", "startLine": 38, "endLine": 50, "label": "localPolynomial" },
-    "localEulerFactor": { "file": "lean/mathlib/LFunction.lean", "startLine": 52, "endLine": 58, "label": "localEulerFactor" },
-    "LFunction": { "file": "lean/mathlib/LFunction.lean", "startLine": 68, "endLine": 81, "label": "LFunction" },
-    "curveLSeries": { "file": "lean/mathlib/LFunction.lean", "startLine": 83, "endLine": 85, "label": "WeierstrassCurve.LSeries" },
-    "LSeries": { "file": "lean/mathlib/LSeries_Basic.lean", "startLine": 161, "endLine": 165, "label": "LSeries" },
-    "ofPowerSeries": { "file": "lean/mathlib/ArithmeticFunction_LFunction.lean", "startLine": 62, "endLine": 70, "label": "ofPowerSeries" },
-    "eulerProduct": { "file": "lean/mathlib/ArithmeticFunction_LFunction.lean", "startLine": 260, "endLine": 263, "label": "eulerProduct" },
-    "Meromorphic": { "file": "lean/mathlib/Meromorphic_Basic.lean", "startLine": 760, "endLine": 762, "label": "Meromorphic" },
-    "meromorphicOrderAt": { "file": "lean/mathlib/Meromorphic_Order.lean", "startLine": 45, "endLine": 53, "label": "meromorphicOrderAt" },
-    "meromorphicOrderAt_eq_int_iff": { "file": "lean/mathlib/Meromorphic_Order.lean", "startLine": 95, "endLine": 99, "label": "meromorphicOrderAt_eq_int_iff" }
+    "weakBSD": {
+      "file": "lean/BSD.lean",
+      "startLine": 51,
+      "endLine": 57,
+      "label": "Rat.weakBSD"
+    },
+    "WeakBSD": {
+      "file": "lean/BSD.lean",
+      "startLine": 44,
+      "endLine": 47,
+      "label": "NumberField.WeakBSD"
+    },
+    "HasMeromorphicContinuation": {
+      "file": "lean/BSD.lean",
+      "startLine": 28,
+      "endLine": 33,
+      "label": "HasMeromorphicContinuation"
+    },
+    "WeierstrassCurve": {
+      "file": "lean/mathlib/Weierstrass.lean",
+      "startLine": 75,
+      "endLine": 87,
+      "label": "WeierstrassCurve"
+    },
+    "Delta": {
+      "file": "lean/mathlib/Weierstrass.lean",
+      "startLine": 128,
+      "endLine": 133,
+      "label": "WeierstrassCurve.Δ"
+    },
+    "IsElliptic": {
+      "file": "lean/mathlib/Weierstrass.lean",
+      "startLine": 363,
+      "endLine": 368,
+      "label": "IsElliptic"
+    },
+    "Affine": {
+      "file": "lean/mathlib/Affine_Basic.lean",
+      "startLine": 73,
+      "endLine": 75,
+      "label": "Affine"
+    },
+    "Equation": {
+      "file": "lean/mathlib/Affine_Basic.lean",
+      "startLine": 146,
+      "endLine": 150,
+      "label": "Equation"
+    },
+    "Nonsingular": {
+      "file": "lean/mathlib/Affine_Basic.lean",
+      "startLine": 205,
+      "endLine": 212,
+      "label": "Nonsingular"
+    },
+    "equation_iff_nonsingular": {
+      "file": "lean/mathlib/Affine_Basic.lean",
+      "startLine": 249,
+      "endLine": 251,
+      "label": "equation_iff_nonsingular"
+    },
+    "Point": {
+      "file": "lean/mathlib/Affine_Point.lean",
+      "startLine": 474,
+      "endLine": 481,
+      "label": "Affine.Point"
+    },
+    "PointZero": {
+      "file": "lean/mathlib/Affine_Point.lean",
+      "startLine": 608,
+      "endLine": 615,
+      "label": "Point.zero"
+    },
+    "AddCommGroup": {
+      "file": "lean/mathlib/Affine_Point.lean",
+      "startLine": 807,
+      "endLine": 814,
+      "label": "AddCommGroup Point"
+    },
+    "rank": {
+      "file": "lean/mathlib/Dimension_Basic.lean",
+      "startLine": 53,
+      "endLine": 69,
+      "label": "Module.rank"
+    },
+    "finrank": {
+      "file": "lean/mathlib/Dimension_Finrank.lean",
+      "startLine": 55,
+      "endLine": 63,
+      "label": "Module.finrank"
+    },
+    "minimal": {
+      "file": "lean/mathlib/Reduction.lean",
+      "startLine": 300,
+      "endLine": 302,
+      "label": "minimal"
+    },
+    "reduction": {
+      "file": "lean/mathlib/Reduction.lean",
+      "startLine": 316,
+      "endLine": 320,
+      "label": "reduction"
+    },
+    "HasGoodReduction": {
+      "file": "lean/mathlib/Reduction.lean",
+      "startLine": 322,
+      "endLine": 326,
+      "label": "HasGoodReduction"
+    },
+    "localPolynomial": {
+      "file": "lean/mathlib/LFunction.lean",
+      "startLine": 38,
+      "endLine": 50,
+      "label": "localPolynomial"
+    },
+    "localEulerFactor": {
+      "file": "lean/mathlib/LFunction.lean",
+      "startLine": 52,
+      "endLine": 58,
+      "label": "localEulerFactor"
+    },
+    "LFunction": {
+      "file": "lean/mathlib/LFunction.lean",
+      "startLine": 68,
+      "endLine": 81,
+      "label": "LFunction"
+    },
+    "curveLSeries": {
+      "file": "lean/mathlib/LFunction.lean",
+      "startLine": 83,
+      "endLine": 85,
+      "label": "WeierstrassCurve.LSeries"
+    },
+    "LSeries": {
+      "file": "lean/mathlib/LSeries_Basic.lean",
+      "startLine": 161,
+      "endLine": 165,
+      "label": "LSeries"
+    },
+    "ofPowerSeries": {
+      "file": "lean/mathlib/ArithmeticFunction_LFunction.lean",
+      "startLine": 62,
+      "endLine": 70,
+      "label": "ofPowerSeries"
+    },
+    "eulerProduct": {
+      "file": "lean/mathlib/ArithmeticFunction_LFunction.lean",
+      "startLine": 260,
+      "endLine": 263,
+      "label": "eulerProduct"
+    },
+    "Meromorphic": {
+      "file": "lean/mathlib/Meromorphic_Basic.lean",
+      "startLine": 760,
+      "endLine": 762,
+      "label": "Meromorphic"
+    },
+    "meromorphicOrderAt": {
+      "file": "lean/mathlib/Meromorphic_Order.lean",
+      "startLine": 45,
+      "endLine": 53,
+      "label": "meromorphicOrderAt"
+    },
+    "meromorphicOrderAt_eq_int_iff": {
+      "file": "lean/mathlib/Meromorphic_Order.lean",
+      "startLine": 95,
+      "endLine": 99,
+      "label": "meromorphicOrderAt_eq_int_iff"
+    },
+    "ratContext": {
+      "file": "lean/BSD.lean",
+      "startLine": 51,
+      "endLine": 57,
+      "label": "Rat.weakBSD context"
+    }
   },
   "claims": [
     {
       "id": "p1_ec_non_singular_proj",
       "htmlAnchor": "claim-p1_ec_non_singular_proj",
-      "requirementIds": ["elliptic_curve_non_singular_projective", "l_series_complex_variable", "l_series_holomorphic_continuation"],
-      "boxes": [
-        { "page": 1, "x": 0.213, "y": 0.271, "w": 0.603, "h": 0.040 }
+      "requirementIds": [
+        "elliptic_curve_non_singular_projective",
+        "l_series_complex_variable",
+        "l_series_holomorphic_continuation"
       ],
-      "lean": ["weakBSD", "IsElliptic", "Nonsingular", "Affine"]
+      "boxes": [
+        {
+          "page": 1,
+          "x": 0.213,
+          "y": 0.271,
+          "w": 0.603,
+          "h": 0.04
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "ratContext"
+        ],
+        "highlight": [
+          "Affine",
+          "IsElliptic"
+        ],
+        "note": "Enters the top-level statement as E : Affine ℚ with [E.IsElliptic], Mathlib's stand-in for a non-singular model over ℚ."
+      },
+      "definedBy": [
+        "IsElliptic",
+        "Nonsingular",
+        "Affine"
+      ],
+      "bridges": [
+        "bridge_weierstrass_genus_one"
+      ],
+      "bridgeNote": "bridge_weierstrass_genus_one identifies a nonsingular Weierstrass curve over ℚ with a non-singular projective curve."
     },
     {
       "id": "p1_ec_genus_one",
       "htmlAnchor": "claim-p1_ec_genus_one",
-      "requirementIds": ["elliptic_curve_genus_one"],
-      "boxes": [
-        { "page": 1, "x": 0.233, "y": 0.443, "w": 0.360, "h": 0.012 }
+      "requirementIds": [
+        "elliptic_curve_genus_one"
       ],
-      "lean": ["weakBSD", "IsElliptic", "WeierstrassCurve"]
+      "boxes": [
+        {
+          "page": 1,
+          "x": 0.233,
+          "y": 0.443,
+          "w": 0.36,
+          "h": 0.012
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "ratContext"
+        ],
+        "highlight": [
+          "Affine",
+          "IsElliptic"
+        ],
+        "note": "Genus 1 is not a field of the Lean statement. It enters through the Weierstrass model quantified by Affine ℚ and [E.IsElliptic]."
+      },
+      "definedBy": [
+        "WeierstrassCurve",
+        "IsElliptic"
+      ],
+      "bridges": [
+        "bridge_weierstrass_genus_one"
+      ],
+      "bridgeNote": "bridge_weierstrass_genus_one supplies the classical fact that a nonsingular Weierstrass curve over ℚ is a projective genus-1 curve."
     },
     {
       "id": "p1_ec_has_rat_pt",
       "htmlAnchor": "claim-p1_ec_has_rat_pt",
-      "requirementIds": ["elliptic_curve_has_rational_point", "rational_points_abelian_group", "rational_points_group_identity"],
-      "boxes": [
-        { "page": 1, "x": 0.213, "y": 0.499, "w": 0.603, "h": 0.040 }
+      "requirementIds": [
+        "elliptic_curve_has_rational_point",
+        "rational_points_abelian_group",
+        "rational_points_group_identity"
       ],
-      "lean": ["weakBSD", "Point", "PointZero"]
+      "boxes": [
+        {
+          "page": 1,
+          "x": 0.213,
+          "y": 0.499,
+          "w": 0.603,
+          "h": 0.04
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD",
+          "ratContext"
+        ],
+        "highlight": [
+          "Point",
+          "Affine"
+        ],
+        "note": "A rational point is present because Affine.Point always includes the point at infinity, which appears in WeakBSD as E.Point."
+      },
+      "definedBy": [
+        "Point",
+        "PointZero"
+      ],
+      "bridges": [
+        "bridge_weierstrass_genus_one"
+      ],
+      "bridgeNote": "bridge_weierstrass_genus_one identifies E.Point with C(ℚ), including the rational point at infinity."
     },
     {
       "id": "p1_cq_abelian_group",
       "htmlAnchor": "claim-p1_cq_abelian_group",
-      "requirementIds": ["elliptic_curve_has_rational_point", "rational_points_abelian_group", "rational_points_group_identity"],
-      "boxes": [
-        { "page": 1, "x": 0.213, "y": 0.513, "w": 0.603, "h": 0.014 }
+      "requirementIds": [
+        "elliptic_curve_has_rational_point",
+        "rational_points_abelian_group",
+        "rational_points_group_identity"
       ],
-      "lean": ["AddCommGroup", "Point"]
+      "boxes": [
+        {
+          "page": 1,
+          "x": 0.213,
+          "y": 0.513,
+          "w": 0.603,
+          "h": 0.014
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD"
+        ],
+        "highlight": [
+          "Point"
+        ],
+        "note": "The group of rational points enters WeakBSD as E.Point, whose Mathlib instance is an additive abelian group."
+      },
+      "definedBy": [
+        "AddCommGroup",
+        "Point"
+      ],
+      "bridges": [
+        "bridge_weierstrass_genus_one"
+      ],
+      "bridgeNote": "The AddCommGroup instance on Affine.Point is the natural abelian group structure on C(ℚ)."
     },
     {
       "id": "p1_cq_group_identity",
       "htmlAnchor": "claim-p1_cq_group_identity",
-      "requirementIds": ["elliptic_curve_has_rational_point", "rational_points_group_identity"],
-      "boxes": [
-        { "page": 1, "x": 0.213, "y": 0.528, "w": 0.490, "h": 0.012 }
+      "requirementIds": [
+        "elliptic_curve_has_rational_point",
+        "rational_points_group_identity"
       ],
-      "lean": ["PointZero", "AddCommGroup"]
+      "boxes": [
+        {
+          "page": 1,
+          "x": 0.213,
+          "y": 0.528,
+          "w": 0.49,
+          "h": 0.012
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD"
+        ],
+        "highlight": [
+          "Point"
+        ],
+        "note": "The identity element is Point.zero, the point at infinity inside E.Point."
+      },
+      "definedBy": [
+        "PointZero",
+        "AddCommGroup"
+      ],
+      "bridges": [
+        "bridge_weierstrass_genus_one"
+      ],
+      "bridgeNote": "Point.zero is the given rational point used as the identity of C(ℚ)."
     },
     {
       "id": "p1_mordell_fg",
       "htmlAnchor": "claim-p1_mordell_fg",
-      "requirementIds": ["mordell_finitely_generated"],
-      "boxes": [
-        { "page": 1, "x": 0.213, "y": 0.556, "w": 0.603, "h": 0.026 }
+      "requirementIds": [
+        "mordell_finitely_generated"
       ],
-      "lean": ["AddCommGroup", "weakBSD"]
+      "boxes": [
+        {
+          "page": 1,
+          "x": 0.213,
+          "y": 0.556,
+          "w": 0.603,
+          "h": 0.026
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD"
+        ],
+        "highlight": [
+          "finrank",
+          "Point"
+        ],
+        "note": "Finite generation is not stated in BSD.lean. WeakBSD uses Module.finrank ℤ E.Point, which needs Mordell as background so the rank is the genuine Mordell–Weil rank."
+      },
+      "definedBy": [
+        "AddCommGroup",
+        "finrank"
+      ],
+      "bridges": [
+        "bridge_mordell_background"
+      ],
+      "bridgeNote": "Mordell's theorem is unstated background: BSD.lean does not prove that E.Point is finitely generated."
     },
     {
       "id": "p1_mordell_decomp",
       "htmlAnchor": "claim-p1_mordell_decomp",
-      "requirementIds": ["mordell_decomposition", "mordell_torsion_finite", "rank_definition", "bsd_taylor_expansion_at_one", "bsd_vanishing_iff_infinite"],
-      "boxes": [
-        { "page": 1, "x": 0.213, "y": 0.613, "w": 0.603, "h": 0.106 }
+      "requirementIds": [
+        "mordell_decomposition",
+        "mordell_torsion_finite",
+        "rank_definition",
+        "bsd_taylor_expansion_at_one",
+        "bsd_vanishing_iff_infinite"
       ],
-      "lean": ["AddCommGroup", "finrank", "WeakBSD"]
+      "boxes": [
+        {
+          "page": 1,
+          "x": 0.213,
+          "y": 0.613,
+          "w": 0.603,
+          "h": 0.106
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD"
+        ],
+        "highlight": [
+          "finrank",
+          "Point"
+        ],
+        "note": "The decomposition C(ℚ) ≃ ℤ^r ⊕ torsion is not written in BSD.lean. The exponent r is represented by Module.finrank ℤ E.Point."
+      },
+      "definedBy": [
+        "AddCommGroup",
+        "finrank",
+        "rank"
+      ],
+      "bridges": [
+        "bridge_mordell_background",
+        "bridge_finrank_fg_abelian"
+      ],
+      "bridgeNote": "The structure theorem and Mordell identify finrank with the free rank r in the paper's decomposition."
     },
     {
       "id": "p1_mordell_tors_finite",
       "htmlAnchor": "claim-p1_mordell_tors_finite",
-      "requirementIds": ["mordell_torsion_finite"],
-      "boxes": [
-        { "page": 1, "x": 0.212, "y": 0.704, "w": 0.470, "h": 0.015 }
+      "requirementIds": [
+        "mordell_torsion_finite"
       ],
-      "lean": ["AddCommGroup", "finrank"]
+      "boxes": [
+        {
+          "page": 1,
+          "x": 0.212,
+          "y": 0.704,
+          "w": 0.47,
+          "h": 0.015
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD"
+        ],
+        "highlight": [
+          "finrank",
+          "Point"
+        ],
+        "note": "Finiteness of torsion is background for treating finrank as the Mordell–Weil rank."
+      },
+      "definedBy": [
+        "AddCommGroup",
+        "finrank"
+      ],
+      "bridges": [
+        "bridge_mordell_background"
+      ],
+      "bridgeNote": "Finite torsion is part of the unstated Mordell background behind Module.finrank."
     },
     {
       "id": "p1_rank_def",
       "htmlAnchor": "claim-p1_rank_def",
-      "requirementIds": ["rank_definition"],
-      "boxes": [
-        { "page": 1, "x": 0.233, "y": 0.726, "w": 0.300, "h": 0.013 }
+      "requirementIds": [
+        "rank_definition"
       ],
-      "lean": ["finrank", "rank", "WeakBSD"]
+      "boxes": [
+        {
+          "page": 1,
+          "x": 0.233,
+          "y": 0.726,
+          "w": 0.3,
+          "h": 0.013
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD"
+        ],
+        "highlight": [
+          "finrank"
+        ],
+        "note": "The paper's rank r is the symbol Module.finrank ℤ E.Point in the WeakBSD statement."
+      },
+      "definedBy": [
+        "finrank",
+        "rank"
+      ],
+      "bridges": [
+        "bridge_finrank_fg_abelian",
+        "bridge_mordell_background"
+      ],
+      "bridgeNote": "bridge_finrank_fg_abelian identifies Mathlib finrank with the free rank r of a finitely generated abelian group."
     },
     {
       "id": "p1_rank_zero_iff_finite",
       "htmlAnchor": "claim-p1_rank_zero_iff_finite",
-      "requirementIds": ["rank_zero_iff_finite", "bsd_vanishing_iff_infinite"],
-      "boxes": [
-        { "page": 1, "x": 0.530, "y": 0.726, "w": 0.286, "h": 0.013 }
+      "requirementIds": [
+        "rank_zero_iff_finite",
+        "bsd_vanishing_iff_infinite"
       ],
-      "lean": ["finrank", "rank"]
+      "boxes": [
+        {
+          "page": 1,
+          "x": 0.53,
+          "y": 0.726,
+          "w": 0.286,
+          "h": 0.013
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD"
+        ],
+        "highlight": [
+          "finrank"
+        ],
+        "note": "Rank zero is the case Module.finrank ℤ E.Point = 0, which under Mordell means E.Point is finite."
+      },
+      "definedBy": [
+        "finrank",
+        "rank"
+      ],
+      "bridges": [
+        "bridge_finrank_fg_abelian",
+        "bridge_mordell_background"
+      ],
+      "bridgeNote": "With finite generation, finrank vanishes exactly when the group is finite."
     },
     {
       "id": "p1_weierstrass_form",
       "htmlAnchor": "claim-p1_weierstrass_form",
-      "requirementIds": ["weierstrass_affine_form", "weierstrass_integer_coeffs"],
-      "boxes": [
-        { "page": 1, "x": 0.213, "y": 0.740, "w": 0.603, "h": 0.034 }
+      "requirementIds": [
+        "weierstrass_affine_form",
+        "weierstrass_integer_coeffs"
       ],
-      "lean": ["WeierstrassCurve", "Affine", "Equation"]
+      "boxes": [
+        {
+          "page": 1,
+          "x": 0.213,
+          "y": 0.74,
+          "w": 0.603,
+          "h": 0.034
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "ratContext"
+        ],
+        "highlight": [
+          "Affine"
+        ],
+        "note": "The theorem quantifies over Affine ℚ, Mathlib's affine Weierstrass model, rather than an arbitrary projective curve."
+      },
+      "definedBy": [
+        "WeierstrassCurve",
+        "Affine",
+        "Equation"
+      ],
+      "bridges": [
+        "bridge_weierstrass_genus_one",
+        "bridge_long_to_short_integral"
+      ],
+      "bridgeNote": "Every elliptic curve over ℚ is isomorphic to a short Weierstrass model; Lean starts from that model."
     },
     {
       "id": "p1_weierstrass_int_coeffs",
       "htmlAnchor": "claim-p1_weierstrass_int_coeffs",
-      "requirementIds": ["weierstrass_integer_coeffs", "cubic_discriminant", "local_point_count_def", "local_trace_def", "l_series_omitted_primes"],
-      "boxes": [
-        { "page": 1, "x": 0.213, "y": 0.781, "w": 0.130, "h": 0.013 }
+      "requirementIds": [
+        "weierstrass_integer_coeffs",
+        "cubic_discriminant",
+        "local_point_count_def",
+        "local_trace_def",
+        "l_series_omitted_primes"
       ],
-      "lean": ["WeierstrassCurve", "weakBSD"]
+      "boxes": [
+        {
+          "page": 1,
+          "x": 0.213,
+          "y": 0.781,
+          "w": 0.13,
+          "h": 0.013
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "ratContext"
+        ],
+        "highlight": [
+          "Affine"
+        ],
+        "note": "BSD.lean works over ℚ, so coefficients live in ℚ. Integrality is recovered by the short-Weierstrass change of variables."
+      },
+      "definedBy": [
+        "WeierstrassCurve"
+      ],
+      "bridges": [
+        "bridge_long_to_short_integral"
+      ],
+      "bridgeNote": "bridge_long_to_short_integral produces an integral short model y² = x³ + ax + b with a, b ∈ ℤ."
     },
     {
       "id": "p1_discriminant",
       "htmlAnchor": "claim-p1_discriminant",
-      "requirementIds": ["cubic_discriminant", "l_series_omitted_primes"],
-      "boxes": [
-        { "page": 1, "x": 0.345, "y": 0.781, "w": 0.370, "h": 0.013 }
+      "requirementIds": [
+        "cubic_discriminant",
+        "l_series_omitted_primes"
       ],
-      "lean": ["Delta", "IsElliptic"]
+      "boxes": [
+        {
+          "page": 1,
+          "x": 0.345,
+          "y": 0.781,
+          "w": 0.37,
+          "h": 0.013
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "ratContext"
+        ],
+        "highlight": [
+          "IsElliptic"
+        ],
+        "note": "[E.IsElliptic] means the Weierstrass discriminant Δ is a unit, hence nonzero."
+      },
+      "definedBy": [
+        "Delta",
+        "IsElliptic"
+      ],
+      "bridges": [
+        "bridge_short_discriminant"
+      ],
+      "bridgeNote": "bridge_short_discriminant relates Mathlib's Δ to the cubic discriminant of x³ + ax + b, up to the factor 16."
     },
     {
       "id": "p1_np_def",
       "htmlAnchor": "claim-p1_np_def",
-      "requirementIds": ["local_point_count_def"],
-      "boxes": [
-        { "page": 1, "x": 0.330, "y": 0.801, "w": 0.370, "h": 0.015 }
+      "requirementIds": [
+        "local_point_count_def"
       ],
-      "lean": ["localPolynomial", "HasGoodReduction", "Point"]
+      "boxes": [
+        {
+          "page": 1,
+          "x": 0.33,
+          "y": 0.801,
+          "w": 0.37,
+          "h": 0.015
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "HasMeromorphicContinuation",
+          "WeakBSD"
+        ],
+        "highlight": [
+          "LSeries"
+        ],
+        "note": "Local point counts do not appear in the top-level theorem text. They define the local Euler factors inside E.LSeries."
+      },
+      "definedBy": [
+        "localPolynomial",
+        "HasGoodReduction",
+        "reduction",
+        "Point"
+      ],
+      "bridges": [
+        "bridge_good_primes_minimal",
+        "bridge_rat_primes"
+      ],
+      "bridgeNote": "At good primes, Nat.card of the reduced point group is 1 + N_p, matching the paper's solution count."
     },
     {
       "id": "p1_ap_def",
       "htmlAnchor": "claim-p1_ap_def",
-      "requirementIds": ["local_trace_def", "l_series_euler_factor"],
-      "boxes": [
-        { "page": 1, "x": 0.335, "y": 0.822, "w": 0.100, "h": 0.010 }
+      "requirementIds": [
+        "local_trace_def",
+        "l_series_euler_factor"
       ],
-      "lean": ["localPolynomial"]
+      "boxes": [
+        {
+          "page": 1,
+          "x": 0.335,
+          "y": 0.822,
+          "w": 0.1,
+          "h": 0.01
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "HasMeromorphicContinuation",
+          "WeakBSD"
+        ],
+        "highlight": [
+          "LSeries"
+        ],
+        "note": "The trace a_p enters the formal statement only through the local Euler factor of E.LSeries."
+      },
+      "definedBy": [
+        "localPolynomial"
+      ],
+      "bridges": [
+        "bridge_good_primes_minimal",
+        "bridge_rat_primes"
+      ],
+      "bridgeNote": "Mathlib sets a = q + 1 − |W(κ)|. At good primes over ℚ this equals p − N_p."
     },
     {
       "id": "p2_l_series_incomplete",
       "htmlAnchor": "claim-p2_l_series_incomplete",
-      "requirementIds": ["l_series_omitted_primes", "l_series_euler_factor", "l_series_complex_variable", "l_series_holomorphic_continuation", "bsd_taylor_expansion_at_one"],
-      "boxes": [
-        { "page": 2, "x": 0.213, "y": 0.140, "w": 0.603, "h": 0.026 }
+      "requirementIds": [
+        "l_series_omitted_primes",
+        "l_series_euler_factor",
+        "l_series_complex_variable",
+        "l_series_holomorphic_continuation",
+        "bsd_taylor_expansion_at_one"
       ],
-      "lean": ["LFunction", "curveLSeries", "eulerProduct"]
+      "boxes": [
+        {
+          "page": 2,
+          "x": 0.213,
+          "y": 0.14,
+          "w": 0.603,
+          "h": 0.026
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "HasMeromorphicContinuation",
+          "WeakBSD"
+        ],
+        "highlight": [
+          "LSeries"
+        ],
+        "note": "The theorem uses E.LSeries, Mathlib's complete L-series over all primes, rather than the paper's incomplete product omitting p | 2Δ."
+      },
+      "definedBy": [
+        "LFunction",
+        "curveLSeries",
+        "eulerProduct"
+      ],
+      "bridges": [
+        "bridge_rat_primes",
+        "bridge_bad_factors_nonzero"
+      ],
+      "bridgeNote": "The complete and incomplete series differ by finitely many local factors that are holomorphic and nonzero at s = 1."
     },
     {
       "id": "p2_l_series_factor",
       "htmlAnchor": "claim-p2_l_series_factor",
-      "requirementIds": ["l_series_euler_factor"],
-      "boxes": [
-        { "page": 2, "x": 0.370, "y": 0.172, "w": 0.290, "h": 0.020 }
+      "requirementIds": [
+        "l_series_euler_factor"
       ],
-      "lean": ["localPolynomial", "localEulerFactor", "ofPowerSeries"]
+      "boxes": [
+        {
+          "page": 2,
+          "x": 0.37,
+          "y": 0.172,
+          "w": 0.29,
+          "h": 0.02
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "HasMeromorphicContinuation"
+        ],
+        "highlight": [
+          "LSeries"
+        ],
+        "note": "Each Euler factor is part of the L-series that HasMeromorphicContinuation compares with L on Re(s) > 3/2."
+      },
+      "definedBy": [
+        "localPolynomial",
+        "localEulerFactor",
+        "ofPowerSeries"
+      ],
+      "bridges": [
+        "bridge_dirichlet_euler_product",
+        "bridge_good_primes_minimal"
+      ],
+      "bridgeNote": "At good primes, localPolynomial is 1 − a_p T + p T², matching the paper's Euler factor after substituting T = p^(−s)."
     },
     {
       "id": "p2_l_series_complex_var",
       "htmlAnchor": "claim-p2_l_series_complex_var",
-      "requirementIds": ["l_series_complex_variable", "l_series_convergence_region"],
-      "boxes": [
-        { "page": 2, "x": 0.213, "y": 0.208, "w": 0.430, "h": 0.013 }
+      "requirementIds": [
+        "l_series_complex_variable",
+        "l_series_convergence_region"
       ],
-      "lean": ["curveLSeries", "LSeries", "HasMeromorphicContinuation"]
+      "boxes": [
+        {
+          "page": 2,
+          "x": 0.213,
+          "y": 0.208,
+          "w": 0.43,
+          "h": 0.013
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "HasMeromorphicContinuation"
+        ],
+        "highlight": [
+          "L"
+        ],
+        "note": "The continuation L : ℂ → ℂ is a function of the complex variable s, agreeing with E.LSeries on a half-plane."
+      },
+      "definedBy": [
+        "curveLSeries",
+        "LSeries"
+      ],
+      "bridges": [],
+      "bridgeNote": "WeierstrassCurve.LSeries and LSeries are functions of s : ℂ."
     },
     {
       "id": "p2_l_series_convergence",
       "htmlAnchor": "claim-p2_l_series_convergence",
-      "requirementIds": ["l_series_convergence_region"],
-      "boxes": [
-        { "page": 2, "x": 0.213, "y": 0.222, "w": 0.603, "h": 0.014 }
+      "requirementIds": [
+        "l_series_convergence_region"
       ],
-      "lean": ["HasMeromorphicContinuation", "LSeries"]
+      "boxes": [
+        {
+          "page": 2,
+          "x": 0.213,
+          "y": 0.222,
+          "w": 0.603,
+          "h": 0.014
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "HasMeromorphicContinuation"
+        ],
+        "highlight": [
+          "3 / 2"
+        ],
+        "note": "The half-plane Re(s) > 3/2 is written into HasMeromorphicContinuation as the region where L agrees with E.LSeries."
+      },
+      "definedBy": [
+        "LSeries"
+      ],
+      "bridges": [],
+      "bridgeNote": "BSD.lean records the agreement region Re(s) > 3/2. Convergence of the Euler product on that half-plane is background."
     },
     {
       "id": "p2_l_series_holomorphic",
       "htmlAnchor": "claim-p2_l_series_holomorphic",
-      "requirementIds": ["l_series_holomorphic_continuation", "bsd_taylor_expansion_at_one"],
-      "boxes": [
-        { "page": 2, "x": 0.213, "y": 0.236, "w": 0.603, "h": 0.042 }
+      "requirementIds": [
+        "l_series_holomorphic_continuation",
+        "bsd_taylor_expansion_at_one"
       ],
-      "lean": ["HasMeromorphicContinuation", "Meromorphic"]
+      "boxes": [
+        {
+          "page": 2,
+          "x": 0.213,
+          "y": 0.236,
+          "w": 0.603,
+          "h": 0.042
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "HasMeromorphicContinuation"
+        ],
+        "highlight": [
+          "Meromorphic"
+        ],
+        "note": "The theorem asks for a meromorphic continuation, which is weaker on its face than the paper's holomorphic continuation to all of ℂ."
+      },
+      "definedBy": [
+        "Meromorphic"
+      ],
+      "bridges": [
+        "bridge_modularity_uniqueness"
+      ],
+      "bridgeNote": "Modularity supplies the holomorphic continuation; a meromorphic function agreeing with it on a half-plane has the same order at s = 1."
     },
     {
       "id": "p2_bsd_taylor_form",
       "htmlAnchor": "claim-p2_bsd_taylor_form",
-      "requirementIds": ["bsd_taylor_expansion_at_one", "bsd_leading_coeff_nonzero", "bsd_order_equals_rank", "bsd_vanishing_iff_infinite"],
-      "boxes": [
-        { "page": 2, "x": 0.213, "y": 0.285, "w": 0.603, "h": 0.066 }
+      "requirementIds": [
+        "bsd_taylor_expansion_at_one",
+        "bsd_leading_coeff_nonzero",
+        "bsd_order_equals_rank",
+        "bsd_vanishing_iff_infinite"
       ],
-      "lean": ["weakBSD", "WeakBSD", "meromorphicOrderAt"]
+      "boxes": [
+        {
+          "page": 2,
+          "x": 0.213,
+          "y": 0.285,
+          "w": 0.603,
+          "h": 0.066
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "ratContext",
+          "WeakBSD"
+        ],
+        "highlight": [
+          "weakBSD",
+          "WeakBSD",
+          "meromorphicOrderAt"
+        ],
+        "note": "The conjecture is the theorem Rat.weakBSD: the order of the continuation at s = 1 equals the rank."
+      },
+      "definedBy": [
+        "meromorphicOrderAt",
+        "finrank"
+      ],
+      "bridges": [
+        "bridge_meromorphic_order_taylor"
+      ],
+      "bridgeNote": "bridge_meromorphic_order_taylor turns meromorphic order r into the Taylor expansion c(s − 1)^r + higher terms."
     },
     {
       "id": "p2_bsd_c_nonzero",
       "htmlAnchor": "claim-p2_bsd_c_nonzero",
-      "requirementIds": ["bsd_leading_coeff_nonzero", "bsd_vanishing_iff_infinite"],
-      "boxes": [
-        { "page": 2, "x": 0.213, "y": 0.337, "w": 0.090, "h": 0.014 }
+      "requirementIds": [
+        "bsd_leading_coeff_nonzero",
+        "bsd_vanishing_iff_infinite"
       ],
-      "lean": ["weakBSD", "meromorphicOrderAt_eq_int_iff"]
+      "boxes": [
+        {
+          "page": 2,
+          "x": 0.213,
+          "y": 0.337,
+          "w": 0.09,
+          "h": 0.014
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD",
+          "ratContext"
+        ],
+        "highlight": [
+          "meromorphicOrderAt"
+        ],
+        "note": "A finite meromorphic order means the first non-vanishing Taylor coefficient is nonzero."
+      },
+      "definedBy": [
+        "meromorphicOrderAt_eq_int_iff",
+        "meromorphicOrderAt"
+      ],
+      "bridges": [
+        "bridge_meromorphic_order_taylor"
+      ],
+      "bridgeNote": "meromorphicOrderAt_eq_int_iff produces g analytic at 1 with g(1) ≠ 0, so the leading coefficient c is nonzero."
     },
     {
       "id": "p2_bsd_r_is_rank",
       "htmlAnchor": "claim-p2_bsd_r_is_rank",
-      "requirementIds": ["rank_definition", "bsd_order_equals_rank", "bsd_vanishing_iff_infinite"],
-      "boxes": [
-        { "page": 2, "x": 0.310, "y": 0.337, "w": 0.200, "h": 0.014 }
+      "requirementIds": [
+        "rank_definition",
+        "bsd_order_equals_rank",
+        "bsd_vanishing_iff_infinite"
       ],
-      "lean": ["weakBSD", "WeakBSD", "finrank"]
+      "boxes": [
+        {
+          "page": 2,
+          "x": 0.31,
+          "y": 0.337,
+          "w": 0.2,
+          "h": 0.014
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD",
+          "ratContext"
+        ],
+        "highlight": [
+          "finrank",
+          "meromorphicOrderAt"
+        ],
+        "note": "WeakBSD equates meromorphicOrderAt L 1 with Module.finrank ℤ E.Point, the formal rank."
+      },
+      "definedBy": [
+        "finrank",
+        "meromorphicOrderAt"
+      ],
+      "bridges": [
+        "bridge_finrank_fg_abelian",
+        "bridge_mordell_background"
+      ],
+      "bridgeNote": "Under Mordell, finrank is exactly the paper's rank r = rank(C(ℚ))."
     },
     {
       "id": "p2_bsd_vanishing_iff_inf",
       "htmlAnchor": "claim-p2_bsd_vanishing_iff_inf",
-      "requirementIds": ["bsd_vanishing_iff_infinite"],
-      "boxes": [
-        { "page": 2, "x": 0.233, "y": 0.358, "w": 0.530, "h": 0.014 }
+      "requirementIds": [
+        "bsd_vanishing_iff_infinite"
       ],
-      "lean": ["weakBSD", "finrank", "meromorphicOrderAt"]
+      "boxes": [
+        {
+          "page": 2,
+          "x": 0.233,
+          "y": 0.358,
+          "w": 0.53,
+          "h": 0.014
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "ratContext",
+          "WeakBSD"
+        ],
+        "highlight": [
+          "weakBSD",
+          "finrank"
+        ],
+        "note": "The vanishing criterion is a corollary of weakBSD plus rank zero if and only if C(ℚ) is finite. BSD.lean does not state the corollary separately."
+      },
+      "definedBy": [
+        "finrank",
+        "meromorphicOrderAt"
+      ],
+      "bridges": [
+        "bridge_meromorphic_order_taylor",
+        "bridge_mordell_background"
+      ],
+      "bridgeNote": "Order at least 1 means L vanishes at 1; under the conjecture that is equivalent to positive rank, hence infinitely many rational points."
     }
   ],
   "requirements": [
-    { "id": "elliptic_curve_non_singular_projective", "claimIds": ["p1_ec_non_singular_proj"], "lean": ["weakBSD", "IsElliptic", "Nonsingular", "Affine", "WeierstrassCurve"] },
-    { "id": "elliptic_curve_genus_one", "claimIds": ["p1_ec_genus_one"], "lean": ["weakBSD", "IsElliptic", "WeierstrassCurve"] },
-    { "id": "elliptic_curve_has_rational_point", "claimIds": ["p1_ec_has_rat_pt", "p1_cq_abelian_group", "p1_cq_group_identity"], "lean": ["weakBSD", "Point", "PointZero"] },
-    { "id": "rational_points_abelian_group", "claimIds": ["p1_ec_has_rat_pt", "p1_cq_abelian_group"], "lean": ["AddCommGroup", "Point"] },
-    { "id": "rational_points_group_identity", "claimIds": ["p1_ec_has_rat_pt", "p1_cq_abelian_group", "p1_cq_group_identity"], "lean": ["PointZero", "AddCommGroup"] },
-    { "id": "mordell_finitely_generated", "claimIds": ["p1_mordell_fg"], "lean": ["AddCommGroup", "weakBSD"] },
-    { "id": "mordell_decomposition", "claimIds": ["p1_mordell_decomp"], "lean": ["AddCommGroup", "finrank"] },
-    { "id": "mordell_torsion_finite", "claimIds": ["p1_mordell_decomp", "p1_mordell_tors_finite"], "lean": ["AddCommGroup", "finrank"] },
-    { "id": "rank_definition", "claimIds": ["p1_mordell_decomp", "p1_rank_def", "p2_bsd_r_is_rank"], "lean": ["finrank", "rank", "WeakBSD"] },
-    { "id": "rank_zero_iff_finite", "claimIds": ["p1_rank_zero_iff_finite"], "lean": ["finrank", "rank"] },
-    { "id": "weierstrass_affine_form", "claimIds": ["p1_weierstrass_form"], "lean": ["WeierstrassCurve", "Affine", "Equation"] },
-    { "id": "weierstrass_integer_coeffs", "claimIds": ["p1_weierstrass_form", "p1_weierstrass_int_coeffs"], "lean": ["WeierstrassCurve", "weakBSD"] },
-    { "id": "cubic_discriminant", "claimIds": ["p1_weierstrass_int_coeffs", "p1_discriminant"], "lean": ["Delta", "IsElliptic"] },
-    { "id": "local_point_count_def", "claimIds": ["p1_weierstrass_int_coeffs", "p1_np_def"], "lean": ["localPolynomial", "HasGoodReduction", "Point", "reduction"] },
-    { "id": "local_trace_def", "claimIds": ["p1_weierstrass_int_coeffs", "p1_ap_def"], "lean": ["localPolynomial"] },
-    { "id": "l_series_omitted_primes", "claimIds": ["p1_weierstrass_int_coeffs", "p1_discriminant", "p2_l_series_incomplete"], "lean": ["LFunction", "localPolynomial", "eulerProduct"] },
-    { "id": "l_series_euler_factor", "claimIds": ["p1_ap_def", "p2_l_series_incomplete", "p2_l_series_factor"], "lean": ["localPolynomial", "localEulerFactor", "ofPowerSeries", "LFunction"] },
-    { "id": "l_series_complex_variable", "claimIds": ["p1_ec_non_singular_proj", "p2_l_series_incomplete", "p2_l_series_complex_var"], "lean": ["curveLSeries", "LSeries", "HasMeromorphicContinuation"] },
-    { "id": "l_series_convergence_region", "claimIds": ["p2_l_series_complex_var", "p2_l_series_convergence"], "lean": ["HasMeromorphicContinuation", "LSeries"] },
-    { "id": "l_series_holomorphic_continuation", "claimIds": ["p1_ec_non_singular_proj", "p2_l_series_incomplete", "p2_l_series_holomorphic"], "lean": ["HasMeromorphicContinuation", "Meromorphic"] },
-    { "id": "bsd_taylor_expansion_at_one", "claimIds": ["p1_mordell_decomp", "p2_l_series_incomplete", "p2_l_series_holomorphic", "p2_bsd_taylor_form"], "lean": ["weakBSD", "WeakBSD", "meromorphicOrderAt"] },
-    { "id": "bsd_leading_coeff_nonzero", "claimIds": ["p2_bsd_taylor_form", "p2_bsd_c_nonzero"], "lean": ["weakBSD", "meromorphicOrderAt_eq_int_iff"] },
-    { "id": "bsd_order_equals_rank", "claimIds": ["p2_bsd_taylor_form", "p2_bsd_r_is_rank"], "lean": ["weakBSD", "WeakBSD", "finrank"] },
-    { "id": "bsd_vanishing_iff_infinite", "claimIds": ["p1_mordell_decomp", "p1_rank_zero_iff_finite", "p2_bsd_taylor_form", "p2_bsd_c_nonzero", "p2_bsd_r_is_rank", "p2_bsd_vanishing_iff_inf"], "lean": ["weakBSD", "finrank", "meromorphicOrderAt"] }
+    {
+      "id": "elliptic_curve_non_singular_projective",
+      "claimIds": [
+        "p1_ec_non_singular_proj"
+      ],
+      "theorem": {
+        "decls": [
+          "ratContext"
+        ],
+        "highlight": [
+          "Affine",
+          "IsElliptic"
+        ]
+      },
+      "definedBy": [
+        "IsElliptic",
+        "Nonsingular",
+        "Affine"
+      ],
+      "bridges": [
+        "bridge_weierstrass_genus_one"
+      ],
+      "bridgeNote": "bridge_weierstrass_genus_one identifies a nonsingular Weierstrass curve over ℚ with a non-singular projective curve."
+    },
+    {
+      "id": "elliptic_curve_genus_one",
+      "claimIds": [
+        "p1_ec_genus_one"
+      ],
+      "theorem": {
+        "decls": [
+          "ratContext"
+        ],
+        "highlight": [
+          "Affine",
+          "IsElliptic"
+        ]
+      },
+      "definedBy": [
+        "WeierstrassCurve",
+        "IsElliptic"
+      ],
+      "bridges": [
+        "bridge_weierstrass_genus_one"
+      ],
+      "bridgeNote": "bridge_weierstrass_genus_one supplies the classical fact that a nonsingular Weierstrass curve over ℚ is a projective genus-1 curve."
+    },
+    {
+      "id": "elliptic_curve_has_rational_point",
+      "claimIds": [
+        "p1_ec_has_rat_pt",
+        "p1_cq_abelian_group",
+        "p1_cq_group_identity"
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD",
+          "ratContext"
+        ],
+        "highlight": [
+          "Point",
+          "Affine"
+        ]
+      },
+      "definedBy": [
+        "Point",
+        "PointZero",
+        "AddCommGroup"
+      ],
+      "bridges": [
+        "bridge_weierstrass_genus_one"
+      ],
+      "bridgeNote": "bridge_weierstrass_genus_one identifies E.Point with C(ℚ), including the rational point at infinity."
+    },
+    {
+      "id": "rational_points_abelian_group",
+      "claimIds": [
+        "p1_ec_has_rat_pt",
+        "p1_cq_abelian_group"
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD",
+          "ratContext"
+        ],
+        "highlight": [
+          "Point",
+          "Affine"
+        ]
+      },
+      "definedBy": [
+        "Point",
+        "PointZero",
+        "AddCommGroup"
+      ],
+      "bridges": [
+        "bridge_weierstrass_genus_one"
+      ],
+      "bridgeNote": "bridge_weierstrass_genus_one identifies E.Point with C(ℚ), including the rational point at infinity."
+    },
+    {
+      "id": "rational_points_group_identity",
+      "claimIds": [
+        "p1_ec_has_rat_pt",
+        "p1_cq_abelian_group",
+        "p1_cq_group_identity"
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD",
+          "ratContext"
+        ],
+        "highlight": [
+          "Point",
+          "Affine"
+        ]
+      },
+      "definedBy": [
+        "Point",
+        "PointZero",
+        "AddCommGroup"
+      ],
+      "bridges": [
+        "bridge_weierstrass_genus_one"
+      ],
+      "bridgeNote": "bridge_weierstrass_genus_one identifies E.Point with C(ℚ), including the rational point at infinity."
+    },
+    {
+      "id": "mordell_finitely_generated",
+      "claimIds": [
+        "p1_mordell_fg"
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD"
+        ],
+        "highlight": [
+          "finrank",
+          "Point"
+        ]
+      },
+      "definedBy": [
+        "AddCommGroup",
+        "finrank"
+      ],
+      "bridges": [
+        "bridge_mordell_background"
+      ],
+      "bridgeNote": "Mordell's theorem is unstated background: BSD.lean does not prove that E.Point is finitely generated."
+    },
+    {
+      "id": "mordell_decomposition",
+      "claimIds": [
+        "p1_mordell_decomp"
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD"
+        ],
+        "highlight": [
+          "finrank",
+          "Point"
+        ]
+      },
+      "definedBy": [
+        "AddCommGroup",
+        "finrank",
+        "rank"
+      ],
+      "bridges": [
+        "bridge_mordell_background",
+        "bridge_finrank_fg_abelian"
+      ],
+      "bridgeNote": "The structure theorem and Mordell identify finrank with the free rank r in the paper's decomposition."
+    },
+    {
+      "id": "mordell_torsion_finite",
+      "claimIds": [
+        "p1_mordell_decomp",
+        "p1_mordell_tors_finite"
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD"
+        ],
+        "highlight": [
+          "finrank",
+          "Point"
+        ]
+      },
+      "definedBy": [
+        "AddCommGroup",
+        "finrank",
+        "rank"
+      ],
+      "bridges": [
+        "bridge_mordell_background",
+        "bridge_finrank_fg_abelian"
+      ],
+      "bridgeNote": "The structure theorem and Mordell identify finrank with the free rank r in the paper's decomposition."
+    },
+    {
+      "id": "rank_definition",
+      "claimIds": [
+        "p1_mordell_decomp",
+        "p1_rank_def",
+        "p2_bsd_r_is_rank"
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD",
+          "ratContext"
+        ],
+        "highlight": [
+          "finrank",
+          "Point",
+          "meromorphicOrderAt"
+        ]
+      },
+      "definedBy": [
+        "AddCommGroup",
+        "finrank",
+        "rank",
+        "meromorphicOrderAt"
+      ],
+      "bridges": [
+        "bridge_mordell_background",
+        "bridge_finrank_fg_abelian"
+      ],
+      "bridgeNote": "The structure theorem and Mordell identify finrank with the free rank r in the paper's decomposition."
+    },
+    {
+      "id": "rank_zero_iff_finite",
+      "claimIds": [
+        "p1_rank_zero_iff_finite"
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD"
+        ],
+        "highlight": [
+          "finrank"
+        ]
+      },
+      "definedBy": [
+        "finrank",
+        "rank"
+      ],
+      "bridges": [
+        "bridge_finrank_fg_abelian",
+        "bridge_mordell_background"
+      ],
+      "bridgeNote": "With finite generation, finrank vanishes exactly when the group is finite."
+    },
+    {
+      "id": "weierstrass_affine_form",
+      "claimIds": [
+        "p1_weierstrass_form"
+      ],
+      "theorem": {
+        "decls": [
+          "ratContext"
+        ],
+        "highlight": [
+          "Affine"
+        ]
+      },
+      "definedBy": [
+        "WeierstrassCurve",
+        "Affine",
+        "Equation"
+      ],
+      "bridges": [
+        "bridge_weierstrass_genus_one",
+        "bridge_long_to_short_integral"
+      ],
+      "bridgeNote": "Every elliptic curve over ℚ is isomorphic to a short Weierstrass model; Lean starts from that model."
+    },
+    {
+      "id": "weierstrass_integer_coeffs",
+      "claimIds": [
+        "p1_weierstrass_form",
+        "p1_weierstrass_int_coeffs"
+      ],
+      "theorem": {
+        "decls": [
+          "ratContext"
+        ],
+        "highlight": [
+          "Affine"
+        ]
+      },
+      "definedBy": [
+        "WeierstrassCurve",
+        "Affine",
+        "Equation"
+      ],
+      "bridges": [
+        "bridge_weierstrass_genus_one",
+        "bridge_long_to_short_integral"
+      ],
+      "bridgeNote": "Every elliptic curve over ℚ is isomorphic to a short Weierstrass model; Lean starts from that model."
+    },
+    {
+      "id": "cubic_discriminant",
+      "claimIds": [
+        "p1_weierstrass_int_coeffs",
+        "p1_discriminant"
+      ],
+      "theorem": {
+        "decls": [
+          "ratContext"
+        ],
+        "highlight": [
+          "Affine",
+          "IsElliptic"
+        ]
+      },
+      "definedBy": [
+        "WeierstrassCurve",
+        "Delta",
+        "IsElliptic"
+      ],
+      "bridges": [
+        "bridge_long_to_short_integral",
+        "bridge_short_discriminant"
+      ],
+      "bridgeNote": "bridge_long_to_short_integral produces an integral short model y² = x³ + ax + b with a, b ∈ ℤ."
+    },
+    {
+      "id": "local_point_count_def",
+      "claimIds": [
+        "p1_weierstrass_int_coeffs",
+        "p1_np_def"
+      ],
+      "theorem": {
+        "decls": [
+          "ratContext",
+          "HasMeromorphicContinuation",
+          "WeakBSD"
+        ],
+        "highlight": [
+          "Affine",
+          "LSeries"
+        ]
+      },
+      "definedBy": [
+        "WeierstrassCurve",
+        "localPolynomial",
+        "HasGoodReduction",
+        "reduction",
+        "Point"
+      ],
+      "bridges": [
+        "bridge_long_to_short_integral",
+        "bridge_good_primes_minimal",
+        "bridge_rat_primes"
+      ],
+      "bridgeNote": "bridge_long_to_short_integral produces an integral short model y² = x³ + ax + b with a, b ∈ ℤ."
+    },
+    {
+      "id": "local_trace_def",
+      "claimIds": [
+        "p1_weierstrass_int_coeffs",
+        "p1_ap_def"
+      ],
+      "theorem": {
+        "decls": [
+          "ratContext",
+          "HasMeromorphicContinuation",
+          "WeakBSD"
+        ],
+        "highlight": [
+          "Affine",
+          "LSeries"
+        ]
+      },
+      "definedBy": [
+        "WeierstrassCurve",
+        "localPolynomial"
+      ],
+      "bridges": [
+        "bridge_long_to_short_integral",
+        "bridge_good_primes_minimal",
+        "bridge_rat_primes"
+      ],
+      "bridgeNote": "bridge_long_to_short_integral produces an integral short model y² = x³ + ax + b with a, b ∈ ℤ."
+    },
+    {
+      "id": "l_series_omitted_primes",
+      "claimIds": [
+        "p1_weierstrass_int_coeffs",
+        "p1_discriminant",
+        "p2_l_series_incomplete"
+      ],
+      "theorem": {
+        "decls": [
+          "ratContext",
+          "HasMeromorphicContinuation",
+          "WeakBSD"
+        ],
+        "highlight": [
+          "Affine",
+          "IsElliptic",
+          "LSeries"
+        ]
+      },
+      "definedBy": [
+        "WeierstrassCurve",
+        "Delta",
+        "IsElliptic",
+        "LFunction",
+        "curveLSeries",
+        "eulerProduct"
+      ],
+      "bridges": [
+        "bridge_long_to_short_integral",
+        "bridge_short_discriminant",
+        "bridge_rat_primes",
+        "bridge_bad_factors_nonzero"
+      ],
+      "bridgeNote": "bridge_long_to_short_integral produces an integral short model y² = x³ + ax + b with a, b ∈ ℤ."
+    },
+    {
+      "id": "l_series_euler_factor",
+      "claimIds": [
+        "p1_ap_def",
+        "p2_l_series_incomplete",
+        "p2_l_series_factor"
+      ],
+      "theorem": {
+        "decls": [
+          "HasMeromorphicContinuation",
+          "WeakBSD"
+        ],
+        "highlight": [
+          "LSeries"
+        ]
+      },
+      "definedBy": [
+        "localPolynomial",
+        "LFunction",
+        "curveLSeries",
+        "eulerProduct",
+        "localEulerFactor",
+        "ofPowerSeries"
+      ],
+      "bridges": [
+        "bridge_good_primes_minimal",
+        "bridge_rat_primes",
+        "bridge_bad_factors_nonzero",
+        "bridge_dirichlet_euler_product"
+      ],
+      "bridgeNote": "Mathlib sets a = q + 1 − |W(κ)|. At good primes over ℚ this equals p − N_p."
+    },
+    {
+      "id": "l_series_complex_variable",
+      "claimIds": [
+        "p1_ec_non_singular_proj",
+        "p2_l_series_incomplete",
+        "p2_l_series_complex_var"
+      ],
+      "theorem": {
+        "decls": [
+          "ratContext",
+          "HasMeromorphicContinuation",
+          "WeakBSD"
+        ],
+        "highlight": [
+          "Affine",
+          "IsElliptic",
+          "LSeries",
+          "L"
+        ]
+      },
+      "definedBy": [
+        "IsElliptic",
+        "Nonsingular",
+        "Affine",
+        "LFunction",
+        "curveLSeries",
+        "eulerProduct",
+        "LSeries"
+      ],
+      "bridges": [
+        "bridge_weierstrass_genus_one",
+        "bridge_rat_primes",
+        "bridge_bad_factors_nonzero"
+      ],
+      "bridgeNote": "bridge_weierstrass_genus_one identifies a nonsingular Weierstrass curve over ℚ with a non-singular projective curve."
+    },
+    {
+      "id": "l_series_convergence_region",
+      "claimIds": [
+        "p2_l_series_complex_var",
+        "p2_l_series_convergence"
+      ],
+      "theorem": {
+        "decls": [
+          "HasMeromorphicContinuation"
+        ],
+        "highlight": [
+          "L",
+          "3 / 2"
+        ]
+      },
+      "definedBy": [
+        "curveLSeries",
+        "LSeries"
+      ],
+      "bridges": [],
+      "bridgeNote": "WeierstrassCurve.LSeries and LSeries are functions of s : ℂ."
+    },
+    {
+      "id": "l_series_holomorphic_continuation",
+      "claimIds": [
+        "p1_ec_non_singular_proj",
+        "p2_l_series_incomplete",
+        "p2_l_series_holomorphic"
+      ],
+      "theorem": {
+        "decls": [
+          "ratContext",
+          "HasMeromorphicContinuation",
+          "WeakBSD"
+        ],
+        "highlight": [
+          "Affine",
+          "IsElliptic",
+          "LSeries",
+          "Meromorphic"
+        ]
+      },
+      "definedBy": [
+        "IsElliptic",
+        "Nonsingular",
+        "Affine",
+        "LFunction",
+        "curveLSeries",
+        "eulerProduct",
+        "Meromorphic"
+      ],
+      "bridges": [
+        "bridge_weierstrass_genus_one",
+        "bridge_rat_primes",
+        "bridge_bad_factors_nonzero",
+        "bridge_modularity_uniqueness"
+      ],
+      "bridgeNote": "bridge_weierstrass_genus_one identifies a nonsingular Weierstrass curve over ℚ with a non-singular projective curve."
+    },
+    {
+      "id": "bsd_taylor_expansion_at_one",
+      "claimIds": [
+        "p1_mordell_decomp",
+        "p2_l_series_incomplete",
+        "p2_l_series_holomorphic",
+        "p2_bsd_taylor_form"
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD",
+          "HasMeromorphicContinuation",
+          "ratContext"
+        ],
+        "highlight": [
+          "finrank",
+          "Point",
+          "LSeries",
+          "Meromorphic",
+          "weakBSD",
+          "WeakBSD",
+          "meromorphicOrderAt"
+        ]
+      },
+      "definedBy": [
+        "AddCommGroup",
+        "finrank",
+        "rank",
+        "LFunction",
+        "curveLSeries",
+        "eulerProduct",
+        "Meromorphic",
+        "meromorphicOrderAt"
+      ],
+      "bridges": [
+        "bridge_mordell_background",
+        "bridge_finrank_fg_abelian",
+        "bridge_rat_primes",
+        "bridge_bad_factors_nonzero",
+        "bridge_modularity_uniqueness",
+        "bridge_meromorphic_order_taylor"
+      ],
+      "bridgeNote": "The structure theorem and Mordell identify finrank with the free rank r in the paper's decomposition."
+    },
+    {
+      "id": "bsd_leading_coeff_nonzero",
+      "claimIds": [
+        "p2_bsd_taylor_form",
+        "p2_bsd_c_nonzero"
+      ],
+      "theorem": {
+        "decls": [
+          "ratContext",
+          "WeakBSD"
+        ],
+        "highlight": [
+          "weakBSD",
+          "WeakBSD",
+          "meromorphicOrderAt"
+        ]
+      },
+      "definedBy": [
+        "meromorphicOrderAt",
+        "finrank",
+        "meromorphicOrderAt_eq_int_iff"
+      ],
+      "bridges": [
+        "bridge_meromorphic_order_taylor"
+      ],
+      "bridgeNote": "bridge_meromorphic_order_taylor turns meromorphic order r into the Taylor expansion c(s − 1)^r + higher terms."
+    },
+    {
+      "id": "bsd_order_equals_rank",
+      "claimIds": [
+        "p2_bsd_taylor_form",
+        "p2_bsd_r_is_rank"
+      ],
+      "theorem": {
+        "decls": [
+          "ratContext",
+          "WeakBSD"
+        ],
+        "highlight": [
+          "weakBSD",
+          "WeakBSD",
+          "meromorphicOrderAt",
+          "finrank"
+        ]
+      },
+      "definedBy": [
+        "meromorphicOrderAt",
+        "finrank"
+      ],
+      "bridges": [
+        "bridge_meromorphic_order_taylor",
+        "bridge_finrank_fg_abelian",
+        "bridge_mordell_background"
+      ],
+      "bridgeNote": "bridge_meromorphic_order_taylor turns meromorphic order r into the Taylor expansion c(s − 1)^r + higher terms."
+    },
+    {
+      "id": "bsd_vanishing_iff_infinite",
+      "claimIds": [
+        "p1_mordell_decomp",
+        "p1_rank_zero_iff_finite",
+        "p2_bsd_taylor_form",
+        "p2_bsd_c_nonzero",
+        "p2_bsd_r_is_rank",
+        "p2_bsd_vanishing_iff_inf"
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD",
+          "ratContext"
+        ],
+        "highlight": [
+          "finrank",
+          "Point",
+          "weakBSD",
+          "WeakBSD",
+          "meromorphicOrderAt"
+        ]
+      },
+      "definedBy": [
+        "AddCommGroup",
+        "finrank",
+        "rank",
+        "meromorphicOrderAt",
+        "meromorphicOrderAt_eq_int_iff"
+      ],
+      "bridges": [
+        "bridge_mordell_background",
+        "bridge_finrank_fg_abelian",
+        "bridge_meromorphic_order_taylor"
+      ],
+      "bridgeNote": "The structure theorem and Mordell identify finrank with the free rank r in the paper's decomposition."
+    }
   ]
 }
