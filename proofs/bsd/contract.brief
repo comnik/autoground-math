@@ -1,0 +1,104 @@
+(ns bsd.contract)
+
+;; ============================================================================
+;; Official Clay Millennium Prize Problem:
+;; The Birch and Swinnerton-Dyer Conjecture
+;;
+;; Artifact-agnostic, single-clause mathematical requirements capturing every
+;; normative definition and statement that constitutes the Millennium Prize
+;; Problem.
+;;
+;; Scope note (refined leading-coefficient conjecture):
+;; The base Millennium Prize Problem stated here uses the incomplete L-series
+;; L(C, s) (omitting Euler factors for primes p dividing 2*Delta) and asserts
+;; only the order of vanishing r = rank(C(Q)) at s = 1 with an unspecified
+;; nonzero leading coefficient c != 0. The refined version of the conjecture
+;; (which adds Euler factors at primes p dividing 2*Delta to form a completed
+;; L-series L*(C, s) and predicts L*(C, s) ~ c*(s - 1)^r with c* given in
+;; terms of the order of the Tate-Shafarevich group, the regulator determinant,
+;; the real period factor, local factors at primes dividing 2*Delta, and the
+;; squared order of the torsion subgroup) is out of scope of the base
+;; Millennium Prize Problem requirements below.
+;; ============================================================================
+
+;; --- 1. Elliptic curves over Q and the group of rational points -------------
+
+(requirement elliptic_curve_non_singular_projective
+  "An elliptic curve C over ℚ is a non-singular projective curve defined over the rational numbers ℚ.")
+
+(requirement elliptic_curve_genus_one
+  "An elliptic curve C over ℚ has genus 1.")
+
+(requirement elliptic_curve_has_rational_point
+  "An elliptic curve C over ℚ has a rational point in C(ℚ).")
+
+(requirement rational_points_abelian_group
+  "For an elliptic curve C over ℚ, the set of rational points C(ℚ) has a natural structure as an abelian group.")
+
+(requirement rational_points_group_identity
+  "In the natural abelian group structure on C(ℚ) for an elliptic curve C over ℚ, the given rational point on C is the identity element.")
+
+;; --- 2. Mordell decomposition and algebraic rank ----------------------------
+
+(requirement mordell_finitely_generated
+  "For every elliptic curve C over ℚ, the abelian group of rational points C(ℚ) is finitely generated.")
+
+(requirement mordell_decomposition
+  "For every elliptic curve C over ℚ, the group C(ℚ) is isomorphic to ℤ^r ⊕ C(ℚ)^tors for some integer r >= 0.")
+
+(requirement mordell_torsion_finite
+  "For every elliptic curve C over ℚ, the subgroup C(ℚ)^tors in C(ℚ) ≃ ℤ^r ⊕ C(ℚ)^tors is a finite abelian group.")
+
+(requirement rank_definition
+  "For an elliptic curve C over ℚ, the rank of C, denoted rank(C(ℚ)), is the non-negative integer r in the decomposition C(ℚ) ≃ ℤ^r ⊕ C(ℚ)^tors.")
+
+(requirement rank_zero_iff_finite
+  "For an elliptic curve C over ℚ, the rank r of C is zero if and only if C(ℚ) is finite.")
+
+;; --- 3. Weierstrass affine model, discriminant, and local point counts ------
+
+(requirement weierstrass_affine_form
+  "Every elliptic curve C over ℚ admits an affine model in Weierstrass form y^2 = x^3 + ax + b.")
+
+(requirement weierstrass_integer_coeffs
+  "In the affine Weierstrass model y^2 = x^3 + ax + b of an elliptic curve C over ℚ, the coefficients a and b can be chosen in ℤ.")
+
+(requirement cubic_discriminant
+  "For an integral Weierstrass model y^2 = x^3 + ax + b of an elliptic curve C over ℚ, Δ denotes the discriminant of the cubic polynomial x^3 + ax + b.")
+
+(requirement local_point_count_def
+  "For an integral Weierstrass model y^2 = x^3 + ax + b of an elliptic curve C over ℚ and a prime p, N_p is defined as the number of solutions to the congruence y^2 ≡ x^3 + ax + b (mod p).")
+
+(requirement local_trace_def
+  "For an integral Weierstrass model of an elliptic curve C over ℚ and a prime p, a_p is defined as p - N_p.")
+
+;; --- 4. Incomplete L-series, convergence, and holomorphic continuation ------
+
+(requirement l_series_omitted_primes
+  "The incomplete L-series L(C, s) of an elliptic curve C over ℚ is defined as an Euler product over all primes p not dividing 2Δ, omitting the Euler factors for primes p dividing 2Δ.")
+
+(requirement l_series_euler_factor
+  "In the incomplete L-series L(C, s) of an elliptic curve C over ℚ, the Euler factor at each prime p not dividing 2Δ is (1 - a_p * p^(-s) + p^(1 - 2s))^(-1).")
+
+(requirement l_series_complex_variable
+  "The incomplete L-series L(C, s) of an elliptic curve C over ℚ is viewed as a function of a complex variable s.")
+
+(requirement l_series_convergence_region
+  "The Euler product defining the incomplete L-series L(C, s) converges for all complex numbers s with Re(s) > 3/2.")
+
+(requirement l_series_holomorphic_continuation
+  "The incomplete L-series L(C, s) of an elliptic curve C over ℚ has a holomorphic continuation as a function of s to the whole complex plane.")
+
+;; --- 5. The Birch and Swinnerton-Dyer Conjecture (Millennium Prize) ---------
+
+(requirement bsd_taylor_expansion_at_one
+  "For every elliptic curve C over ℚ, the Birch and Swinnerton-Dyer Conjecture states that the Taylor expansion at s = 1 of the holomorphically continued incomplete L-series L(C, s) has the form L(C, s) = c(s - 1)^r + higher order terms.")
+
+(requirement bsd_leading_coeff_nonzero
+  "In the Taylor expansion L(C, s) = c(s - 1)^r + higher order terms at s = 1 stated by the Birch and Swinnerton-Dyer Conjecture, the leading coefficient c is nonzero (c ≠ 0).")
+
+(requirement bsd_order_equals_rank
+  "In the Taylor expansion L(C, s) = c(s - 1)^r + higher order terms at s = 1 stated by the Birch and Swinnerton-Dyer Conjecture, the exponent r equals the rank of C(ℚ), namely r = rank(C(ℚ)).")
+
+(requirement bsd_vanishing_iff_infinite
+  "As an immediate consequence of the Birch and Swinnerton-Dyer Conjecture, for every elliptic curve C over ℚ, L(C, 1) = 0 if and only if C(ℚ) is infinite.")

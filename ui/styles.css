@@ -1,0 +1,1161 @@
+/* ==========================================================================
+   autoground math — Two-Column Workbench + Bidirectional Proof Tree
+   Minimal palette from nikolasgoebel.com/css/minimal.css
+   ========================================================================== */
+
+:root {
+  --color-background: #f8f8f8;
+  --color-card: #ffffff;
+  --color-text: #2A2A2A;
+  --color-text-muted: rgba(0, 0, 0, 0.60);
+  --color-text-faint: rgba(0, 0, 0, 0.40);
+  --color-rule: #DBDBDB;
+  --color-rule-strong: #c4c4c4;
+  --color-surface: #eeeeee;
+  --color-accent: #2518b5;
+  --color-accent-active: #00356e;
+  --color-warm: #aa9c84;
+  --color-marker: rgb(254, 239, 195);
+
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --sidebar-width: clamp(320px, 31vw, 430px);
+  --stem: 20px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.52;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  background: var(--color-surface);
+  padding: 0.08em 0.3em;
+  border-radius: 2px;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.katex {
+  font-size: 1.01em;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(37, 24, 181, 0.35);
+}
+
+a:hover {
+  border-bottom-color: var(--color-accent);
+}
+
+/* ==========================================================================
+   Two-Column Split Workbench
+   Left: Proof Selector & Contract Requirements | Right: Full-Width Proof View
+   ========================================================================== */
+
+.workbench {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* --- Left Column: Contract View ------------------------------------------- */
+
+.contract-pane {
+  height: 100vh;
+  overflow-y: auto;
+  border-right: 1px solid var(--color-rule);
+  background: var(--color-background);
+  padding: 1.35rem 1.35rem 3rem 1.5rem;
+}
+
+.contract-header {
+  padding-bottom: 0.95rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+/* Proof Selector Eyebrow Bar */
+.proof-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding-bottom: 0.7rem;
+  margin-bottom: 0.8rem;
+  border-bottom: 1px solid var(--color-rule);
+  font-family: var(--font-sans);
+}
+
+.brand-mark {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--color-warm);
+  white-space: nowrap;
+}
+
+.proof-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 65%;
+}
+
+.proof-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: var(--color-background);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23aa9c84' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.45rem center;
+  border: 1px solid var(--color-rule);
+  border-radius: 3px;
+  padding: 0.22rem 1.5rem 0.22rem 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--color-text);
+  cursor: pointer;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+
+.proof-select:hover,
+.proof-select:focus-visible {
+  border-color: var(--color-accent);
+  color: var(--color-accent-active);
+  outline: none;
+}
+
+.page-title {
+  font-family: var(--font-serif);
+  font-size: 1.48rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  margin: 0 0 0.5rem;
+  color: var(--color-text);
+}
+
+.page-lede {
+  margin: 0 0 0.85rem;
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: var(--color-text-muted);
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.45rem;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+}
+
+.filter-link {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0 0 0.1rem;
+  font: inherit;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  border-bottom: 1.5px solid transparent;
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+
+.filter-link:hover {
+  color: var(--color-accent);
+}
+
+.filter-link.is-active {
+  color: var(--color-accent-active);
+  font-weight: 600;
+  border-bottom-color: var(--color-accent-active);
+}
+
+.filter-bar .sep {
+  color: var(--color-warm);
+  user-select: none;
+}
+
+/* Contract Sections (§I .. §V) */
+.contract-section {
+  padding-top: 1.15rem;
+  margin-top: 1.15rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.contract-section:first-child {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: 0;
+}
+
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+}
+
+.section-numeral {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--color-warm);
+  min-width: 1.85rem;
+  flex-shrink: 0;
+}
+
+.section-title {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin: 0;
+  line-height: 1.35;
+}
+
+.req-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.req-row {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  color: var(--color-text);
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 1.85rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 0.5rem;
+  padding: 0.45rem 0.55rem;
+  margin-inline: -0.55rem;
+  width: calc(100% + 1.1rem);
+  border-radius: 3px;
+  transition: background-color 0.14s ease;
+}
+
+.req-row:hover {
+  background: var(--color-surface);
+}
+
+.req-row:focus-visible {
+  outline: 1.5px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.req-row.is-selected {
+  background: var(--color-marker);
+}
+
+.req-num {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--color-warm);
+  font-variant-numeric: tabular-nums;
+}
+
+.req-text {
+  font-size: 0.91rem;
+  line-height: 1.44;
+  color: var(--color-text);
+}
+
+.req-mark {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-warm);
+  padding-left: 0.3rem;
+}
+
+.req-mark--flagged {
+  color: var(--color-accent-active);
+}
+
+/* Quiet Colophon at bottom of left sidebar */
+.colophon {
+  margin-top: 1.5rem;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+hr.dinkus {
+  border: 0;
+  margin: 1.5rem 0 1.25rem;
+  text-align: center;
+}
+
+hr.dinkus::after {
+  content: "\2756";
+  color: var(--color-warm);
+  font-size: 0.85rem;
+}
+
+.colophon-summary {
+  margin: 0 0 1rem;
+  line-height: 1.5;
+}
+
+.colophon-summary strong {
+  color: var(--color-text);
+}
+
+.note-disclosure {
+  border-top: 1px solid var(--color-rule);
+  padding: 0.55rem 0;
+}
+
+.note-disclosure:last-of-type {
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.note-disclosure > summary {
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--color-text);
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.note-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.note-disclosure > summary::after {
+  content: "+";
+  font-family: var(--font-mono);
+  color: var(--color-warm);
+}
+
+.note-disclosure[open] > summary::after {
+  content: "−";
+}
+
+.disclosure-body {
+  padding-top: 0.65rem;
+  font-size: 0.8rem;
+  line-height: 1.48;
+}
+
+.waiver-ol {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.waiver-ol li {
+  margin-bottom: 0.6rem;
+  color: var(--color-text);
+}
+
+.waiver-refs {
+  display: block;
+  margin-top: 0.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  color: var(--color-warm);
+}
+
+.waiver-ref-btn {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin-right: 0.32rem;
+  font: inherit;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.waiver-ref-btn:hover {
+  text-decoration: underline;
+}
+
+.audit-points {
+  list-style: none;
+  margin: 0 0 0.85rem;
+  padding: 0;
+}
+
+.audit-points li {
+  margin-bottom: 0.55rem;
+}
+
+.audit-points strong {
+  color: var(--color-text);
+}
+
+.drift-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.drift-list li {
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--color-rule);
+}
+
+.cmd-pre {
+  background: var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.5;
+  padding: 0.65rem 0.75rem;
+  margin: 0 0 0.75rem;
+  overflow-x: auto;
+  color: var(--color-text);
+}
+
+.file-index {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.load-error {
+  padding: 1.25rem;
+  background: var(--color-surface);
+  border-left: 2.5px solid var(--color-accent-active);
+  font-size: 0.9rem;
+  color: var(--color-text);
+  max-width: 38rem;
+}
+
+/* ==========================================================================
+   Right Panel: Full-Width Proof View
+   Upward Tree (Ground Truth -> Contract) | Center Requirement | Downward Tree (Formal -> Contract)
+   ========================================================================== */
+
+.proof-pane {
+  height: 100vh;
+  overflow-y: auto;
+  background: var(--color-background);
+  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 3.5vw, 3.25rem) 4rem;
+}
+
+.proof-canvas {
+  max-width: 1060px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* --- Center Fulcrum: Selected Contract Requirement ------------------------ */
+
+.req-fulcrum {
+  width: min(100%, 42rem);
+  background: var(--color-marker);
+  border-top: 1.5px solid var(--color-warm);
+  border-bottom: 1.5px solid var(--color-warm);
+  padding: 1.15rem 1.5rem;
+  text-align: center;
+  position: relative;
+}
+
+.fulcrum-kicker {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.45rem;
+}
+
+.fulcrum-num {
+  color: var(--color-accent-active);
+  font-weight: 600;
+}
+
+.fulcrum-statement {
+  font-family: var(--font-serif);
+  font-size: clamp(1.12rem, 1.5vw, 1.28rem);
+  line-height: 1.48;
+  color: var(--color-text);
+  margin: 0;
+}
+
+/* --- Directional Connectors Entering/Leaving the Fulcrum ------------------ */
+
+.direction-stem {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stem-line {
+  width: 1px;
+  height: 22px;
+  background: var(--color-warm);
+}
+
+.stem-line--short {
+  height: 14px;
+}
+
+.stem-arrow {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1;
+  color: var(--color-warm);
+  margin: -3px 0;
+  user-select: none;
+}
+
+.direction-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.35rem 0.75rem;
+  padding: 0.25rem 0.75rem;
+  background: var(--color-background);
+  font-family: var(--font-sans);
+  font-size: 0.71rem;
+}
+
+.dir-label {
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent-active);
+}
+
+.dir-status {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-warm);
+}
+
+.dir-status--flagged {
+  color: var(--color-accent-active);
+}
+
+.dir-action {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+  border-bottom: 1px dotted var(--color-rule-strong);
+  cursor: pointer;
+}
+
+.dir-action:hover,
+.dir-action.is-active {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}
+
+/* Raw .brief drawer */
+.proof-raw {
+  width: min(100%, 46rem);
+  margin: 0.5rem auto;
+  padding: 0.75rem 0.95rem;
+  background: var(--color-surface);
+  border-left: 2px solid var(--color-rule-strong);
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  line-height: 1.5;
+  color: var(--color-text);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.proof-raw[hidden] {
+  display: none;
+}
+
+/* Flagged Divergence / Background Note */
+.flagged-note {
+  width: min(100%, 42rem);
+  margin: 0.35rem auto 0.25rem;
+  padding: 0.65rem 0.95rem;
+  background: var(--color-surface);
+  border-left: 2.5px solid var(--color-accent-active);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.flagged-note-head {
+  font-family: var(--font-sans);
+  font-size: 0.69rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-accent-active);
+  margin-bottom: 0.2rem;
+}
+
+.flagged-oracle {
+  margin-top: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-warm);
+}
+
+/* ==========================================================================
+   Proof Tree Geometry
+   Upward Tree (Truth leaves -> down into fulcrum)
+   Downward Tree (Fulcrum -> down through formal lemmas -> leaves & bridges)
+   ========================================================================== */
+
+.tree-zone {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* --- Upward Horizontal Row (1–3 leaves: exact stems; 4–6 leaves: clean bracket grid) --- */
+
+.up-row {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.up-row--grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--color-rule-strong);
+}
+
+.up-branch {
+  flex: 1 1 0;
+  max-width: 24rem;
+  min-width: 0;
+  padding: 0 0.55rem var(--stem);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.up-branch > .tnode {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.up-branch > .tnode > .tnode-foot {
+  margin-top: auto;
+  padding-top: 0.45rem;
+}
+
+.up-row--grid .up-branch {
+  max-width: none;
+  padding: 0;
+  justify-content: stretch;
+}
+
+/* Vertical stem from bottom of each upward leaf to the shared horizontal bar */
+.up-row:not(.up-row--grid) > .up-branch::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 1px;
+  height: var(--stem);
+  background: var(--color-rule-strong);
+}
+
+/* Shared horizontal bar joining multiple upward leaves at the bottom */
+.up-row:not(.up-row--grid) > .up-branch::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--color-rule-strong);
+}
+
+.up-row:not(.up-row--grid) > .up-branch:first-child::before {
+  left: 50%;
+}
+
+.up-row:not(.up-row--grid) > .up-branch:last-child::before {
+  right: 50%;
+}
+
+.up-row:not(.up-row--grid) > .up-branch:only-child::before {
+  display: none;
+}
+
+/* --- Downward Horizontal Row (Top branching levels) ----------------------- */
+
+.down-row {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.down-branch {
+  flex: 1 1 0;
+  max-width: 30rem;
+  min-width: 0;
+  padding: var(--stem) 0.55rem 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.down-branch--wide {
+  max-width: 42rem;
+}
+
+/* Vertical stem from shared horizontal bar down into each child */
+.down-row > .down-branch::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1px;
+  height: var(--stem);
+  background: var(--color-rule-strong);
+}
+
+/* Shared horizontal bar joining siblings at the top */
+.down-row > .down-branch::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--color-rule-strong);
+}
+
+.down-row > .down-branch:first-child::before {
+  left: 50%;
+}
+
+.down-row > .down-branch:last-child::before {
+  right: 50%;
+}
+
+.down-row > .down-branch:only-child::before {
+  display: none;
+}
+
+/* Stem extending down from a parent node to its horizontal children */
+.branch-substem {
+  width: 1px;
+  height: 16px;
+  background: var(--color-rule-strong);
+}
+
+/* --- Vertical Orthogonal Sub-Branch (Depth >= 3 or narrow columns) -------- */
+
+.vbranch {
+  width: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0.4rem 0 0 1.35rem;
+  position: relative;
+}
+
+.vbranch-item {
+  position: relative;
+  padding: 0.4rem 0 0.1rem;
+}
+
+/* Vertical line along the left of sibling items */
+.vbranch-item::before {
+  content: "";
+  position: absolute;
+  left: -1rem;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--color-rule-strong);
+}
+
+.vbranch-item:last-child::before {
+  bottom: auto;
+  height: 1.45rem;
+}
+
+/* Horizontal orthogonal tick from vertical trunk into child node */
+.vbranch-item::after {
+  content: "";
+  position: absolute;
+  left: -1rem;
+  top: 1.45rem;
+  width: 1rem;
+  height: 1px;
+  background: var(--color-rule-strong);
+}
+
+/* --- Proof Tree Nodes (Minimal Monochrome + Cobalt + Warm Accent) --------- */
+
+.tnode {
+  width: 100%;
+  background: var(--color-card);
+  border: 1px solid var(--color-rule);
+  border-radius: 3px;
+  padding: 0.7rem 0.85rem;
+  text-align: left;
+  position: relative;
+}
+
+.tnode--lemma {
+  background: var(--color-card);
+  border-color: var(--color-rule-strong);
+}
+
+.tnode--bridge {
+  background: var(--color-background);
+  border-style: dashed;
+  border-color: var(--color-warm);
+}
+
+.tnode--reqref {
+  background: var(--color-background);
+  border-color: var(--color-accent-active);
+}
+
+.tnode-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  margin-bottom: 0.3rem;
+}
+
+.tnode-kind {
+  font-family: var(--font-sans);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-warm);
+}
+
+.tnode--bridge .tnode-kind {
+  color: var(--color-accent-active);
+}
+
+.tnode-id {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--color-text-faint);
+  word-break: break-all;
+}
+
+.tnode-prose {
+  font-family: var(--font-serif);
+  font-size: 0.91rem;
+  line-height: 1.46;
+  color: var(--color-text);
+}
+
+.tnode--bridge .tnode-prose {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.tnode-foot {
+  margin-top: 0.42rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.witness-link {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-accent);
+  border-bottom: 1px solid rgba(37, 24, 181, 0.32);
+  cursor: pointer;
+}
+
+.witness-link:hover {
+  border-bottom-color: var(--color-accent);
+}
+
+.branch-toggle {
+  appearance: none;
+  border: 1px solid var(--color-rule-strong);
+  background: var(--color-background);
+  color: var(--color-accent-active);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 0.14rem 0.48rem;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.branch-toggle:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background: var(--color-card);
+}
+
+.children-wrap[hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   Minimal Witness Modal
+   ========================================================================== */
+
+.witness-modal {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: min(960px, 94vw);
+  width: 100%;
+  max-height: 88vh;
+  margin: auto;
+}
+
+.witness-modal::backdrop {
+  background: rgba(42, 42, 42, 0.5);
+}
+
+.modal-shell {
+  background: var(--color-background);
+  border: 1px solid var(--color-rule);
+  border-radius: 3px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  max-height: 88vh;
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--color-rule);
+  background: var(--color-background);
+}
+
+.modal-title {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--color-text);
+  word-break: break-all;
+}
+
+.modal-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.modal-btn {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.modal-btn:hover {
+  color: var(--color-accent);
+  border-bottom: none;
+}
+
+.modal-close {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.modal-body {
+  overflow: auto;
+  padding: 1rem;
+  background: var(--color-background);
+  flex: 1;
+}
+
+.modal-img-wrap {
+  text-align: center;
+  overflow: auto;
+}
+
+.modal-img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--color-rule);
+  background: #ffffff;
+}
+
+.modal-img.is-zoomed {
+  max-width: none;
+  width: 145%;
+}
+
+.modal-code-wrap {
+  background: var(--color-surface);
+  padding: 0.75rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.55;
+  overflow-x: auto;
+}
+
+.code-line {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  padding: 0 0.9rem;
+}
+
+.code-ln {
+  color: var(--color-warm);
+  text-align: right;
+  padding-right: 0.85rem;
+  user-select: none;
+}
+
+.code-src {
+  white-space: pre;
+  color: var(--color-text);
+}
+
+/* ==========================================================================
+   Responsive Fallback (< 960px)
+   ========================================================================== */
+
+@media (max-width: 959px) {
+  html, body {
+    height: auto;
+  }
+
+  .workbench {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+
+  .contract-pane {
+    height: auto;
+    max-height: 46vh;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .proof-pane {
+    height: auto;
+    overflow: visible;
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  .up-row,
+  .down-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .up-row--grid {
+    grid-template-columns: 1fr;
+  }
+
+  .up-branch,
+  .down-branch {
+    max-width: none;
+    padding: 0.35rem 0;
+  }
+
+  .up-branch::before,
+  .up-branch::after,
+  .down-branch::before,
+  .down-branch::after {
+    display: none;
+  }
+}

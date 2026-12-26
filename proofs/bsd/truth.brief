@@ -1,0 +1,289 @@
+(ns bsd.truth
+  (:require [bsd.contract :refer :all]))
+
+;; ============================================================================
+;; Ground-truth certification of bsd.contract against the official Clay
+;; Millennium Prize Problem statement (birchswin-page-1.png and
+;; birchswin-page-2.png). Zero assumptions are needed.
+;; ============================================================================
+
+;; --- Leaf claims grounded in ground_truth/birchswin-page-1.png --------------
+
+(sense p1_ec_non_singular_proj
+  "An elliptic curve C over ℚ is a non-singular projective model of a curve defined over the rational numbers ℚ.")
+
+(sense p1_ec_genus_one
+  "An elliptic curve C over ℚ is a curve of genus 1.")
+
+(sense p1_ec_has_rat_pt
+  "If a non-singular projective model C of genus 1 over ℚ has a rational point, then C is called an elliptic curve over ℚ.")
+
+(sense p1_cq_abelian_group
+  "When a non-singular projective model C of genus 1 over ℚ has a rational point, C(ℚ) has a natural structure as an abelian group.")
+
+(sense p1_cq_group_identity
+  "In the natural abelian group structure on C(ℚ), the given rational point on C is the identity element.")
+
+(sense p1_mordell_fg
+  "For an elliptic curve C over ℚ, the abelian group C(ℚ) is finitely generated.")
+
+(sense p1_mordell_decomp
+  "If C is an elliptic curve over ℚ, then C(ℚ) ≃ ℤ^r ⊕ C(ℚ)^tors for some integer r >= 0.")
+
+(sense p1_mordell_tors_finite
+  "In the theorem C(ℚ) ≃ ℤ^r ⊕ C(ℚ)^tors for an elliptic curve C over ℚ, C(ℚ)^tors is a finite abelian group.")
+
+(sense p1_rank_def
+  "The integer r in C(ℚ) ≃ ℤ^r ⊕ C(ℚ)^tors is called the rank of C.")
+
+(sense p1_rank_zero_iff_finite
+  "For an elliptic curve C over ℚ, the rank r of C is zero if and only if C(ℚ) is finite.")
+
+(sense p1_weierstrass_form
+  "For an elliptic curve C over ℚ, one can find an affine model for the curve in Weierstrass form C : y^2 = x^3 + ax + b.")
+
+(sense p1_weierstrass_int_coeffs
+  "In the affine Weierstrass model C : y^2 = x^3 + ax + b of an elliptic curve C over ℚ, the coefficients satisfy a, b ∈ ℤ.")
+
+(sense p1_discriminant
+  "For the affine Weierstrass model y^2 = x^3 + ax + b with a, b ∈ ℤ, Δ denotes the discriminant of the cubic x^3 + ax + b.")
+
+(sense p1_np_def
+  "For the affine Weierstrass model y^2 = x^3 + ax + b and a prime p, N_p is defined as the number of solutions of y^2 ≡ x^3 + ax + b mod p.")
+
+(sense p1_ap_def
+  "For the integral affine Weierstrass model y^2 = x^3 + ax + b with a, b ∈ ℤ of an elliptic curve C over ℚ and a prime p, a_p is defined as p - N_p.")
+
+(claim (p1_ec_non_singular_proj)
+  (witness "ground_truth/birchswin-page-1.png"))
+
+(claim (p1_ec_genus_one)
+  (witness "ground_truth/birchswin-page-1.png"))
+
+(claim (p1_ec_has_rat_pt)
+  (witness "ground_truth/birchswin-page-1.png"))
+
+(claim (p1_cq_abelian_group)
+  (witness "ground_truth/birchswin-page-1.png"))
+
+(claim (p1_cq_group_identity)
+  (witness "ground_truth/birchswin-page-1.png"))
+
+(claim (p1_mordell_fg)
+  (witness "ground_truth/birchswin-page-1.png"))
+
+(claim (p1_mordell_decomp)
+  (witness "ground_truth/birchswin-page-1.png"))
+
+(claim (p1_mordell_tors_finite)
+  (witness "ground_truth/birchswin-page-1.png"))
+
+(claim (p1_rank_def)
+  (witness "ground_truth/birchswin-page-1.png"))
+
+(claim (p1_rank_zero_iff_finite)
+  (witness "ground_truth/birchswin-page-1.png"))
+
+(claim (p1_weierstrass_form)
+  (witness "ground_truth/birchswin-page-1.png"))
+
+(claim (p1_weierstrass_int_coeffs)
+  (witness "ground_truth/birchswin-page-1.png"))
+
+(claim (p1_discriminant)
+  (witness "ground_truth/birchswin-page-1.png"))
+
+(claim (p1_np_def)
+  (witness "ground_truth/birchswin-page-1.png"))
+
+(claim (p1_ap_def)
+  (witness "ground_truth/birchswin-page-1.png"))
+
+;; --- Leaf claims grounded in ground_truth/birchswin-page-2.png --------------
+
+(sense p2_l_series_incomplete
+  "The incomplete L-series L(C, s) of C is defined as an Euler product over primes p not dividing 2Δ, omitting the Euler factors for primes p dividing 2Δ.")
+
+(sense p2_l_series_factor
+  "In the Euler product defining L(C, s), the factor for each prime p not dividing 2Δ is (1 - a_p p^(-s) + p^(1 - 2s))^(-1).")
+
+(sense p2_l_series_complex_var
+  "The incomplete L-series L(C, s) is viewed as a function of the complex variable s.")
+
+(sense p2_l_series_convergence
+  "The Euler product defining L(C, s) converges for Re(s) > 3/2.")
+
+(sense p2_l_series_holomorphic
+  "It has been proved that L(C, s) has a holomorphic continuation as a function of s to the whole complex plane.")
+
+(sense p2_bsd_taylor_form
+  "The Birch and Swinnerton-Dyer Conjecture states that the Taylor expansion of L(C, s) at s = 1 has the form L(C, s) = c(s - 1)^r + higher order terms.")
+
+(sense p2_bsd_c_nonzero
+  "The Birch and Swinnerton-Dyer Conjecture states that the leading coefficient c in the Taylor expansion L(C, s) = c(s - 1)^r + higher order terms at s = 1 satisfies c ≠ 0.")
+
+(sense p2_bsd_r_is_rank
+  "The Birch and Swinnerton-Dyer Conjecture states that the exponent r in the Taylor expansion L(C, s) = c(s - 1)^r + higher order terms at s = 1 satisfies r = rank(C(ℚ)).")
+
+(sense p2_bsd_vanishing_iff_inf
+  "In particular, the Birch and Swinnerton-Dyer Conjecture asserts that L(C, 1) = 0 if and only if C(ℚ) is infinite.")
+
+(claim (p2_l_series_incomplete)
+  (witness "ground_truth/birchswin-page-2.png"))
+
+(claim (p2_l_series_factor)
+  (witness "ground_truth/birchswin-page-2.png"))
+
+(claim (p2_l_series_complex_var)
+  (witness "ground_truth/birchswin-page-2.png"))
+
+(claim (p2_l_series_convergence)
+  (witness "ground_truth/birchswin-page-2.png"))
+
+(claim (p2_l_series_holomorphic)
+  (witness "ground_truth/birchswin-page-2.png"))
+
+(claim (p2_bsd_taylor_form)
+  (witness "ground_truth/birchswin-page-2.png"))
+
+(claim (p2_bsd_c_nonzero)
+  (witness "ground_truth/birchswin-page-2.png"))
+
+(claim (p2_bsd_r_is_rank)
+  (witness "ground_truth/birchswin-page-2.png"))
+
+(claim (p2_bsd_vanishing_iff_inf)
+  (witness "ground_truth/birchswin-page-2.png"))
+
+;; --- Certification of all bsd.contract requirements -------------------------
+
+;; 1. Elliptic curves over Q and rational points group
+
+(certify (elliptic_curve_non_singular_projective)
+  (p1_ec_non_singular_proj))
+
+(certify (elliptic_curve_genus_one)
+  (p1_ec_genus_one))
+
+(certify (elliptic_curve_has_rational_point)
+  (and
+    (p1_ec_has_rat_pt)
+    (p1_cq_abelian_group)
+    (p1_cq_group_identity)))
+
+(certify (rational_points_abelian_group)
+  (and
+    (p1_ec_has_rat_pt)
+    (p1_cq_abelian_group)))
+
+(certify (rational_points_group_identity)
+  (and
+    (p1_ec_has_rat_pt)
+    (p1_cq_abelian_group)
+    (p1_cq_group_identity)))
+
+;; 2. Mordell decomposition and rank
+
+(certify (mordell_finitely_generated)
+  (p1_mordell_fg))
+
+(certify (mordell_decomposition)
+  (p1_mordell_decomp))
+
+(certify (mordell_torsion_finite)
+  (and
+    (p1_mordell_decomp)
+    (p1_mordell_tors_finite)))
+
+(certify (rank_definition)
+  (and
+    (p1_mordell_decomp)
+    (p1_rank_def)
+    (p2_bsd_r_is_rank)))
+
+(certify (rank_zero_iff_finite)
+  (p1_rank_zero_iff_finite))
+
+;; 3. Weierstrass affine model, discriminant, and local counts
+
+(certify (weierstrass_affine_form)
+  (p1_weierstrass_form))
+
+(certify (weierstrass_integer_coeffs)
+  (and
+    (p1_weierstrass_form)
+    (p1_weierstrass_int_coeffs)))
+
+(certify (cubic_discriminant)
+  (and
+    (p1_weierstrass_int_coeffs)
+    (p1_discriminant)))
+
+(certify (local_point_count_def)
+  (and
+    (p1_weierstrass_int_coeffs)
+    (p1_np_def)))
+
+(certify (local_trace_def)
+  (and
+    (p1_weierstrass_int_coeffs)
+    (p1_ap_def)))
+
+;; 4. Incomplete L-series, convergence, and holomorphic continuation
+
+(certify (l_series_omitted_primes)
+  (and
+    (p1_weierstrass_int_coeffs)
+    (p1_discriminant)
+    (p2_l_series_incomplete)))
+
+(certify (l_series_euler_factor)
+  (and
+    (p1_ap_def)
+    (p2_l_series_incomplete)
+    (p2_l_series_factor)))
+
+(certify (l_series_complex_variable)
+  (and
+    (p1_ec_non_singular_proj)
+    (p2_l_series_incomplete)
+    (p2_l_series_complex_var)))
+
+(certify (l_series_convergence_region)
+  (and
+    (p2_l_series_complex_var)
+    (p2_l_series_convergence)))
+
+(certify (l_series_holomorphic_continuation)
+  (and
+    (p1_ec_non_singular_proj)
+    (p2_l_series_incomplete)
+    (p2_l_series_holomorphic)))
+
+;; 5. The Birch and Swinnerton-Dyer Conjecture (Millennium Prize)
+
+(certify (bsd_taylor_expansion_at_one)
+  (and
+    (p1_mordell_decomp)
+    (p2_l_series_incomplete)
+    (p2_l_series_holomorphic)
+    (p2_bsd_taylor_form)))
+
+(certify (bsd_leading_coeff_nonzero)
+  (and
+    (p2_bsd_taylor_form)
+    (p2_bsd_c_nonzero)))
+
+(certify (bsd_order_equals_rank)
+  (and
+    (p2_bsd_taylor_form)
+    (p2_bsd_r_is_rank)))
+
+(certify (bsd_vanishing_iff_infinite)
+  (and
+    (p1_mordell_decomp)
+    (p1_rank_zero_iff_finite)
+    (p2_bsd_taylor_form)
+    (p2_bsd_c_nonzero)
+    (p2_bsd_r_is_rank)
+    (p2_bsd_vanishing_iff_inf)))

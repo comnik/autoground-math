@@ -1,0 +1,13 @@
+{
+  "defaultProof": "bsd",
+  "proofs": [
+    {
+      "id": "bsd",
+      "title": "The Birch and Swinnerton-Dyer Conjecture",
+      "shortTitle": "Birch & Swinnerton-Dyer",
+      "subtitle": "Clay Millennium Prize · OpenAI Lean 4",
+      "dataPath": "proofs/bsd/data.json",
+      "basePath": "proofs/bsd"
+    }
+  ]
+}

@@ -1,0 +1,467 @@
+(ns bsd.correspondence)
+
+;; ============================================================================
+;; Reverse audit, symbol-to-concept correspondence, divergence verification,
+;; and end-to-end equivalence certificate linking:
+;;   - OpenAI's BSD challenge & Comparator config (lean/BSD.lean, lean/BSD.json)
+;;   - Pinned upstream Mathlib definitions (lean/mathlib/*.lean, commit d13f23b7)
+;;   - Official Clay Millennium Prize Problem statement (ground_truth/birchswin-page-*.png)
+;; ============================================================================
+
+;; --- 1. Explicit non-circular bridges & external tool boundary --------------
+
+(sense bridge_weierstrass_genus_one
+  "Over Q, every nonsingular affine Weierstrass curve y^2 + a1*x*y + a3*y = x^3 + a2*x^2 + a4*x + a6 (with discriminant Delta != 0) defines a non-singular projective curve C of genus 1 over Q whose set of rational points C(Q) consists of its unique rational point at infinity together with all affine rational solutions (x, y) in Q^2 of the Weierstrass equation, and conversely every non-singular projective genus-1 curve over Q with a rational point is isomorphic to such a Weierstrass curve.")
+
+(sense bridge_short_discriminant
+  "For a short Weierstrass curve y^2 = x^3 + a*x + b (where a1 = a2 = a3 = 0, a4 = a, a6 = b), the general Weierstrass discriminant Delta equals -16*(4*a^3 + 27*b^2), which is 16 times the discriminant of the cubic polynomial x^3 + a*x + b.")
+
+(sense bridge_mordell_finrank
+  "By Mordell's theorem, for every elliptic curve C over Q, C(Q) is a finitely generated abelian group isomorphic to Z^r + C(Q)^tors with finite torsion subgroup and r = rank(C(Q)) in N; for such a finitely generated abelian group, the supremum of cardinalities of Z-linearly independent subsets equals the finite cardinal r, so its natural-number cast Cardinal.toNat equals r.")
+
+(sense bridge_rat_primes
+  "For the number field Q, the ring of integers O_Q is isomorphic to Z, so each height-one prime ideal p of O_Q corresponds to a rational prime p whose p-adic completion is Q_p, whose completion ring of integers is the discrete valuation ring Z_p, and whose residue field is the finite field F_p of cardinality p.")
+
+(sense bridge_good_primes_minimal
+  "For an integral short Weierstrass model W : y^2 = x^3 + a*x + b of an elliptic curve over Q and any prime p not dividing 2*Delta, the base change W_p of W to Q_p is a minimal Weierstrass equation over the discrete valuation ring Z_p whose discriminant W_p.Delta has valuation equal to 1, its reduction W_p.reduction Z_p mod p agrees with y^2 = x^3 + a*x + b (mod p), and any isomorphic minimal model W' = W_p.minimal Z_p has the same good-reduction property and the same point count Nat.card (W'.reduction Z_p).toAffine.Point = Nat.card (W_p.reduction Z_p).toAffine.Point.")
+
+(sense bridge_dirichlet_euler_product
+  "For a formal Dirichlet series obtained as the Euler product over primes of reciprocal local polynomials f_p(p^(-s))^(-1), the complex series sum_n c_n / n^s agrees on its half-plane of absolute convergence Re(s) > 3/2 with the analytic Euler product prod_p f_p(p^(-s))^(-1).")
+
+(sense bridge_meromorphic_order_taylor
+  "If a function L : C -> C is meromorphic at s = 1 and satisfies L(s) = (s - 1)^r * g(s) on a punctured neighborhood of s = 1 for a non-negative integer r and a function g analytic at s = 1 with g(1) != 0, then after removing any removable singularity at s = 1, L is holomorphic near s = 1 and its Taylor expansion at s = 1 is L(s) = c*(s - 1)^r + higher order terms with leading coefficient c = g(1) != 0.")
+
+(sense bridge_bad_factors_nonzero
+  "For any prime p dividing 2*Delta, every local Euler factor arising from Mathlib's localPolynomial over Z_p (namely (1 - p^(-s))^(-1) for split multiplicative reduction, (1 + p^(-s))^(-1) for nonsplit multiplicative reduction, 1 otherwise, or (1 - a_p*p^(-s) + p^(1 - 2*s))^(-1) for good reduction of W' = (E.baseChange Q_p).minimal Z_p where a_p = p + 1 - Nat.card (W'.reduction Z_p).toAffine.Point) is holomorphic and nonzero at s = 1 (since Nat.card >= 1 over F_p); hence multiplying or dividing by finitely many such factors preserves the order of vanishing at s = 1 and preserves nonvanishing of the leading Taylor coefficient.")
+
+(sense bridge_modularity_uniqueness
+  "By the modularity theorem for elliptic curves over Q (Wiles, Taylor-Wiles, Breuil-Conrad-Diamond-Taylor), the complete and incomplete L-series of every elliptic curve over Q admit holomorphic continuations to all of C, and by the identity theorem any meromorphic function on C agreeing with the L-series on Re(s) > 3/2 coincides with that holomorphic continuation away from removable singularities and has the same order at s = 1.")
+
+(sense ext_comparator_verified
+  "External tool boundary (not executed locally): running lake env comparator ComparatorChallenges/BSD.json verifies that OAI.NumberTheory.BSD.WeakBSD proves WeierstrassCurve.Affine.Rat.weakBSD with the exact type declared in lean/BSD.lean using only the three permitted axioms propext, Classical.choice, and Quot.sound (without sorryAx), under Lean 4's kernel.")
+
+(assume (bridge_weierstrass_genus_one))
+(assume (bridge_short_discriminant))
+(assume (bridge_mordell_finrank))
+(assume (bridge_rat_primes))
+(assume (bridge_good_primes_minimal))
+(assume (bridge_dirichlet_euler_product))
+(assume (bridge_meromorphic_order_taylor))
+(assume (bridge_bad_factors_nonzero))
+(assume (bridge_modularity_uniqueness))
+(assume (ext_comparator_verified))
+
+;; --- 2. Grounded audit of lean/BSD.lean and lean/BSD.json -------------------
+
+(sense audit_bsd_imports_only_mathlib
+  "In lean/BSD.lean, the file notes that it was modified, has only a single import (public import Mathlib), introduces no custom axioms, and declares HasMeromorphicContinuation, NumberField.WeakBSD, and theorem WeierstrassCurve.Affine.Rat.weakBSD (with body sorry).")
+
+(sense audit_bsd_rat_thm
+  "In lean/BSD.lean, theorem WeierstrassCurve.Affine.Rat.weakBSD quantifies over (E : Affine Q) with [E.IsElliptic] and asserts NumberField.WeakBSD E.")
+
+(sense audit_bsd_weakbsd_def
+  "In lean/BSD.lean, NumberField.WeakBSD E is defined as the existence of L : C -> C satisfying HasMeromorphicContinuation E L and meromorphicOrderAt L 1 = Module.finrank Z E.Point.")
+
+(sense audit_bsd_mero_cont_def
+  "In lean/BSD.lean, HasMeromorphicContinuation E L is defined as Meromorphic L and for all s : C with 3 / 2 < s.re, L s = E.LSeries s.")
+
+(sense audit_bsd_statement_exact
+  "In lean/BSD.lean, theorem WeierstrassCurve.Affine.Rat.weakBSD quantifies over (E : Affine Q) with [E.IsElliptic] and asserts there exists L : C -> C such that Meromorphic L, for all s : C with 3 / 2 < s.re we have L s = E.LSeries s, and meromorphicOrderAt L 1 = Module.finrank Z E.Point.")
+
+(sense audit_bsd_json_config
+  "In lean/BSD.json, the Comparator challenge is configured with challenge_module ComparatorChallenges.BSD, solution_module OAI.NumberTheory.BSD.WeakBSD, theorem_names [WeierstrassCurve.Affine.Rat.weakBSD], definition_names [], permitted_axioms [propext, Classical.choice, Quot.sound], and enable_nanoda set to false.")
+
+(claim (audit_bsd_imports_only_mathlib)
+  (witness "lean/BSD.lean"))
+
+(claim (audit_bsd_rat_thm)
+  (witness "lean/BSD.lean"))
+
+(claim (audit_bsd_weakbsd_def)
+  (witness "lean/BSD.lean"))
+
+(claim (audit_bsd_mero_cont_def)
+  (witness "lean/BSD.lean"))
+
+(claim (audit_bsd_statement_exact)
+  (and
+    (audit_bsd_rat_thm)
+    (audit_bsd_weakbsd_def)
+    (audit_bsd_mero_cont_def)))
+
+(claim (audit_bsd_json_config)
+  (witness "lean/BSD.json"))
+
+;; --- 3. Grounded audit of pinned Mathlib definitions ------------------------
+
+(sense audit_mathlib_weierstrass_def
+  "In Weierstrass.lean, WeierstrassCurve R represents Y^2 + a1*X*Y + a3*Y = X^3 + a2*X^2 + a4*X + a6, Delta = -b2^2 * b8 - 8 * b4^3 - 27 * b6^2 + 9 * b2 * b4 * b6, and IsElliptic asserts IsUnit Delta.")
+
+(sense audit_mathlib_affine_basic
+  "In Affine_Basic.lean, WeierstrassCurve.Affine R is an abbreviation for WeierstrassCurve R, W.Equation x y holds iff y^2 + a1*x*y + a3*y = x^3 + a2*x^2 + a4*x + a6, and for [W.IsElliptic] over a nontrivial commutative ring, Equation x y holds iff Nonsingular x y.")
+
+(sense audit_mathlib_point_group
+  "In Affine_Point.lean, WeierstrassCurve.Affine.Point is an inductive type with two constructors, Point.zero (the point at infinity) and Point.some x y h (for nonsingular (x, y)), and carries an AddCommGroup instance over a field with Point.zero as its additive identity.")
+
+(sense audit_mathlib_finrank_def
+  "In Dimension_Finrank.lean, Module.finrank R M is a natural number defined as Cardinal.toNat (Module.rank R M).")
+
+(sense audit_mathlib_rank_def
+  "In Dimension_Basic.lean, Module.rank R M is defined as the supremum of cardinalities #s over all R-linearly independent subsets s of M.")
+
+(sense audit_mathlib_reduction
+  "In Reduction.lean, W.minimal R selects an isomorphic integral minimal model over a DVR R, HasGoodReduction R M holds iff the valuation of M.Delta is 1 (and iff (M.reduction R).IsElliptic), and multiplicative/additive reduction are defined using the valuations of W.Delta and W.c4.")
+
+(sense audit_mathlib_local_poly
+  "In LFunction.lean, for a Weierstrass curve W over K and a discrete valuation ring R, localPolynomial uses W' := W.minimal R, q := Nat.card (ResidueField R), and a := q + 1 - Nat.card (W'.reduction R).toAffine.Point, returning 1 - C a * X + C q * X^2 for good reduction, 1 - X for split multiplicative reduction, 1 + X for remaining multiplicative reduction, and 1 otherwise.")
+
+(sense audit_mathlib_lfunction
+  "In LFunction.lean, localPowerSeries inverts localPolynomial at unit 1, localEulerFactor applies ofPowerSeries (Nat.card (ResidueField R)) to localPowerSeries, LFunction takes eulerProduct over all p : HeightOneSpectrum (O K) of the localEulerFactor of W.baseChange (p.adicCompletion K) over p.adicCompletionIntegers K, and W.LSeries s is LSeries ((coe) o W.LFunction) s.")
+
+(sense audit_mathlib_arith_func
+  "In ArithmeticFunction_LFunction.lean, ArithmeticFunction.ofPowerSeries q f forms the formal Dirichlet series f(q^(-s)), and eulerProduct forms the infinite product tprod_i (f i).")
+
+(sense audit_mathlib_lseries_def
+  "In LSeries_Basic.lean, LSeries f s is tsum_n (if n = 0 then 0 else f n / n^s) for s : C.")
+
+(sense audit_mathlib_meromorphic_def
+  "In Meromorphic_Basic.lean, Meromorphic f means forall x, MeromorphicAt f x.")
+
+(sense audit_mathlib_meromorphic_order
+  "In Meromorphic_Order.lean, for f meromorphic at x and n : Z, meromorphicOrderAt f x = n iff there exists g analytic at x with g x != 0 such that f z = (z - x)^n * g z on a punctured neighborhood of x.")
+
+(claim (audit_mathlib_weierstrass_def)
+  (witness "lean/mathlib/Weierstrass.lean"))
+
+(claim (audit_mathlib_affine_basic)
+  (witness "lean/mathlib/Affine_Basic.lean"))
+
+(claim (audit_mathlib_point_group)
+  (witness "lean/mathlib/Affine_Point.lean"))
+
+(claim (audit_mathlib_finrank_def)
+  (witness "lean/mathlib/Dimension_Finrank.lean"))
+
+(claim (audit_mathlib_rank_def)
+  (witness "lean/mathlib/Dimension_Basic.lean"))
+
+(claim (audit_mathlib_reduction)
+  (witness "lean/mathlib/Reduction.lean"))
+
+(claim (audit_mathlib_local_poly)
+  (witness "lean/mathlib/LFunction.lean"))
+
+(claim (audit_mathlib_lfunction)
+  (witness "lean/mathlib/LFunction.lean"))
+
+(claim (audit_mathlib_arith_func)
+  (witness "lean/mathlib/ArithmeticFunction_LFunction.lean"))
+
+(claim (audit_mathlib_lseries_def)
+  (witness "lean/mathlib/LSeries_Basic.lean"))
+
+(claim (audit_mathlib_meromorphic_def)
+  (witness "lean/mathlib/Meromorphic_Basic.lean"))
+
+(claim (audit_mathlib_meromorphic_order)
+  (witness "lean/mathlib/Meromorphic_Order.lean"))
+
+;; --- 4. Grounded audit of CMI ground truth (pages 1 and 2) ------------------
+
+(sense audit_cmi_weierstrass_disc
+  "For an elliptic curve C over ℚ, one can find an affine model in Weierstrass form y^2 = x^3 + ax + b with a, b ∈ ℤ, and Δ denotes the discriminant of the cubic x^3 + ax + b.")
+
+(sense audit_cmi_np_ap
+  "For the affine Weierstrass model y^2 = x^3 + ax + b with a, b ∈ ℤ and a prime p, N_p is the number of solutions of y^2 ≡ x^3 + ax + b mod p, and a_p is defined as p - N_p.")
+
+(sense audit_cmi_incomplete_lseries
+  "On page 2 of Wiles's Clay Millennium Prize problem statement, the incomplete L-series L(C, s) is defined as the Euler product over primes p not dividing 2*Delta of (1 - a_p * p^(-s) + p^(1 - 2s))^(-1), omitting primes p dividing 2*Delta, converging for Re(s) > 3/2, and having a holomorphic continuation to the whole complex plane.")
+
+(sense audit_cmi_conjecture
+  "On page 2 of Wiles's Clay Millennium Prize problem statement, the Birch and Swinnerton-Dyer Conjecture states that the Taylor expansion of L(C, s) at s = 1 has the form L(C, s) = c(s - 1)^r + higher order terms with c ≠ 0 and r = rank(C(ℚ)).")
+
+(sense audit_cmi_remark1
+  "On page 2 of Wiles's Clay Millennium Prize problem statement, Remark 1 separately states a refined version of the conjecture using the completed L-series L*(C, s) with Euler factors at primes p dividing 2*Delta and predicting the leading coefficient c* in terms of the order of the Tate-Shafarevich group, the regulator determinant, the real period factor, local factors at primes dividing 2*Delta, and the squared order of the torsion subgroup.")
+
+(claim (audit_cmi_weierstrass_disc)
+  (witness "ground_truth/birchswin-page-1.png"))
+
+(claim (audit_cmi_np_ap)
+  (witness "ground_truth/birchswin-page-1.png"))
+
+(claim (audit_cmi_incomplete_lseries)
+  (witness "ground_truth/birchswin-page-2.png"))
+
+(claim (audit_cmi_conjecture)
+  (witness "ground_truth/birchswin-page-2.png"))
+
+(claim (audit_cmi_remark1)
+  (witness "ground_truth/birchswin-page-2.png"))
+
+;; --- 5. Verified reverse-audit findings (scope, no-bug check, divergences) --
+
+(sense finding_scope_matches_weak_bsd
+  "On page 2 of Wiles's Clay Millennium Prize problem statement, the Birch and Swinnerton-Dyer Conjecture states the Taylor expansion L(C, s) = c(s - 1)^r + higher order terms with c != 0 and r = rank(C(Q)), while Remark 1 separately states the refined leading-coefficient formula c*; in lean/BSD.lean, NumberField.WeakBSD E is defined as the existence of L satisfying HasMeromorphicContinuation E L and meromorphicOrderAt L 1 = Module.finrank Z E.Point.")
+
+(claim (finding_scope_matches_weak_bsd)
+  (and
+    (audit_bsd_weakbsd_def)
+    (audit_bsd_statement_exact)
+    (audit_cmi_conjecture)
+    (audit_cmi_remark1)))
+
+(sense rev_good_reduced_elliptic
+  "For an integral short Weierstrass model W : y^2 = x^3 + a*x + b over Q and any prime p not dividing 2*Delta, its base change W_p to Q_p satisfies HasGoodReduction Z_p W_p and (W_p.reduction Z_p).IsElliptic over the finite field F_p (a nontrivial commutative ring).")
+
+(claim (rev_good_reduced_elliptic)
+  (and
+    (audit_mathlib_reduction)
+    (bridge_rat_primes)
+    (bridge_good_primes_minimal)))
+
+(sense rev_good_eq_iff_nonsing
+  "For an integral short Weierstrass model W : y^2 = x^3 + a*x + b over Q and any prime p not dividing 2*Delta, a pair (x, y) in F_p^2 satisfies Nonsingular x y on (W_p.reduction Z_p).toAffine if and only if it satisfies Equation x y on (W_p.reduction Z_p).toAffine.")
+
+(claim (rev_good_eq_iff_nonsing)
+  (and
+    (rev_good_reduced_elliptic)
+    (audit_mathlib_affine_basic)))
+
+(sense rev_good_all_nonsing
+  "For an integral short Weierstrass model W : y^2 = x^3 + a*x + b over Q and any prime p not dividing 2*Delta, a pair (x, y) in F_p^2 satisfies Nonsingular x y on (W_p.reduction Z_p).toAffine if and only if (x, y) is a solution to y^2 = x^3 + a*x + b (mod p).")
+
+(claim (rev_good_all_nonsing)
+  (and
+    (rev_good_eq_iff_nonsing)
+    (audit_mathlib_affine_basic)
+    (bridge_good_primes_minimal)))
+
+(sense rev_good_point_elems
+  "For an integral short Weierstrass model W : y^2 = x^3 + ax + b over Q and any prime p not dividing 2*Delta, the elements of (W_p.reduction Z_p).toAffine.Point are Point.zero and Point.some x y h where (x, y) in F_p^2 ranges over all solutions to y^2 = x^3 + ax + b mod p.")
+
+(claim (rev_good_point_elems)
+  (and
+    (rev_good_all_nonsing)
+    (audit_mathlib_point_group)))
+
+(sense rev_good_point_count
+  "For an integral short Weierstrass model W : y^2 = x^3 + ax + b over Q and any prime p not dividing 2*Delta, if N_p is the number of solutions (x, y) in F_p^2 to y^2 = x^3 + ax + b mod p, then Nat.card (W_p.reduction Z_p).toAffine.Point equals 1 + N_p.")
+
+(claim (rev_good_point_count)
+  (and
+    (rev_good_point_elems)))
+
+(sense rev_good_minimal_count
+  "For an integral short Weierstrass model W : y^2 = x^3 + ax + b over Q and any prime p not dividing 2*Delta, W' = W_p.minimal Z_p satisfies HasGoodReduction Z_p W' and Nat.card (W'.reduction Z_p).toAffine.Point = 1 + N_p.")
+
+(claim (rev_good_minimal_count)
+  (and
+    (rev_good_reduced_elliptic)
+    (rev_good_point_count)
+    (bridge_good_primes_minimal)))
+
+(sense finding_no_off_by_one_in_ap
+  "For an integral short Weierstrass model W : y^2 = x^3 + ax + b over Q and any prime p not dividing 2*Delta, in localPolynomial of W_p over the discrete valuation ring Z_p, the residue field cardinality is q = p, W' = W_p.minimal Z_p has good reduction, the local trace is a = q + 1 - Nat.card (W'.reduction Z_p).toAffine.Point = p + 1 - (1 + N_p) = p - N_p = a_p, and localPolynomial equals 1 - C a_p * X + C p * X^2.")
+
+(claim (finding_no_off_by_one_in_ap)
+  (and
+    (rev_good_minimal_count)
+    (audit_mathlib_local_poly)
+    (audit_cmi_np_ap)
+    (bridge_rat_primes)))
+
+(sense finding_divergence_complete_vs_incomplete
+  "Divergence 1 (complete vs incomplete L-series): for an elliptic curve over Q, Mathlib's WeierstrassCurve.LFunction takes the eulerProduct over all height-one prime ideals of O_Q, which correspond to all rational primes p (including primes dividing 2*Delta), whereas Wiles's statement defines the incomplete L-series L(C, s) omitting primes p dividing 2*Delta.")
+
+(claim (finding_divergence_complete_vs_incomplete)
+  (and
+    (audit_mathlib_lfunction)
+    (audit_cmi_incomplete_lseries)
+    (bridge_rat_primes)))
+
+(sense finding_divergence_meromorphic_vs_holomorphic
+  "Divergence 2 (meromorphic vs holomorphic continuation): lean/BSD.lean only requires Meromorphic L (meaning forall x, MeromorphicAt L x), whereas Wiles's statement specifies a holomorphic continuation of L(C, s) to the whole complex plane.")
+
+(claim (finding_divergence_meromorphic_vs_holomorphic)
+  (and
+    (audit_bsd_statement_exact)
+    (audit_mathlib_meromorphic_def)
+    (audit_cmi_incomplete_lseries)))
+
+(sense finding_divergence_discriminant_factor_16
+  "Divergence 3 (discriminant factor of 16): whereas the affine Weierstrass model defines the cubic discriminant of x^3 + a*x + b, Mathlib's general WeierstrassCurve.Delta for a short Weierstrass curve y^2 = x^3 + a*x + b equals -16*(4*a^3 + 27*b^2), which is 16 times the discriminant of the cubic polynomial x^3 + a*x + b.")
+
+(claim (finding_divergence_discriminant_factor_16)
+  (and
+    (audit_mathlib_weierstrass_def)
+    (audit_cmi_weierstrass_disc)
+    (bridge_short_discriminant)))
+
+(sense finding_comparator_nanoda_disabled
+  "Audit finding on proof-checking boundary: lean/BSD.lean declares theorem WeierstrassCurve.Affine.Rat.weakBSD with body sorry and only imports Mathlib, while lean/BSD.json restricts permitted_axioms to [propext, Classical.choice, Quot.sound] with definition_names [] and sets enable_nanoda to false.")
+
+(claim (finding_comparator_nanoda_disabled)
+  (and
+    (audit_bsd_imports_only_mathlib)
+    (audit_bsd_json_config)))
+
+;; --- 6. End-to-end equivalence: Lean theorem => Clay Millennium Conjecture --
+
+(sense rev_ec_over_q
+  "In lean/BSD.lean, each E : Affine Q with [E.IsElliptic] is a Weierstrass curve y^2 + a1*x*y + a3*y = x^3 + a2*x^2 + a4*x + a6 over the field Q whose discriminant Delta is a unit (so Delta != 0).")
+
+(claim (rev_ec_over_q)
+  (and
+    (audit_bsd_rat_thm)
+    (audit_mathlib_weierstrass_def)
+    (audit_mathlib_affine_basic)))
+
+(sense rev_epoint_all_nonsing
+  "For every E : Affine Q with [E.IsElliptic], a pair (x, y) in Q^2 satisfies E.Nonsingular x y if and only if (x, y) is an affine rational solution of the Weierstrass equation y^2 + a1*x*y + a3*y = x^3 + a2*x^2 + a4*x + a6.")
+
+(claim (rev_epoint_all_nonsing)
+  (and
+    (rev_ec_over_q)
+    (audit_mathlib_affine_basic)))
+
+(sense rev_epoint_set
+  "For every E : Affine Q with [E.IsElliptic], the elements of E.Point are Point.zero and Point.some x y h over all affine rational solutions (x, y) in Q^2 of the Weierstrass equation.")
+
+(claim (rev_epoint_set)
+  (and
+    (rev_epoint_all_nonsing)
+    (audit_mathlib_point_group)))
+
+(sense rev_epoint_is_cq
+  "For every elliptic curve C over Q formalized as E : Affine Q with [E.IsElliptic], E.Point consists of Point.zero and all affine rational solutions in Q^2, matching C(Q) and giving C(Q) an abelian group structure via AddCommGroup E.Point.")
+
+(claim (rev_epoint_is_cq)
+  (and
+    (rev_ec_over_q)
+    (rev_epoint_set)
+    (audit_mathlib_point_group)
+    (bridge_weierstrass_genus_one)))
+
+(sense rev_epoint_rank
+  "For every elliptic curve C over Q formalized as E : Affine Q with [E.IsElliptic], by Mordell's theorem for C(Q) modeled by E.Point, Module.finrank Z E.Point = Cardinal.toNat (Module.rank Z E.Point) equals the non-negative integer r = rank(C(Q)).")
+
+(claim (rev_epoint_rank)
+  (and
+    (rev_epoint_is_cq)
+    (audit_mathlib_finrank_def)
+    (audit_mathlib_rank_def)
+    (bridge_mordell_finrank)))
+
+(sense rev_weakbsd_factor
+  "Assuming external Comparator verification of OAI.NumberTheory.BSD.WeakBSD against lean/BSD.lean, for every elliptic curve C over Q (formalized as E : Affine Q with [E.IsElliptic]), there exists L : C -> C meromorphic at 1 agreeing with E.LSeries on Re(s) > 3/2, and g analytic at 1 with g 1 != 0 such that L z = (z - 1)^r * g z on a punctured neighborhood of 1, where r = Module.finrank Z E.Point = rank(C(Q)) is a non-negative integer.")
+
+(claim (rev_weakbsd_factor)
+  (and
+    (ext_comparator_verified)
+    (audit_bsd_statement_exact)
+    (audit_mathlib_meromorphic_def)
+    (audit_mathlib_meromorphic_order)
+    (rev_epoint_rank)))
+
+(sense rev_weakbsd_complete_taylor
+  "Assuming external Comparator verification of OAI.NumberTheory.BSD.WeakBSD against lean/BSD.lean, for every elliptic curve C over Q (formalized as E : Affine Q with [E.IsElliptic]), there exists a meromorphic continuation L of E.LSeries agreeing on Re(s) > 3/2 whose Taylor expansion at s = 1 (after removing any removable singularity) has the form L(s) = c'*(s - 1)^r + higher order terms with c' != 0 and r = rank(C(Q)).")
+
+(claim (rev_weakbsd_complete_taylor)
+  (and
+    (rev_weakbsd_factor)
+    (bridge_meromorphic_order_taylor)))
+
+(sense rev_good_euler_factor
+  "For an integral short Weierstrass model E : y^2 = x^3 + ax + b over Q and any prime p not dividing 2*Delta, localEulerFactor of E.baseChange Q_p over Z_p is the formal Dirichlet series of (1 - a_p * p^(-s) + p^(1 - 2s))^(-1) (since p * (p^(-s))^2 = p^(1 - 2s)).")
+
+(claim (rev_good_euler_factor)
+  (and
+    (finding_no_off_by_one_in_ap)
+    (audit_mathlib_lfunction)
+    (audit_mathlib_arith_func)
+    (bridge_rat_primes)))
+
+(sense rev_any_prime_local_poly
+  "For any elliptic curve E over Q and any rational prime p, applying localPolynomial to W = E.baseChange Q_p over the discrete valuation ring R = Z_p (whose residue field is F_p of cardinality q = p) yields 1 - C a * X + C p * X^2 (when W' = (E.baseChange Q_p).minimal Z_p has good reduction, with a = p + 1 - Nat.card (W'.reduction Z_p).toAffine.Point), 1 - X (split multiplicative reduction), 1 + X (remaining multiplicative reduction), or 1 otherwise.")
+
+(claim (rev_any_prime_local_poly)
+  (and
+    (audit_mathlib_local_poly)
+    (audit_mathlib_lfunction)
+    (bridge_rat_primes)))
+
+(sense rev_any_prime_local_series
+  "For any elliptic curve E over Q and any rational prime p, localPowerSeries of E.baseChange Q_p over Z_p is the formal power series inverse (1 - a_p * X + p * X^2)^(-1) (for good reduction of W' = (E.baseChange Q_p).minimal Z_p with a_p = p + 1 - Nat.card (W'.reduction Z_p).toAffine.Point), (1 - X)^(-1) (split multiplicative reduction), (1 + X)^(-1) (remaining multiplicative reduction), or 1 otherwise.")
+
+(claim (rev_any_prime_local_series)
+  (and
+    (rev_any_prime_local_poly)
+    (audit_mathlib_lfunction)))
+
+(sense rev_bad_euler_forms
+  "For any elliptic curve E over Q and any rational prime p (in particular any prime p dividing 2*Delta), localEulerFactor of E.baseChange Q_p over Z_p is the formal Dirichlet series of (1 - p^(-s))^(-1) (split multiplicative reduction), (1 + p^(-s))^(-1) (remaining multiplicative reduction), 1 (otherwise), or (1 - a_p * p^(-s) + p^(1 - 2s))^(-1) (good reduction of W' = (E.baseChange Q_p).minimal Z_p with a_p = p + 1 - Nat.card (W'.reduction Z_p).toAffine.Point, since p * (p^(-s))^2 = p^(1 - 2s)).")
+
+(claim (rev_bad_euler_forms)
+  (and
+    (rev_any_prime_local_series)
+    (audit_mathlib_lfunction)
+    (audit_mathlib_arith_func)
+    (bridge_rat_primes)))
+
+(sense rev_bad_euler_factors
+  "For an integral short Weierstrass model E over Q and any prime p dividing 2*Delta, localEulerFactor of E.baseChange Q_p over Z_p is the formal Dirichlet series of (1 - p^(-s))^(-1), (1 + p^(-s))^(-1), 1, or (1 - a_p * p^(-s) + p^(1 - 2s))^(-1) (good reduction of W' = (E.baseChange Q_p).minimal Z_p with a_p = p + 1 - Nat.card (W'.reduction Z_p).toAffine.Point), and every such local Euler factor is holomorphic and nonzero at s = 1.")
+
+(claim (rev_bad_euler_factors)
+  (and
+    (rev_bad_euler_forms)
+    (bridge_bad_factors_nonzero)))
+
+(sense rev_all_primes_euler_form
+  "For every elliptic curve C over Q given by an integral short Weierstrass model E with Delta != 0, E.LFunction is the formal Dirichlet series Euler product over all rational primes p of reciprocal local polynomials f_p(p^(-s))^(-1), where at every prime p not dividing 2*Delta the factor is (1 - a_p * p^(-s) + p^(1 - 2s))^(-1) and at every prime p dividing 2*Delta the factor is holomorphic and nonzero at s = 1.")
+
+(claim (rev_all_primes_euler_form)
+  (and
+    (rev_good_euler_factor)
+    (rev_bad_euler_factors)
+    (audit_mathlib_lfunction)
+    (audit_mathlib_arith_func)
+    (bridge_rat_primes)))
+
+(sense rev_complete_euler_product
+  "For every elliptic curve C over Q (given by an integral short Weierstrass model E with Delta != 0), on Re(s) > 3/2, E.LSeries s equals the analytic Euler product over all rational primes p whose local Euler factor at every prime p not dividing 2*Delta is (1 - a_p * p^(-s) + p^(1 - 2s))^(-1) and whose local Euler factor at each prime p dividing 2*Delta is holomorphic and nonzero at s = 1.")
+
+(claim (rev_complete_euler_product)
+  (and
+    (rev_all_primes_euler_form)
+    (audit_mathlib_lfunction)
+    (audit_mathlib_lseries_def)
+    (bridge_dirichlet_euler_product)))
+
+(sense rev_euler_product_relation
+  "For every elliptic curve C over Q (with integral short Weierstrass model E and nonzero discriminant Delta != 0), on Re(s) > 3/2, E.LSeries s equals the product of the incomplete L-series L(C, s) = prod_(p not dividing 2*Delta) (1 - a_p * p^(-s) + p^(1 - 2s))^(-1) times the finitely many local Euler factors at primes p dividing 2*Delta, each of which is holomorphic and nonzero at s = 1.")
+
+(claim (rev_euler_product_relation)
+  (and
+    (rev_complete_euler_product)
+    (rev_ec_over_q)
+    (audit_cmi_weierstrass_disc)
+    (audit_cmi_incomplete_lseries)
+    (bridge_bad_factors_nonzero)))
+
+(sense rev_complete_vs_incomplete_taylor
+  "For every elliptic curve C over Q, any meromorphic continuation L of E.LSeries agreeing on Re(s) > 3/2 coincides away from removable singularities with the holomorphic continuation of E.LSeries, which differs from the holomorphic continuation of the incomplete L-series L(C, s) only by a finite product of factors holomorphic and nonzero at s = 1; hence if L has Taylor expansion c'*(s - 1)^r + higher order terms at s = 1 with c' != 0 (after removing any removable singularity), then the holomorphically continued incomplete L-series L(C, s) has Taylor expansion L(C, s) = c*(s - 1)^r + higher order terms at s = 1 with nonzero leading coefficient c != 0 and the same exponent r.")
+
+(claim (rev_complete_vs_incomplete_taylor)
+  (and
+    (rev_euler_product_relation)
+    (bridge_bad_factors_nonzero)
+    (bridge_modularity_uniqueness)))
+
+(sense end_to_end_weakbsd_implies_cmi
+  "Under the explicitly stated classical mathematical bridges and external Comparator verification of OAI.NumberTheory.BSD.WeakBSD against lean/BSD.lean, the formalized theorem WeierstrassCurve.Affine.Rat.weakBSD implies the Birch and Swinnerton-Dyer Conjecture on page 2 of Wiles's Clay Millennium Prize problem statement (that for every elliptic curve C over Q, the Taylor expansion at s = 1 of the holomorphically continued incomplete L-series L(C, s) has the form L(C, s) = c(s - 1)^r + higher order terms with c != 0 and r = rank(C(Q))).")
+
+(claim (end_to_end_weakbsd_implies_cmi)
+  (and
+    (rev_weakbsd_complete_taylor)
+    (rev_complete_vs_incomplete_taylor)
+    (audit_cmi_conjecture)))

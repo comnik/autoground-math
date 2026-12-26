@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>autoground math — Formalization Grounding Explorer</title>
+  <meta name="description" content="Interactive explorer for two-sided autoground verification contracts linking formal Lean 4 proofs to natural-language mathematical problem statements." />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%232A2A2A'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-family='Georgia,serif' font-style='italic' font-size='36' fill='%23f8f8f8'%3E%E2%8A%A2%3C/text%3E%3C/svg%3E" />
+
+  <!-- Editorial serif + crisp sans + monospace -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="ui/styles.css" />
+</head>
+<body>
+  <div class="workbench">
+    <!-- Left Column: Proof Selector, Contract Requirements & Quiet Colophon -->
+    <aside class="contract-pane" aria-label="Contract requirements">
+      <header class="contract-header">
+        <div class="proof-bar" id="proof-bar">
+          <span class="brand-mark">autoground math</span>
+          <label class="proof-select-wrap" for="proof-select">
+            <span class="sr-only">Select proof</span>
+            <select id="proof-select" class="proof-select" aria-label="Select proof"></select>
+          </label>
+        </div>
+
+        <h1 class="page-title" id="page-title">Loading…</h1>
+        <p class="page-lede" id="page-lede"></p>
+
+        <div class="filter-bar" id="filter-bar" role="tablist" aria-label="Filter requirements"></div>
+      </header>
+
+      <div class="contract-list-wrap" id="contract-root"></div>
+
+      <!-- Quiet Colophon inside bottom of left column -->
+      <section class="colophon" id="colophon" aria-label="Verification notes and artifacts"></section>
+    </aside>
+
+    <!-- Right Panel: Proof View (Upward Ground-Truth Tree -> Selected Requirement <- Downward Formalization Tree) -->
+    <main class="proof-pane" id="proof-pane" aria-label="Proof view" aria-live="polite">
+      <div class="proof-canvas" id="proof-canvas"></div>
+    </main>
+  </div>
+
+  <!-- Minimal Witness Modal -->
+  <dialog id="witness-modal" class="witness-modal" aria-labelledby="modal-title">
+    <div class="modal-shell">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-title"></span>
+        <div class="modal-controls">
+          <button type="button" class="modal-btn" id="modal-zoom-btn" hidden>Zoom</button>
+          <button type="button" class="modal-btn" id="modal-copy-btn" hidden>Copy</button>
+          <a class="modal-btn" id="modal-raw-link" href="#" target="_blank" rel="noopener">Raw ↗</a>
+          <button type="button" class="modal-btn modal-close" id="modal-close" aria-label="Close">×</button>
+        </div>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </dialog>
+
+  <script src="ui/app.js"></script>
+</body>
+</html>
