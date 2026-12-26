@@ -23,38 +23,25 @@
     <header class="topbar">
       <div class="topbar-brand">
         <span class="brand-mark">autoground math</span>
-        <span class="topbar-rule" aria-hidden="true"></span>
         <h1 class="topbar-title" id="page-title">Loading…</h1>
       </div>
-      <div class="topbar-meta" id="topbar-meta"></div>
+      <div class="status-strip" id="status-strip">
+        <span class="status-cert" id="status-cert">✓ Certified</span>
+        <div class="triage" id="triage" role="toolbar" aria-label="Claim triage"></div>
+      </div>
       <div class="topbar-controls">
-        <div class="view-toggle" role="tablist" aria-label="Paper view">
-          <button type="button" class="view-btn is-active" data-view="html" role="tab" aria-selected="true">Paper</button>
-          <button type="button" class="view-btn" data-view="scan" role="tab" aria-selected="false">Scan + boxes</button>
-        </div>
-        <a class="topbar-link" id="pdf-link" href="proofs/bsd/ground_truth/birchswin.pdf" target="_blank" rel="noopener">PDF ↗</a>
+        <button type="button" class="quiet-link" id="trust-pill" aria-expanded="false" aria-controls="trust-drawer">Trust boundary</button>
+        <button type="button" class="quiet-link" id="reverse-toggle" aria-pressed="false">Reverse audit</button>
       </div>
     </header>
-
-    <div class="trust-region">
-      <div class="trust-bar" id="trust-bar">
-        <button type="button" class="trust-pill" id="trust-pill" aria-expanded="false" aria-controls="trust-drawer">
-          Trust boundary
-        </button>
-        <div class="triage" id="triage" role="toolbar" aria-label="Claim triage"></div>
-        <button type="button" class="text-btn" id="reverse-toggle" aria-pressed="false">Reverse audit (Lean → Paper)</button>
-      </div>
-      <div class="trust-drawer" id="trust-drawer" hidden></div>
-    </div>
+    <div class="trust-drawer" id="trust-drawer" hidden></div>
 
     <div class="workbench">
       <section class="paper-pane" id="paper-pane" aria-label="Official paper">
-        <div class="pane-head">
-          <div>
-            <p class="pane-kicker">Official statement</p>
-            <h2 class="pane-title">Wiles, Clay Millennium Prize</h2>
-          </div>
-          <p class="pane-hint">Select a highlighted claim to open its Lean counterpart.</p>
+        <div class="paper-tools">
+          <button type="button" class="quiet-link view-btn is-active" data-view="html">Paper</button>
+          <button type="button" class="quiet-link view-btn" data-view="scan">Scan</button>
+          <a class="quiet-link" id="pdf-link" href="proofs/bsd/ground_truth/birchswin.pdf" target="_blank" rel="noopener">PDF</a>
         </div>
         <div class="paper-scroll" id="paper-scroll">
           <div id="paper-html-root"></div>
@@ -63,13 +50,6 @@
       </section>
 
       <aside class="lean-pane" id="lean-pane" aria-label="Lean formalization">
-        <div class="pane-head">
-          <div>
-            <p class="pane-kicker">Lean 4 formalization</p>
-            <h2 class="pane-title">OpenAI · Mathlib <code>d13f23b7</code></h2>
-          </div>
-        </div>
-
         <div class="rhs-stack" id="rhs-stack">
           <section class="reverse-audit" id="reverse-audit" hidden></section>
           <section class="inspector" id="inspector" aria-live="polite">
@@ -78,8 +58,8 @@
 
           <section class="full-file" id="full-file" hidden>
             <div class="full-file-head">
-              <span>Full file view</span>
-              <button type="button" class="text-btn" id="full-file-close">Close</button>
+              <span>Full file</span>
+              <button type="button" class="quiet-link" id="full-file-close">Close</button>
             </div>
             <div class="file-tabs" id="file-tabs" role="tablist" aria-label="Lean source files"></div>
             <div class="lean-scroll" id="lean-scroll">

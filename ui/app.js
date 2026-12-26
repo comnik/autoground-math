@@ -31,7 +31,7 @@
   };
 
   const pageTitle = document.getElementById("page-title");
-  const topbarMeta = document.getElementById("topbar-meta");
+  const statusCert = document.getElementById("status-cert");
   const paperHtmlRoot = document.getElementById("paper-html-root");
   const paperScanRoot = document.getElementById("paper-scan-root");
   const paperScroll = document.getElementById("paper-scroll");
@@ -41,7 +41,6 @@
   const leanScroll = document.getElementById("lean-scroll");
   const fullFile = document.getElementById("full-file");
   const pdfLink = document.getElementById("pdf-link");
-  const trustBar = document.getElementById("trust-bar");
   const trustPill = document.getElementById("trust-pill");
   const trustDrawer = document.getElementById("trust-drawer");
   const triage = document.getElementById("triage");
@@ -148,6 +147,19 @@
     return true;
   }
 
+  function claimTone(claimId) {
+    const cat = claimCategory(claimId);
+    if (cat === "divergence") return "divergence";
+    if (cat === "certified") return "direct";
+    return "bridge";
+  }
+
+  function claimLabel(claimId) {
+    const truth = state.data && state.data.truthNodes && state.data.truthNodes[claimId];
+    const text = (truth && (truth.text || truth.html)) || claimId;
+    return String(text).replace(/<[^>]+>/g, "").slice(0, 72);
+  }
+
   function defaultLeanFile() {
     if (state.regions && state.regions.defaultLeanFile) return state.regions.defaultLeanFile;
     const files = (state.regions && state.regions.leanFiles) || [];
@@ -203,6 +215,25 @@
       /\b(theorem|lemma|def|abbrev|structure|class|instance|inductive|namespace|end|variable|open|noncomputable|protected|public|import|by|sorry)\b/g,
       '<span class="tok-kw">$1</span>'
     );
+  }
+
+  function docCommentState(line, inDoc) {
+    let i = 0;
+    let open = inDoc;
+    while (i < line.length) {
+      if (!open) {
+        const start = line.indexOf("/-", i);
+        if (start === -1) return false;
+        open = true;
+        i = start + 2;
+      } else {
+        const end = line.indexOf("-/", i);
+        if (end === -1) return true;
+        open = false;
+        i = end + 2;
+      }
+    }
+    return open;
   }
 
   function markHighlights(html, tokens) {
@@ -271,6 +302,8 @@
       el.classList.toggle("is-related", related.has(claimId) && claimId !== selected);
       el.classList.toggle("is-hover", claimId === hover);
       el.classList.toggle("is-dimmed", !matchesFilter(claimId));
+      el.classList.remove("tone-direct", "tone-divergence", "tone-bridge");
+      el.classList.add(`tone-${claimTone(claimId)}`);
     };
 
     paperHtmlRoot.querySelectorAll(".claim[data-claim]").forEach((el) => paint(el, el.dataset.claim));
@@ -292,8 +325,16 @@
     const text = await ensureLeanFile(decl.file);
     const lines = text.split(/\r?\n/);
     const body = [];
+    let inDoc = false;
+    for (let n = 1; n < decl.startLine; n += 1) {
+      inDoc = docCommentState(lines[n - 1] || "", inDoc);
+    }
     for (let n = decl.startLine; n <= decl.endLine; n += 1) {
       const raw = lines[n - 1] || "";
+      const startedInDoc = inDoc;
+      inDoc = docCommentState(raw, inDoc);
+      if (startedInDoc || raw.trim().startsWith("/-") || raw.trim().startsWith("--")) continue;
+      if (!raw.trim()) continue;
       body.push(`
         <button type="button" class="snippet-line" data-decl="${escapeHtml(key)}" data-file="${escapeHtml(decl.file)}" data-line="${n}">
           <span class="lean-ln">${n}</span>
@@ -305,8 +346,7 @@
       <article class="lean-snippet" id="snippet-${escapeHtml(key)}" data-decl="${escapeHtml(key)}">
         <header class="snippet-head">
           <span class="snippet-label">${escapeHtml(decl.label)}</span>
-          <span class="snippet-file">${escapeHtml(decl.file.replace(/^lean\//, ""))}</span>
-          <button type="button" class="text-btn" data-open-file="${escapeHtml(decl.file)}" data-open-line="${decl.startLine}">Open file</button>
+          <button type="button" class="quiet-link" data-open-file="${escapeHtml(decl.file)}" data-open-line="${decl.startLine}">Open file</button>
         </header>
         <div class="snippet-body">${body.join("")}</div>
         ${decl.gloss ? `<p class="snippet-gloss">${escapeHtml(decl.gloss)}</p>` : ""}
@@ -316,9 +356,8 @@
 
   function renderTrustBar() {
     const trust = (state.regions && state.regions.trustBoundary) || {};
-    const axioms = (trust.permittedAxioms || []).join(", ");
-    trustPill.textContent = `Trust boundary · ${axioms} · Mathlib ${trust.mathlibCommit || ""}`;
     trustPill.setAttribute("aria-expanded", state.trustOpen ? "true" : "false");
+    trustPill.classList.toggle("is-active", state.trustOpen);
     trustDrawer.hidden = !state.trustOpen;
     if (state.trustOpen) {
       trustDrawer.innerHTML = `
@@ -335,16 +374,19 @@
       else if (cat === "divergence") counts.divergence += 1;
       else counts.background += 1;
     }
+    if (statusCert) {
+      const summary = (state.data && state.data.summary) || {};
+      statusCert.textContent = `✓ ${summary.truthCertified || counts.all}/${summary.totalRequirements || counts.all} grounded`;
+    }
     const chips = [
-      ["all", `All (${counts.all})`],
-      ["direct", `Direct matches (${counts.direct})`],
-      ["divergence", `Literal divergences (${counts.divergence})`],
-      ["background", `Background / bridges (${counts.background})`],
+      ["direct", counts.direct, "direct", "direct"],
+      ["divergence", counts.divergence, "divergences", "divergence"],
+      ["background", counts.background, "bridges", "bridge"],
     ];
     triage.innerHTML = chips
       .map(
-        ([key, label]) =>
-          `<button type="button" class="triage-chip${state.filter === key ? " is-active" : ""}" data-filter="${key}">${escapeHtml(label)}</button>`
+        ([key, count, label, tone]) =>
+          `<button type="button" class="triage-chip tone-${tone}${state.filter === key ? " is-active" : ""}" data-filter="${key}"><span class="swatch" aria-hidden="true"></span>${count} ${label}</button>`
       )
       .join("");
 
@@ -367,8 +409,8 @@
       ${(audit.clauses || [])
         .map((clause) => {
           const links = (clause.claimIds || [])
-            .map((cid) => `<button type="button" class="pill" data-claim="${escapeHtml(cid)}">${escapeHtml(cid)}</button>`)
-            .join(" ");
+            .map((cid) => `<button type="button" class="claim-link" data-claim="${escapeHtml(cid)}" title="${escapeHtml(cid)}">${escapeHtml(claimLabel(cid))}</button>`)
+            .join("");
           return `
             <div class="reverse-clause">
               <div class="reverse-kind">${escapeHtml(clause.kind)}</div>
@@ -417,8 +459,8 @@
         const klass = meta.class ? ` bridge-card--${meta.class}` : "";
         return `
           <div class="bridge-card${klass}">
-            <div class="bridge-id">${escapeHtml(id)}${
-              meta.label ? `<span class="bridge-class">${escapeHtml(meta.label)}</span>` : ""
+            <div class="bridge-id" title="${escapeHtml(id)}">${
+              meta.label ? `<span class="bridge-class">${escapeHtml(meta.label)}</span>` : escapeHtml(id)
             }</div>
             <div class="bridge-text">${node ? node.html : escapeHtml(id)}</div>
           </div>
@@ -433,12 +475,11 @@
       : "";
 
     inspector.innerHTML = `
-      <div class="inspector-kicker">
-        <span>${escapeHtml(claimId)}</span>
-        ${req ? `<span class="inspector-num">§${escapeHtml(req.section.numeral)} · ${escapeHtml(req.number)}</span>` : ""}
+      <div class="inspector-kicker" title="${escapeHtml(claimId)}">
+        ${req ? `<span class="inspector-num">${escapeHtml(req.number)}</span>` : ""}
         ${statusHtml}
       </div>
-      <p class="inspector-claim">${truth ? truth.html : escapeHtml(claimId)}</p>
+      <p class="inspector-claim">${truth ? truth.html : escapeHtml(claimLabel(claimId))}</p>
 
       <section class="rhs-block rhs-block--theorem">
         <div class="rhs-block-head">
@@ -453,16 +494,6 @@
         <div class="rhs-block-head">
           <h3>Defined by</h3>
           <span>Mathlib</span>
-        </div>
-        <div class="lean-pills">
-          ${(claim.definedBy || [])
-            .map((key) => {
-              const decl = declaration(key);
-              return `<button type="button" class="pill" data-scroll-snippet="${escapeHtml(key)}">${escapeHtml(
-                decl ? decl.label : key
-              )}</button>`;
-            })
-            .join("")}
         </div>
         ${definedSnips.join("")}
       </section>
@@ -494,8 +525,8 @@
             ? `<div class="inspector-note">${req.lean.note}</div>`
             : ""
         }
-        <button type="button" class="text-btn" id="toggle-full-file">${
-          state.fullFileOpen ? "Hide full file view" : "Open full file view"
+        <button type="button" class="quiet-link" id="toggle-full-file">${
+          state.fullFileOpen ? "Hide full file" : "Open full file"
         }</button>
       </section>
     `;
@@ -669,10 +700,6 @@
     const meta = state.data.meta || {};
     document.title = meta.documentTitle || "autoground math";
     pageTitle.textContent = meta.title || entry.title;
-    const summary = state.data.summary || {};
-    topbarMeta.textContent = `${summary.totalRequirements || 24} contract clauses · ${
-      (state.regions.claims || []).length
-    } paper claims`;
     if (state.regions.document && state.regions.document.pdf) {
       pdfLink.href = resolveAssetPath(state.regions.document.pdf);
     }
@@ -711,11 +738,11 @@
   triage.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-filter]");
     if (!btn) return;
-    state.filter = btn.dataset.filter;
+    state.filter = state.filter === btn.dataset.filter ? "all" : btn.dataset.filter;
     renderTrustBar();
     applyClaimClasses();
     const first = ((state.regions && state.regions.claims) || []).find((c) => matchesFilter(c.id));
-    if (first && (state.filter !== "all") && (!state.selectedClaimId || !matchesFilter(state.selectedClaimId))) {
+    if (first && state.filter !== "all" && (!state.selectedClaimId || !matchesFilter(state.selectedClaimId))) {
       selectClaim(first.id, { scrollPaper: true, push: true });
     }
   });
@@ -733,7 +760,7 @@
     selectClaim(btn.dataset.claim, { scrollPaper: true, push: true });
   });
 
-  document.querySelector(".view-toggle").addEventListener("click", (e) => {
+  document.querySelector(".paper-tools").addEventListener("click", (e) => {
     const btn = e.target.closest(".view-btn");
     if (!btn) return;
     setView(btn.dataset.view);
