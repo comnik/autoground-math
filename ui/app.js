@@ -1,7 +1,7 @@
 /* ==========================================================================
-   autoground math — Generic Proof Grounding Explorer
-   Left: Proof Selector & Contract Requirements
-   Right: Bidirectional Proof Tree (Ground Truth -> Requirement <- Formalization)
+   autoground math — Paper-first explorer
+   LHS: official paper with extracted claim overlays
+   RHS: Lean formalization linked to the selected claim / contract clause
    ========================================================================== */
 
 (function () {
@@ -13,73 +13,29 @@
     manifest: null,
     proofEntry: null,
     data: null,
-    cache: new Map(),
+    regions: null,
+    paperHtml: "",
+    view: "html",
+    selectedClaimId: null,
+    selectedReqId: null,
+    hoverClaimId: null,
+    activeFile: "lean/BSD.lean",
+    leanCache: new Map(),
     reqById: new Map(),
-    secById: new Map(),
-    filter: "all",
-    selectedId: null,
+    claimById: new Map(),
+    reqByClaim: new Map(),
   };
 
-  // DOM refs
-  const proofSelect = document.getElementById("proof-select");
   const pageTitle = document.getElementById("page-title");
-  const pageLede = document.getElementById("page-lede");
-  const filterBar = document.getElementById("filter-bar");
-  const contractRoot = document.getElementById("contract-root");
-  const colophonEl = document.getElementById("colophon");
-  const proofPane = document.getElementById("proof-pane");
-  const proofCanvas = document.getElementById("proof-canvas");
-
-  // Modal refs
-  const modal = document.getElementById("witness-modal");
-  const modalTitle = document.getElementById("modal-title");
-  const modalBody = document.getElementById("modal-body");
-  const modalRawLink = document.getElementById("modal-raw-link");
-  const modalZoomBtn = document.getElementById("modal-zoom-btn");
-  const modalCopyBtn = document.getElementById("modal-copy-btn");
-  let currentModalSourceText = "";
-
-  // ------------------------------------------------------------------------
-  // Metadata Defaults & Path Helpers
-  // ------------------------------------------------------------------------
-
-  function getMeta() {
-    const m = (state.data && state.data.meta) || {};
-    return {
-      id: m.id || (state.proofEntry && state.proofEntry.id) || "",
-      title: m.title || (state.proofEntry && state.proofEntry.title) || "Formalization Grounding Contract",
-      documentTitle: m.documentTitle || `${m.title || "Proof"} — autoground math`,
-      ledeHtml: m.ledeHtml || "",
-      verdictHtml: m.verdictHtml || "",
-      contractFile: m.contractFile || "contract.brief",
-      truthSide: {
-        label: "Official Statement → Contract",
-        shortLabel: "Official statement",
-        nodeKindLabel: "Ground Truth",
-        briefFile: "truth.brief",
-        ...(m.truthSide || {}),
-      },
-      formalSide: {
-        label: "Formalization → Contract",
-        shortLabel: "Formalization",
-        leafKindLabel: "Formal Leaf",
-        lemmaKindLabel: "Intermediate Lemma",
-        bridgeKindLabel: "Classical Bridge",
-        briefFile: "lean_statement.brief",
-        waiversFile: "waivers.brief",
-        waiversLabel: "Assumed bridges",
-        ...(m.formalSide || {}),
-      },
-      auditLabel: m.auditLabel || "Reverse audit & drift tests",
-      filesLabel: m.filesLabel || "Witness files & CLI commands",
-      pathPrefixes: Array.isArray(m.pathPrefixes)
-        ? m.pathPrefixes
-        : [
-            ["ground_truth/", ""],
-            ["lean/mathlib/", "mathlib/"],
-          ],
-    };
-  }
+  const topbarMeta = document.getElementById("topbar-meta");
+  const paperHtmlRoot = document.getElementById("paper-html-root");
+  const paperScanRoot = document.getElementById("paper-scan-root");
+  const paperScroll = document.getElementById("paper-scroll");
+  const inspector = document.getElementById("inspector");
+  const fileTabs = document.getElementById("file-tabs");
+  const leanCode = document.getElementById("lean-code");
+  const leanScroll = document.getElementById("lean-scroll");
+  const pdfLink = document.getElementById("pdf-link");
 
   function resolveAssetPath(relPath) {
     if (!relPath) return "";
@@ -89,41 +45,12 @@
     return `${base.replace(/\/+$/, "")}/${relPath.replace(/^\/+/, "")}`;
   }
 
-  function shortPath(p) {
-    let out = String(p || "");
-    const { pathPrefixes } = getMeta();
-    for (const [prefix, replacement] of pathPrefixes) {
-      if (out.startsWith(prefix)) {
-        out = replacement + out.slice(prefix.length);
-        break;
-      }
-    }
-    return out;
-  }
-
-  // ------------------------------------------------------------------------
-  // Formatting & KaTeX Helpers
-  // ------------------------------------------------------------------------
-
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
-  }
-
-  function formatInlineProse(str) {
-    if (!str) return "";
-    return str
-      .split(/(`[^`]+`)/g)
-      .map((part) => {
-        if (part.startsWith("`") && part.endsWith("`") && part.length >= 2) {
-          return `<code>${escapeHtml(part.slice(1, -1))}</code>`;
-        }
-        return escapeHtml(part);
-      })
-      .join("");
   }
 
   function typesetMath(el) {
@@ -155,979 +82,502 @@
     }
   }
 
-  function computeFormalDepth(refs, visited = new Set()) {
-    const nodes = (state.data && state.data.leanNodes) || {};
-    let maxD = 0;
-    for (const id of refs || []) {
-      if (visited.has(id)) continue;
-      const nextVis = new Set(visited);
-      nextVis.add(id);
-      const node = nodes[id];
-      if (node && node.kind === "lemma" && node.support && node.support.refs) {
-        maxD = Math.max(maxD, 1 + computeFormalDepth(node.support.refs, nextVis));
-      } else {
-        maxD = Math.max(maxD, 1);
-      }
-    }
-    return maxD;
-  }
-
-  function buildRawSnippet(req, side) {
-    const meta = getMeta();
-    const DATA = state.data;
-    if (side === "truth") {
-      const out = [
-        `;; ${meta.contractFile} (L${req.contractLines[0]}–${req.contractLines[1]})`,
-        req.rawContract,
-        "",
-        `;; ${meta.truthSide.briefFile} (L${req.truth.lines[0]}–${req.truth.lines[1]})`,
-        req.truth.rawCertify,
-      ];
-      for (const rid of req.truth.refs) {
-        const n = DATA.truthNodes[rid];
-        if (n) out.push("", n.rawSense, n.rawClaim || "");
-      }
-      return out.join("\n");
-    }
-
-    const out = [
-      `;; ${meta.contractFile} (L${req.contractLines[0]}–${req.contractLines[1]})`,
-      req.rawContract,
-      "",
-      `;; ${meta.formalSide.briefFile} (L${req.lean.lines[0]}–${req.lean.lines[1]})`,
-      req.lean.rawCertify,
-    ];
-    for (const rid of req.lean.refs) {
-      const n = DATA.leanNodes[rid];
-      if (n) {
-        out.push("", n.rawSense);
-        if (n.rawClaim) out.push(n.rawClaim);
-        else if (n.kind === "assume") out.push(`(assume (${n.id}))`);
-      }
-    }
-    return out.join("\n");
-  }
-
-  // ------------------------------------------------------------------------
-  // URL State Helpers (?proof=<id>#<reqId>)
-  // ------------------------------------------------------------------------
-
-  function updateUrl(proofId, reqId, push = false) {
+  function updateUrl(claimId, push) {
     try {
       const url = new URL(window.location.href);
-      const isDefault = state.manifest && proofId === state.manifest.defaultProof;
-      if (isDefault) {
-        url.searchParams.delete("proof");
-      } else {
-        url.searchParams.set("proof", proofId);
-      }
-      url.hash = reqId ? `#${encodeURIComponent(reqId)}` : "";
-      if (push) {
-        history.pushState(null, "", url.toString());
-      } else {
-        history.replaceState(null, "", url.toString());
-      }
+      url.hash = claimId ? `#${encodeURIComponent(claimId)}` : "";
+      if (push) history.pushState(null, "", url.toString());
+      else history.replaceState(null, "", url.toString());
     } catch (_e) {}
   }
 
-  function getUrlProofId() {
-    const params = new URLSearchParams(window.location.search);
-    return params.get("proof");
-  }
-
-  function getUrlReqId() {
+  function getUrlClaimId() {
     const raw = window.location.hash.replace(/^#/, "");
     return raw ? decodeURIComponent(raw) : "";
   }
 
-  // ------------------------------------------------------------------------
-  // Bidirectional Proof Tree Rendering
-  // ------------------------------------------------------------------------
+  function indexData() {
+    state.reqById = new Map();
+    state.claimById = new Map();
+    state.reqByClaim = new Map();
 
-  function renderTruthLeafCard(node) {
-    const meta = getMeta();
-    const card = document.createElement("div");
-    card.className = "tnode";
-
-    const witnesses = ((node.support && node.support.paths) || [])
-      .map((p) => {
-        const isImg = /\.(png|jpe?g|webp|gif|svg)$/i.test(p);
-        return `<button type="button" class="witness-link" data-witness="${escapeHtml(p)}" data-witness-type="${isImg ? "image" : "code"}">${escapeHtml(shortPath(p))}</button>`;
-      })
-      .join(" ");
-
-    card.innerHTML = `
-      <div class="tnode-head">
-        <span class="tnode-kind">${escapeHtml(meta.truthSide.nodeKindLabel)} · ✓</span>
-        <span class="tnode-id">${escapeHtml(node.id)}</span>
-      </div>
-      <div class="tnode-prose">${node.html}</div>
-      <div class="tnode-foot">
-        <span>${witnesses}</span>
-      </div>
-    `;
-    return card;
-  }
-
-  function renderFormalSubtree(refId, depth, defaultOpenDepth, allowHorizontal, ancestors) {
-    const DATA = state.data;
-    const meta = getMeta();
-
-    // Cross-reference to another certified contract requirement
-    if (!DATA.leanNodes[refId] && state.reqById.has(refId)) {
-      const target = state.reqById.get(refId);
-      const box = document.createElement("div");
-      box.className = "tnode tnode--reqref";
-      box.innerHTML = `
-        <div class="tnode-head">
-          <span class="tnode-kind">Certified Requirement · §${escapeHtml(target.number)}</span>
-          <span class="tnode-id">${escapeHtml(refId)}</span>
-        </div>
-        <div class="tnode-prose">${escapeHtml(target.latex || target.text)}</div>
-        <div class="tnode-foot">
-          <button type="button" class="witness-link" data-select-req="${escapeHtml(refId)}">Open ${escapeHtml(target.number)} →</button>
-        </div>
-      `;
-      return { el: box, toggles: [] };
-    }
-
-    const node = DATA.leanNodes[refId];
-    if (!node) {
-      const fallback = document.createElement("div");
-      fallback.className = "tnode";
-      fallback.textContent = refId;
-      return { el: fallback, toggles: [] };
-    }
-
-    const isBridge = node.kind === "assume";
-    const isLemma = node.kind === "lemma";
-    const isLeaf = node.kind === "leaf";
-
-    const wrap = document.createElement("div");
-    wrap.style.width = "100%";
-    wrap.style.display = "flex";
-    wrap.style.flexDirection = "column";
-    wrap.style.alignItems = "center";
-
-    const card = document.createElement("div");
-    card.className = `tnode${isBridge ? " tnode--bridge" : isLemma ? " tnode--lemma" : ""}`;
-
-    const kindLabel = isBridge
-      ? `${meta.formalSide.bridgeKindLabel} · assume`
-      : isLemma
-      ? `${meta.formalSide.lemmaKindLabel} · ✓`
-      : `${meta.formalSide.leafKindLabel} · ✓`;
-
-    let footLeft = "";
-    if (isLeaf && node.support && node.support.paths) {
-      footLeft = node.support.paths
-        .map((p) => {
-          const isImg = /\.(png|jpe?g|webp|gif|svg)$/i.test(p);
-          return `<button type="button" class="witness-link" data-witness="${escapeHtml(p)}" data-witness-type="${isImg ? "image" : "code"}">${escapeHtml(shortPath(p))}</button>`;
-        })
-        .join(" ");
-    } else if (isBridge && meta.formalSide.waiversFile) {
-      footLeft = `<button type="button" class="witness-link" data-witness="${escapeHtml(meta.formalSide.waiversFile)}" data-witness-type="code">${escapeHtml(meta.formalSide.waiversFile)}</button>`;
-    }
-
-    card.innerHTML = `
-      <div class="tnode-head">
-        <span class="tnode-kind">${escapeHtml(kindLabel)}</span>
-        <span class="tnode-id">${escapeHtml(node.id)}</span>
-      </div>
-      <div class="tnode-prose">${node.html}</div>
-    `;
-
-    const foot = document.createElement("div");
-    foot.className = "tnode-foot";
-    if (footLeft) {
-      const span = document.createElement("span");
-      span.innerHTML = footLeft;
-      foot.appendChild(span);
-    }
-
-    const toggles = [];
-
-    if (isLemma && node.support && node.support.refs && node.support.refs.length > 0) {
-      const childRefs = node.support.refs.filter((cid) => !ancestors.has(cid));
-      if (childRefs.length > 0) {
-        const initiallyOpen = depth < defaultOpenDepth;
-        const toggleBtn = document.createElement("button");
-        toggleBtn.type = "button";
-        toggleBtn.className = "branch-toggle";
-        toggleBtn.textContent = initiallyOpen
-          ? `− ${childRefs.length} ${childRefs.length === 1 ? "premise" : "premises"}`
-          : `+ ${childRefs.length} ${childRefs.length === 1 ? "premise" : "premises"}`;
-        foot.appendChild(toggleBtn);
-
-        const childrenWrap = document.createElement("div");
-        childrenWrap.className = "children-wrap";
-        childrenWrap.style.width = "100%";
-        childrenWrap.style.display = "flex";
-        childrenWrap.style.flexDirection = "column";
-        childrenWrap.style.alignItems = "center";
-        childrenWrap.hidden = !initiallyOpen;
-
-        let built = false;
-        const childToggles = [];
-
-        const buildChildren = () => {
-          if (built) return;
-          built = true;
-
-          const nextAnc = new Set(ancestors);
-          nextAnc.add(refId);
-
-          const useHorizontal = allowHorizontal && depth <= 1 && childRefs.length <= 3;
-
-          if (useHorizontal) {
-            const substem = document.createElement("div");
-            substem.className = "branch-substem";
-            childrenWrap.appendChild(substem);
-
-            const row = document.createElement("ul");
-            row.className = "down-row";
-            for (const cid of childRefs) {
-              const li = document.createElement("li");
-              li.className = `down-branch${childRefs.length === 1 ? " down-branch--wide" : ""}`;
-              const sub = renderFormalSubtree(cid, depth + 1, defaultOpenDepth, childRefs.length === 1, nextAnc);
-              li.appendChild(sub.el);
-              childToggles.push(...sub.toggles);
-              row.appendChild(li);
-            }
-            childrenWrap.appendChild(row);
-          } else {
-            const vlist = document.createElement("ul");
-            vlist.className = "vbranch";
-            for (const cid of childRefs) {
-              const li = document.createElement("li");
-              li.className = "vbranch-item";
-              const sub = renderFormalSubtree(cid, depth + 1, defaultOpenDepth, false, nextAnc);
-              li.appendChild(sub.el);
-              childToggles.push(...sub.toggles);
-              vlist.appendChild(li);
-            }
-            childrenWrap.appendChild(vlist);
-          }
-
-          typesetMath(childrenWrap);
-        };
-
-        if (initiallyOpen) {
-          buildChildren();
-        }
-
-        const setOpen = (open, recursive = false) => {
-          if (open) buildChildren();
-          childrenWrap.hidden = !open;
-          toggleBtn.textContent = open
-            ? `− ${childRefs.length} ${childRefs.length === 1 ? "premise" : "premises"}`
-            : `+ ${childRefs.length} ${childRefs.length === 1 ? "premise" : "premises"}`;
-          if (recursive) {
-            for (const ct of childToggles) ct(open, true);
-          }
-        };
-
-        toggleBtn.addEventListener("click", () => {
-          setOpen(childrenWrap.hidden, false);
-        });
-
-        toggles.push(setOpen);
-
-        card.appendChild(foot);
-        wrap.appendChild(card);
-        wrap.appendChild(childrenWrap);
-        return { el: wrap, toggles };
+    for (const sec of state.data.sections || []) {
+      for (const req of sec.requirements || []) {
+        req.section = sec;
+        state.reqById.set(req.id, req);
       }
     }
 
-    if (foot.childNodes.length > 0) {
-      card.appendChild(foot);
+    for (const claim of state.regions.claims || []) {
+      state.claimById.set(claim.id, claim);
+      state.reqByClaim.set(claim.id, claim.requirementIds || []);
     }
-    wrap.appendChild(card);
-    return { el: wrap, toggles };
   }
 
-  function renderProofView(req) {
-    const DATA = state.data;
-    const meta = getMeta();
-    proofCanvas.innerHTML = "";
-    const sec = state.secById.get(req.sectionId);
-    const isCert = req.lean.category === "certified";
-    const leanDepth = computeFormalDepth(req.lean.refs);
-    const defaultOpenDepth = leanDepth <= 3 ? 3 : 2;
-
-    // ======================================================================
-    // 1. TOP HALF: Upward Proof Tree (Ground Truth -> Contract)
-    // ======================================================================
-    const upZone = document.createElement("section");
-    upZone.className = "tree-zone tree-zone--up";
-    upZone.setAttribute("aria-label", meta.truthSide.label);
-
-    const truthNodes = (req.truth.refs || []).map((id) => DATA.truthNodes[id]).filter(Boolean);
-    const upRow = document.createElement("ul");
-    upRow.className = truthNodes.length > 3 ? "up-row up-row--grid" : "up-row";
-
-    for (const tnode of truthNodes) {
-      const li = document.createElement("li");
-      li.className = "up-branch";
-      li.appendChild(renderTruthLeafCard(tnode));
-      upRow.appendChild(li);
-    }
-    upZone.appendChild(upRow);
-
-    const upRaw = document.createElement("pre");
-    upRaw.className = "proof-raw";
-    upRaw.hidden = true;
-    upRaw.textContent = buildRawSnippet(req, "truth");
-
-    const truthAssumptions = req.truth.assumptionCount || 0;
-    const truthStatusText = `${meta.truthSide.briefFile} · ✓ ${req.truth.status || "certified"} · ${truthAssumptions} ${truthAssumptions === 1 ? "assumption" : "assumptions"}`;
-
-    const upStem = document.createElement("div");
-    upStem.className = "direction-stem";
-    upStem.innerHTML = `
-      <div class="stem-line stem-line--short"></div>
-      <div class="direction-bar">
-        <span class="dir-label">${escapeHtml(meta.truthSide.label)}</span>
-        <span class="dir-status">${escapeHtml(truthStatusText)}</span>
-        <button type="button" class="dir-action" data-raw-btn="truth">raw</button>
-      </div>
-      <div class="stem-line stem-line--short"></div>
-      <span class="stem-arrow" aria-hidden="true">↓</span>
-    `;
-    upZone.appendChild(upStem);
-    upZone.appendChild(upRaw);
-    proofCanvas.appendChild(upZone);
-
-    upStem.querySelector('[data-raw-btn="truth"]').addEventListener("click", (e) => {
-      upRaw.hidden = !upRaw.hidden;
-      e.currentTarget.classList.toggle("is-active", !upRaw.hidden);
-    });
-
-    // ======================================================================
-    // 2. CENTER FULCRUM: Selected Contract Requirement
-    // ======================================================================
-    const fulcrum = document.createElement("section");
-    fulcrum.className = "req-fulcrum";
-    fulcrum.setAttribute("aria-label", "Selected contract requirement");
-    fulcrum.innerHTML = `
-      <div class="fulcrum-kicker">
-        <span class="fulcrum-num">§${sec ? escapeHtml(sec.numeral) : ""} · ${escapeHtml(req.number)}</span>
-        <span>${escapeHtml(req.id)}</span>
-      </div>
-      <p class="fulcrum-statement">${escapeHtml(req.latex || req.text)}</p>
-    `;
-    proofCanvas.appendChild(fulcrum);
-
-    // ======================================================================
-    // 3. BOTTOM HALF: Downward Proof Tree (Formalization -> Contract)
-    // ======================================================================
-    const downZone = document.createElement("section");
-    downZone.className = "tree-zone tree-zone--down";
-    downZone.setAttribute("aria-label", meta.formalSide.label);
-
-    const downRaw = document.createElement("pre");
-    downRaw.className = "proof-raw";
-    downRaw.hidden = true;
-    downRaw.textContent = buildRawSnippet(req, "lean");
-
-    const hasExpandable = leanDepth > 2;
-    const downStem = document.createElement("div");
-    downStem.className = "direction-stem";
-    downStem.innerHTML = `
-      <span class="stem-arrow" aria-hidden="true">↑</span>
-      <div class="stem-line stem-line--short"></div>
-      <div class="direction-bar">
-        <span class="dir-label">${escapeHtml(meta.formalSide.label)}</span>
-        <span class="dir-status${isCert ? "" : " dir-status--flagged"}">
-          ${escapeHtml(meta.formalSide.briefFile)} · ${isCert ? "✓ certified" : `? ${escapeHtml(categoryLabel(req.lean.category))}`}
-          ${req.lean.assumptionCount > 0 ? `· ${req.lean.assumptionCount} ${req.lean.assumptionCount === 1 ? "bridge" : "bridges"}` : ""}
-        </span>
-        ${hasExpandable ? `<button type="button" class="dir-action" data-expand-all-tree>expand all</button>` : ""}
-        <button type="button" class="dir-action" data-raw-btn="lean">raw</button>
-      </div>
-    `;
-    downZone.appendChild(downStem);
-    downZone.appendChild(downRaw);
-
-    if (req.lean.note) {
-      const note = document.createElement("div");
-      note.className = "flagged-note";
-      const o = req.lean.oracle;
-      const oracleLine = o
-        ? `<div class="flagged-oracle">autoground oracle: entailed ${o.e.toFixed(2)} · contradicted ${o.c.toFixed(2)} · neutral ${o.n.toFixed(2)} (conf ${o.conf.toFixed(2)})</div>`
-        : "";
-      note.innerHTML = `
-        <div class="flagged-note-head">${escapeHtml(categoryLabel(req.lean.category))}</div>
-        <div>${formatInlineProse(req.lean.note)}</div>
-        ${oracleLine}
-      `;
-      downZone.appendChild(note);
-    }
-
-    const rootDrop = document.createElement("div");
-    rootDrop.className = "stem-line stem-line--short";
-    downZone.appendChild(rootDrop);
-
-    const rootToggles = [];
-    const rootRefs = req.lean.refs || [];
-
-    const downRow = document.createElement("ul");
-    downRow.className = "down-row";
-    for (const rid of rootRefs) {
-      const li = document.createElement("li");
-      li.className = `down-branch${rootRefs.length === 1 ? " down-branch--wide" : ""}`;
-      const sub = renderFormalSubtree(
-        rid,
-        1,
-        defaultOpenDepth,
-        rootRefs.length <= 2,
-        new Set([req.id])
-      );
-      li.appendChild(sub.el);
-      rootToggles.push(...sub.toggles);
-      downRow.appendChild(li);
-    }
-    downZone.appendChild(downRow);
-    proofCanvas.appendChild(downZone);
-
-    downStem.querySelector('[data-raw-btn="lean"]').addEventListener("click", (e) => {
-      downRaw.hidden = !downRaw.hidden;
-      e.currentTarget.classList.toggle("is-active", !downRaw.hidden);
-    });
-
-    const expandAllBtn = downStem.querySelector("[data-expand-all-tree]");
-    if (expandAllBtn) {
-      let allExpanded = false;
-      expandAllBtn.addEventListener("click", () => {
-        allExpanded = !allExpanded;
-        for (const fn of rootToggles) fn(allExpanded, true);
-        expandAllBtn.textContent = allExpanded ? "collapse tree" : "expand all";
-        expandAllBtn.classList.toggle("is-active", allExpanded);
-      });
-    }
-
-    typesetMath(proofCanvas);
-    proofPane.scrollTo({ top: 0, behavior: "smooth" });
+  function primaryReqForClaim(claimId) {
+    const ids = state.reqByClaim.get(claimId) || [];
+    if (state.selectedReqId && ids.includes(state.selectedReqId)) return state.selectedReqId;
+    return ids[0] || null;
   }
 
-  // ------------------------------------------------------------------------
-  // Left Column: Dynamic Filters, Contract List & Selection
-  // ------------------------------------------------------------------------
-
-  function renderFilterBar() {
-    let total = 0;
-    let certified = 0;
-    let divergence = 0;
-    let notes = 0;
-
-    for (const sec of state.data.sections) {
-      for (const r of sec.requirements) {
-        total += 1;
-        const cat = r.lean && r.lean.category;
-        if (cat === "certified") certified += 1;
-        else if (cat === "divergence") divergence += 1;
-        else notes += 1;
-      }
-    }
-
-    const tabs = [{ key: "all", label: `All (${total})` }];
-    if (certified > 0 && certified < total) tabs.push({ key: "certified", label: `Certified (${certified})` });
-    if (divergence > 0) tabs.push({ key: "divergence", label: `Divergences (${divergence})` });
-    if (notes > 0) tabs.push({ key: "notes", label: `Other (${notes})` });
-
-    filterBar.innerHTML = tabs
-      .map((t, idx) => {
-        const sep = idx > 0 ? `<span class="sep" aria-hidden="true">·</span>` : "";
-        const active = state.filter === t.key ? " is-active" : "";
-        return `${sep}<button type="button" class="filter-link${active}" data-filter="${t.key}">${escapeHtml(t.label)}</button>`;
-      })
-      .join("");
-  }
-
-  function matchesFilter(req) {
-    if (state.filter === "all") return true;
-    const cat = req.lean && req.lean.category;
-    if (state.filter === "notes") {
-      return cat !== "certified" && cat !== "divergence";
-    }
-    return cat === state.filter;
-  }
-
-  function visibleReqIds() {
-    const ids = [];
-    for (const sec of state.data.sections) {
-      for (const r of sec.requirements) {
-        if (matchesFilter(r)) ids.push(r.id);
-      }
+  function relatedClaimIds() {
+    const ids = new Set();
+    if (state.selectedClaimId) ids.add(state.selectedClaimId);
+    if (state.selectedReqId) {
+      const reqMap = (state.regions.requirements || []).find((r) => r.id === state.selectedReqId);
+      for (const cid of (reqMap && reqMap.claimIds) || []) ids.add(cid);
     }
     return ids;
   }
 
-  function selectRequirement(reqId, opts = {}) {
-    if (!state.reqById.has(reqId)) return;
-    const req = state.reqById.get(reqId);
+  function leanKeysForSelection() {
+    const keys = new Set();
+    if (state.selectedReqId) {
+      const reqMap = (state.regions.requirements || []).find((r) => r.id === state.selectedReqId);
+      for (const k of (reqMap && reqMap.lean) || []) keys.add(k);
+    }
+    if (state.selectedClaimId) {
+      const claim = state.claimById.get(state.selectedClaimId);
+      for (const k of (claim && claim.lean) || []) keys.add(k);
+    }
+    return [...keys];
+  }
 
-    if (!matchesFilter(req)) {
-      state.filter = "all";
-      filterBar.querySelectorAll(".filter-link").forEach((b) => {
-        b.classList.toggle("is-active", b.dataset.filter === "all");
+  function declarationsForKeys(keys) {
+    const decls = state.regions.leanDeclarations || {};
+    return keys.map((k) => decls[k]).filter(Boolean);
+  }
+
+  function highlightLeanSource(src) {
+    return src
+      .split("\n")
+      .map((line) => {
+        const escaped = escapeHtml(line);
+        if (/^\s*(\/\-|\-\-)/.test(line) || /^\s*$/.test(line) && false) {
+          return `<span class="tok-cmt">${escaped}</span>`;
+        }
+        if (/^\s*\/\-/.test(line) || /^\s*\-\-/.test(line) || /^\s*\#/.test(line)) {
+          return `<span class="tok-cmt">${escaped}</span>`;
+        }
+        return escaped
+          .replace(/\b(theorem|lemma|def|abbrev|structure|class|instance|inductive|namespace|end|variable|open|noncomputable|protected|public|import|by|sorry)\b/g, '<span class="tok-kw">$1</span>');
       });
-      renderContractList();
-    }
+  }
 
-    state.selectedId = reqId;
-    contractRoot.querySelectorAll(".req-row").forEach((row) => {
-      const active = row.dataset.reqId === reqId;
-      row.classList.toggle("is-selected", active);
-      row.setAttribute("aria-current", active ? "true" : "false");
+  function renderPaperHtml() {
+    paperHtmlRoot.innerHTML = state.paperHtml;
+    const reqByClaim = state.reqByClaim;
+    paperHtmlRoot.querySelectorAll(".claim[data-claim]").forEach((el) => {
+      const claimId = el.dataset.claim;
+      const reqIds = reqByClaim.get(claimId) || [];
+      const numbers = reqIds
+        .map((id) => state.reqById.get(id))
+        .filter(Boolean)
+        .map((r) => r.number);
+      el.setAttribute(
+        "aria-label",
+        numbers.length ? `Claim ${claimId}, contract ${numbers.join(", ")}` : `Claim ${claimId}`
+      );
     });
-
-    if (opts.scrollList) {
-      const row = contractRoot.querySelector(`.req-row[data-req-id="${CSS.escape(reqId)}"]`);
-      if (row) row.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    renderProofView(req);
-
-    if (!opts.skipUrl) {
-      updateUrl(state.proofEntry.id, reqId, Boolean(opts.push));
-    }
+    typesetMath(paperHtmlRoot);
   }
 
-  function renderContractList() {
-    const meta = getMeta();
-    contractRoot.innerHTML = "";
-
-    for (const sec of state.data.sections) {
-      const visibleReqs = sec.requirements.filter(matchesFilter);
-      if (visibleReqs.length === 0) continue;
-
-      const secEl = document.createElement("section");
-      secEl.className = "contract-section";
-      secEl.id = sec.id;
-      secEl.innerHTML = `
-        <div class="section-heading">
-          <span class="section-numeral">§${escapeHtml(sec.numeral)}</span>
-          <h2 class="section-title">${escapeHtml(sec.titleLatex || sec.title)}</h2>
-        </div>
-      `;
-
-      const ul = document.createElement("ul");
-      ul.className = "req-list";
-
-      for (const req of visibleReqs) {
-        const isCert = req.lean.category === "certified";
-        const isSel = state.selectedId === req.id;
-        const markTitle = isCert
-          ? `${meta.truthSide.shortLabel} ✓ · ${meta.formalSide.shortLabel} ✓`
-          : `${meta.truthSide.shortLabel} ✓ · ${meta.formalSide.shortLabel} ? (${categoryLabel(req.lean.category)})`;
-
-        const li = document.createElement("li");
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `req-row${isSel ? " is-selected" : ""}`;
-        btn.dataset.reqId = req.id;
-        btn.setAttribute("aria-current", isSel ? "true" : "false");
-        btn.innerHTML = `
-          <span class="req-num">${escapeHtml(req.number)}</span>
-          <span class="req-text">${escapeHtml(req.latex || req.text)}</span>
-          <span class="req-mark${isCert ? "" : " req-mark--flagged"}" title="${escapeHtml(markTitle)}">${isCert ? "✓" : "?"}</span>
-        `;
-        btn.addEventListener("click", () => selectRequirement(req.id));
-        li.appendChild(btn);
-        ul.appendChild(li);
-      }
-
-      secEl.appendChild(ul);
-      contractRoot.appendChild(secEl);
-    }
-
-    typesetMath(contractRoot);
-  }
-
-  // ------------------------------------------------------------------------
-  // Quiet Colophon Disclosures (Left Column Bottom)
-  // ------------------------------------------------------------------------
-
-  function renderColophon() {
-    const DATA = state.data;
-    const meta = getMeta();
-    colophonEl.innerHTML = "";
-
-    const hasVerdict = Boolean(meta.verdictHtml);
-    const waivers = DATA.waivers || [];
-    const audit = DATA.audit || {};
-    const hasAudit =
-      (audit.correspondence && audit.correspondence.highlights && audit.correspondence.highlights.length > 0) ||
-      (audit.driftTests && audit.driftTests.length > 0);
-    const hasFiles =
-      (audit.commands && audit.commands.length > 0) ||
-      (audit.files &&
-        ((audit.files.briefs && audit.files.briefs.length > 0) ||
-          (audit.files.groundTruth && audit.files.groundTruth.length > 0) ||
-          (audit.files.lean && audit.files.lean.length > 0)));
-
-    if (!hasVerdict && waivers.length === 0 && !hasAudit && !hasFiles) {
-      return;
-    }
-
-    const dinkus = document.createElement("hr");
-    dinkus.className = "dinkus";
-    dinkus.setAttribute("aria-hidden", "true");
-    colophonEl.appendChild(dinkus);
-
-    if (hasVerdict) {
-      const p = document.createElement("p");
-      p.className = "colophon-summary";
-      p.innerHTML = meta.verdictHtml;
-      colophonEl.appendChild(p);
-    }
-
-    if (waivers.length > 0) {
-      const details = document.createElement("details");
-      details.className = "note-disclosure";
-      const filePart = meta.formalSide.waiversFile
-        ? ` (<code>${escapeHtml(meta.formalSide.waiversFile)}</code>, ${waivers.length})`
-        : ` (${waivers.length})`;
-      details.innerHTML = `
-        <summary><span>${escapeHtml(meta.formalSide.waiversLabel)}${filePart}</span></summary>
-        <div class="disclosure-body"></div>
-      `;
-      const body = details.querySelector(".disclosure-body");
-      const ol = document.createElement("ol");
-      ol.className = "waiver-ol";
-      for (const w of waivers) {
-        const li = document.createElement("li");
-        const refsHtml =
-          w.usedBy && w.usedBy.length > 0
-            ? `<span class="waiver-refs">used by ${w.usedBy
-                .map((rid) => {
-                  const r = state.reqById.get(rid);
-                  return `<button type="button" class="waiver-ref-btn" data-select-req="${escapeHtml(rid)}">${r ? escapeHtml(r.number) : escapeHtml(rid)}</button>`;
-                })
-                .join("")}</span>`
-            : "";
-        li.innerHTML = `${w.html}${refsHtml}`;
-        ol.appendChild(li);
-      }
-      body.appendChild(ol);
-      colophonEl.appendChild(details);
-    }
-
-    if (hasAudit) {
-      const details = document.createElement("details");
-      details.className = "note-disclosure";
-      const corr = audit.correspondence || {};
-      const corrMeta = corr.file
-        ? ` (<code>${escapeHtml(corr.file)}</code>${corr.total ? `, ${corr.passed}/${corr.total}` : ""})`
-        : "";
-      const highlightsHtml = (corr.highlights || [])
-        .map((h) => `<li><strong>${escapeHtml(h.title)}.</strong> ${formatInlineProse(h.body)}</li>`)
-        .join("");
-      const driftHtml = (audit.driftTests || [])
-        .map((d) => {
-          const isImg = /\.(png|jpe?g|webp)$/i.test(d.target);
-          const res =
-            d.leanStatement && d.leanStatement !== "n/a"
-              ? `${d.correspondence}; lean ${d.leanStatement}`
-              : d.correspondence;
-          return `
-            <li>
-              <strong>${escapeHtml(d.id)}</strong>
-              (<button type="button" class="witness-link" data-witness="${escapeHtml(d.target)}" data-witness-type="${isImg ? "image" : "code"}">${escapeHtml(shortPath(d.target))}</button>):
-              ${formatInlineProse(d.mutation)} — <code>${escapeHtml(res)}</code>
-            </li>
-          `;
-        })
-        .join("");
-      details.innerHTML = `
-        <summary><span>${escapeHtml(meta.auditLabel)}${corrMeta}</span></summary>
-        <div class="disclosure-body">
-          ${highlightsHtml ? `<ul class="audit-points">${highlightsHtml}</ul>` : ""}
-          ${driftHtml ? `<ul class="drift-list">${driftHtml}</ul>` : ""}
-        </div>
-      `;
-      colophonEl.appendChild(details);
-    }
-
-    if (hasFiles) {
-      const details = document.createElement("details");
-      details.className = "note-disclosure";
-      const f = audit.files || {};
-      const allFiles = [
-        ...(f.briefs || []).map((x) => ({ type: "code", ...x })),
-        ...(f.groundTruth || []).map((x) => ({ type: "image", ...x })),
-        ...(f.lean || []).map((x) => ({ type: "code", ...x })),
-      ];
-      const fileItems = allFiles
-        .map((item) => {
-          if (item.type === "pdf") {
-            return `<li><a href="${escapeHtml(resolveAssetPath(item.path))}" target="_blank" rel="noopener">${escapeHtml(item.path)} ↗</a></li>`;
+  function renderScanView() {
+    const pages = (state.regions.document && state.regions.document.pages) || [];
+    const claims = state.regions.claims || [];
+    paperScanRoot.innerHTML = `<div class="scan-stack">${pages
+      .map((page) => {
+        const boxes = [];
+        for (const claim of claims) {
+          for (const box of claim.boxes || []) {
+            if (box.page !== page.page) continue;
+            boxes.push(`
+              <button type="button" class="scan-box" data-claim="${escapeHtml(claim.id)}"
+                style="left:${box.x * 100}%;top:${box.y * 100}%;width:${box.w * 100}%;height:${box.h * 100}%"
+                aria-label="Claim ${escapeHtml(claim.id)}">
+                <span class="scan-box-label">${escapeHtml(claim.id.replace(/^p[12]_/, ""))}</span>
+              </button>
+            `);
           }
-          return `<li><button type="button" class="witness-link" data-witness="${escapeHtml(item.path)}" data-witness-type="${escapeHtml(item.type)}">${escapeHtml(item.path)}</button></li>`;
-        })
-        .join("");
-      const cmdBlock =
-        audit.commands && audit.commands.length > 0
-          ? `<pre class="cmd-pre">${escapeHtml(audit.commands.join("\n"))}</pre>`
-          : "";
-      details.innerHTML = `
-        <summary><span>${escapeHtml(meta.filesLabel)}</span></summary>
-        <div class="disclosure-body">
-          ${cmdBlock}
-          ${fileItems ? `<ul class="file-index">${fileItems}</ul>` : ""}
-        </div>
-      `;
-      colophonEl.appendChild(details);
-    }
-
-    typesetMath(colophonEl);
+        }
+        return `
+          <figure class="scan-page" data-page="${page.page}">
+            <img src="${escapeHtml(resolveAssetPath(page.image))}" alt="Official paper, page ${page.page}" />
+            ${boxes.join("")}
+          </figure>
+        `;
+      })
+      .join("")}</div>`;
   }
 
-  // ------------------------------------------------------------------------
-  // Witness Inspector Modal
-  // ------------------------------------------------------------------------
+  function applyClaimClasses() {
+    const related = relatedClaimIds();
+    const selected = state.selectedClaimId;
+    const hover = state.hoverClaimId;
 
-  async function openWitnessModal(relPath, type) {
-    const resolvedUrl = resolveAssetPath(relPath);
-    modalTitle.textContent = relPath;
-    modalRawLink.href = resolvedUrl;
-    currentModalSourceText = "";
+    const paint = (el, claimId) => {
+      el.classList.toggle("is-selected", claimId === selected);
+      el.classList.toggle("is-related", related.has(claimId) && claimId !== selected);
+      el.classList.toggle("is-hover", claimId === hover);
+    };
 
-    const isImg = type === "image" || /\.(png|jpe?g|webp|gif|svg)$/i.test(relPath);
-    modalZoomBtn.hidden = !isImg;
-    modalCopyBtn.hidden = isImg;
+    paperHtmlRoot.querySelectorAll(".claim[data-claim]").forEach((el) => paint(el, el.dataset.claim));
+    paperScanRoot.querySelectorAll(".scan-box[data-claim]").forEach((el) => paint(el, el.dataset.claim));
+  }
 
-    if (isImg) {
-      modalZoomBtn.textContent = "Zoom";
-      modalBody.innerHTML = `
-        <div class="modal-img-wrap">
-          <img src="${escapeHtml(resolvedUrl)}" alt="${escapeHtml(relPath)}" class="modal-img" id="modal-preview-img" />
-        </div>
-      `;
-      modal.showModal();
+  function renderInspector() {
+    const claimId = state.selectedClaimId;
+    if (!claimId) {
+      inspector.innerHTML = `<p class="inspector-empty">Select a claim on the paper to see the matching contract clause and Lean declarations.</p>`;
       return;
     }
 
-    modalBody.innerHTML = `<p style="color:var(--color-text-muted);font-size:0.85rem;">Loading ${escapeHtml(relPath)}…</p>`;
-    modal.showModal();
+    const truth = (state.data.truthNodes || {})[claimId];
+    const reqId = state.selectedReqId || primaryReqForClaim(claimId);
+    const req = reqId ? state.reqById.get(reqId) : null;
+    const relatedReqs = (state.reqByClaim.get(claimId) || [])
+      .map((id) => state.reqById.get(id))
+      .filter(Boolean);
+    const decls = declarationsForKeys(leanKeysForSelection());
+    const isCert = req && req.lean && req.lean.category === "certified";
 
+    const statusHtml = req
+      ? `<span class="inspector-status ${isCert ? "inspector-status--ok" : "inspector-status--flag"}">${
+          isCert ? "✓ Lean certified" : `? ${escapeHtml(categoryLabel(req.lean.category))}`
+        }</span>`
+      : "";
+
+    inspector.innerHTML = `
+      <div class="inspector-kicker">
+        <span>${escapeHtml(claimId)}</span>
+        ${req ? `<span class="inspector-num">§${escapeHtml(req.section.numeral)} · ${escapeHtml(req.number)}</span>` : ""}
+        ${statusHtml}
+      </div>
+      <p class="inspector-claim">${truth ? truth.html : escapeHtml(claimId)}</p>
+      ${
+        req
+          ? `<p class="inspector-contract"><strong>Contract ${escapeHtml(req.number)}.</strong> ${escapeHtml(req.latex || req.text)}</p>`
+          : ""
+      }
+      ${
+        req && req.lean && req.lean.note
+          ? `<div class="inspector-note">${req.lean.note}</div>`
+          : ""
+      }
+      ${
+        relatedReqs.length
+          ? `<div class="req-pills">${relatedReqs
+              .map(
+                (r) =>
+                  `<button type="button" class="pill${r.id === reqId ? " is-active" : ""}" data-req="${escapeHtml(r.id)}">${escapeHtml(r.number)}</button>`
+              )
+              .join("")}</div>`
+          : ""
+      }
+      ${
+        decls.length
+          ? `<div class="lean-pills" style="margin-top:0.5rem">${decls
+              .map(
+                (d) =>
+                  `<button type="button" class="pill" data-lean-file="${escapeHtml(d.file)}" data-lean-line="${d.startLine}">${escapeHtml(d.label)}</button>`
+              )
+              .join("")}</div>`
+          : ""
+      }
+    `;
+    typesetMath(inspector);
+  }
+
+  function renderFileTabs() {
+    const files = state.regions.leanFiles || [];
+    const hitFiles = new Set(declarationsForKeys(leanKeysForSelection()).map((d) => d.file));
+    fileTabs.innerHTML = files
+      .map((f) => {
+        const active = f.path === state.activeFile ? " is-active" : "";
+        const hit = hitFiles.has(f.path) ? " has-hit" : "";
+        return `<button type="button" class="file-tab${active}${hit}" data-file="${escapeHtml(f.path)}" role="tab">${escapeHtml(f.label)}</button>`;
+      })
+      .join("");
+  }
+
+  async function ensureLeanFile(path) {
+    if (state.leanCache.has(path)) return state.leanCache.get(path);
+    const resp = await fetch(resolveAssetPath(path));
+    if (!resp.ok) throw new Error(`Failed to load ${path}`);
+    const text = await resp.text();
+    state.leanCache.set(path, text);
+    return text;
+  }
+
+  async function renderLean() {
+    const path = state.activeFile;
+    renderFileTabs();
+    let text;
     try {
-      const resp = await fetch(resolvedUrl);
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const text = await resp.text();
-      currentModalSourceText = text;
-      const lines = text.split(/\r?\n/);
-      const htmlLines = lines
-        .map(
-          (line, idx) =>
-            `<div class="code-line"><span class="code-ln">${idx + 1}</span><span class="code-src">${escapeHtml(line)}</span></div>`
-        )
-        .join("");
-      modalBody.innerHTML = `<div class="modal-code-wrap">${htmlLines}</div>`;
-    } catch (_err) {
-      modalBody.innerHTML = `<p>Could not fetch <code>${escapeHtml(relPath)}</code> inline. Use <strong>Raw ↗</strong> above.</p>`;
+      text = await ensureLeanFile(path);
+    } catch (err) {
+      leanCode.innerHTML = `<div class="load-error">${escapeHtml(err.message)}</div>`;
+      return;
+    }
+
+    const decls = declarationsForKeys(leanKeysForSelection()).filter((d) => d.file === path);
+    const hitLines = new Set();
+    for (const d of decls) {
+      for (let n = d.startLine; n <= d.endLine; n += 1) hitLines.add(n);
+    }
+
+    const highlighted = highlightLeanSource(text);
+    leanCode.innerHTML = highlighted
+      .map((html, idx) => {
+        const n = idx + 1;
+        const hit = hitLines.has(n);
+        const selected = hit && state.selectedClaimId;
+        return `<div class="lean-line${hit ? " is-hit" : ""}${selected ? " is-selected" : ""}" data-line="${n}" ${
+          hit ? `data-hit="1"` : ""
+        }><span class="lean-ln">${n}</span><span class="lean-src">${html}</span></div>`;
+      })
+      .join("");
+
+    const firstHit = decls[0];
+    if (firstHit) {
+      const lineEl = leanCode.querySelector(`.lean-line[data-line="${firstHit.startLine}"]`);
+      if (lineEl) {
+        scrollChildInto(leanScroll, lineEl);
+        requestAnimationFrame(() => scrollChildInto(leanScroll, lineEl));
+      }
+    } else {
+      leanScroll.scrollTo({ top: 0 });
     }
   }
 
-  modalZoomBtn.addEventListener("click", () => {
-    const img = document.getElementById("modal-preview-img");
-    if (!img) return;
-    const z = img.classList.toggle("is-zoomed");
-    modalZoomBtn.textContent = z ? "Fit" : "Zoom";
-  });
+  function scrollChildInto(container, el) {
+    const c = container.getBoundingClientRect();
+    const e = el.getBoundingClientRect();
+    const top = container.scrollTop + (e.top - c.top) - container.clientHeight / 2 + e.height / 2;
+    container.scrollTop = Math.max(0, top);
+  }
 
-  modalCopyBtn.addEventListener("click", () => {
-    if (!currentModalSourceText) return;
-    navigator.clipboard.writeText(currentModalSourceText).then(() => {
-      modalCopyBtn.textContent = "Copied";
-      setTimeout(() => (modalCopyBtn.textContent = "Copy"), 1400);
+  function scrollPaperToClaim(claimId) {
+    const htmlEl = paperHtmlRoot.querySelector(`#claim-${CSS.escape(claimId)}`);
+    const scanEl = paperScanRoot.querySelector(`.scan-box[data-claim="${CSS.escape(claimId)}"]`);
+    const el = state.view === "scan" ? scanEl : htmlEl;
+    if (el) scrollChildInto(paperScroll, el);
+  }
+
+  async function selectClaim(claimId, opts = {}) {
+    if (!state.claimById.has(claimId)) return;
+    state.selectedClaimId = claimId;
+    if (opts.reqId && (state.reqByClaim.get(claimId) || []).includes(opts.reqId)) {
+      state.selectedReqId = opts.reqId;
+    } else if (!opts.keepReq) {
+      state.selectedReqId = primaryReqForClaim(claimId);
+    }
+
+    const decls = declarationsForKeys(leanKeysForSelection());
+    if (decls.length && !opts.keepFile) {
+      state.activeFile = decls[0].file;
+    }
+
+    applyClaimClasses();
+    renderInspector();
+    await renderLean();
+
+    if (opts.scrollPaper) {
+      requestAnimationFrame(() => scrollPaperToClaim(claimId));
+    }
+    if (!opts.skipUrl) updateUrl(claimId, Boolean(opts.push));
+  }
+
+  function setView(view) {
+    state.view = view;
+    const html = view === "html";
+    paperHtmlRoot.hidden = !html;
+    paperScanRoot.hidden = html;
+    document.querySelectorAll(".view-btn").forEach((btn) => {
+      const active = btn.dataset.view === view;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
     });
-  });
+    if (state.selectedClaimId) scrollPaperToClaim(state.selectedClaimId);
+  }
 
-  document.getElementById("modal-close").addEventListener("click", () => modal.close());
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) modal.close();
-  });
+  function bindPaperEvents(root) {
+    root.addEventListener("click", (e) => {
+      const el = e.target.closest("[data-claim]");
+      if (!el) return;
+      if (typeof el.focus === "function") el.focus({ preventScroll: true });
+      selectClaim(el.dataset.claim, { push: true, scrollPaper: true });
+    });
+    root.addEventListener("mouseover", (e) => {
+      const el = e.target.closest("[data-claim]");
+      const id = el ? el.dataset.claim : null;
+      if (id === state.hoverClaimId) return;
+      state.hoverClaimId = id;
+      applyClaimClasses();
+    });
+    root.addEventListener("mouseleave", () => {
+      state.hoverClaimId = null;
+      applyClaimClasses();
+    });
+    root.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const el = e.target.closest("[data-claim]");
+      if (!el) return;
+      e.preventDefault();
+      selectClaim(el.dataset.claim, { push: true });
+    });
+  }
 
-  // ------------------------------------------------------------------------
-  // Proof Loading & Switching
-  // ------------------------------------------------------------------------
-
-  async function loadProof(proofId, opts = {}) {
-    const entry =
-      state.manifest.proofs.find((p) => p.id === proofId) || state.manifest.proofs[0];
-    if (!entry) return;
-
+  async function loadProof() {
+    const entry = state.manifest.proofs[0];
     state.proofEntry = entry;
-    proofSelect.value = entry.id;
+    const base = entry.basePath;
 
-    let data = state.cache.get(entry.id);
-    if (!data) {
-      pageTitle.textContent = entry.title || "Loading…";
-      pageLede.textContent = "";
-      contractRoot.innerHTML = "";
-      colophonEl.innerHTML = "";
-      proofCanvas.innerHTML = "";
+    const [dataResp, regionsResp, paperResp] = await Promise.all([
+      fetch(entry.dataPath),
+      fetch(`${base}/paper_regions.json`),
+      fetch(`${base}/paper.html`),
+    ]);
+    if (!dataResp.ok) throw new Error(`Failed to load ${entry.dataPath}`);
+    if (!regionsResp.ok) throw new Error(`Failed to load ${base}/paper_regions.json`);
+    if (!paperResp.ok) throw new Error(`Failed to load ${base}/paper.html`);
 
-      const resp = await fetch(entry.dataPath);
-      if (!resp.ok) {
-        throw new Error(`Failed to load ${entry.dataPath} (HTTP ${resp.status})`);
-      }
-      data = await resp.json();
-      state.cache.set(entry.id, data);
+    state.data = await dataResp.json();
+    state.regions = await regionsResp.json();
+    state.paperHtml = await paperResp.text();
+    indexData();
+
+    const meta = state.data.meta || {};
+    document.title = meta.documentTitle || "autoground math";
+    pageTitle.textContent = meta.title || entry.title;
+    const summary = state.data.summary || {};
+    topbarMeta.textContent = `${summary.totalRequirements || 24} contract clauses · ${
+      (state.regions.claims || []).length
+    } paper claims`;
+    if (state.regions.document && state.regions.document.pdf) {
+      pdfLink.href = resolveAssetPath(state.regions.document.pdf);
     }
 
-    state.data = data;
-    state.filter = "all";
-    state.selectedId = null;
-    state.reqById = new Map();
-    state.secById = new Map();
+    renderPaperHtml();
+    renderScanView();
+    applyClaimClasses();
+    renderInspector();
+    await renderLean();
 
-    for (const sec of data.sections || []) {
-      state.secById.set(sec.id, sec);
-      for (const r of sec.requirements || []) {
-        state.reqById.set(r.id, r);
-      }
-    }
-
-    const meta = getMeta();
-    document.title = meta.documentTitle;
-    pageTitle.textContent = meta.title;
-    pageLede.innerHTML = meta.ledeHtml;
-    typesetMath(pageLede);
-
-    renderFilterBar();
-    renderContractList();
-    renderColophon();
-
-    const requestedReq = opts.reqId || "";
-    const firstReq =
-      data.sections && data.sections[0] && data.sections[0].requirements[0]
-        ? data.sections[0].requirements[0].id
-        : null;
-    const initialId =
-      requestedReq && state.reqById.has(requestedReq) ? requestedReq : firstReq;
-
-    if (initialId) {
-      selectRequirement(initialId, {
-        scrollList: Boolean(requestedReq && state.reqById.has(requestedReq)),
-        push: Boolean(opts.push),
-        skipUrl: Boolean(opts.skipUrl),
-      });
-    }
+    const requested = getUrlClaimId();
+    const initial =
+      requested && state.claimById.has(requested)
+        ? requested
+        : "p1_ec_has_rat_pt";
+    await selectClaim(initial, { scrollPaper: Boolean(requested), skipUrl: !requested });
   }
 
   function showLoadError(err) {
     pageTitle.textContent = "Unable to load proof";
-    pageLede.textContent = "";
-    proofCanvas.innerHTML = `
+    paperHtmlRoot.innerHTML = `
       <div class="load-error">
-        <strong>Could not load proof data.</strong>
+        <strong>Could not load the paper explorer.</strong>
         <p>${escapeHtml(err && err.message ? err.message : String(err))}</p>
-        <p>If viewing locally, serve the repository root over HTTP (e.g. <code>python3 -m http.server 8000</code>).</p>
+        <p>Serve the repository root over HTTP, e.g. <code>python3 -m http.server 8000</code>.</p>
       </div>
     `;
   }
 
-  // ------------------------------------------------------------------------
-  // Events & Keyboard Navigation
-  // ------------------------------------------------------------------------
-
-  proofSelect.addEventListener("change", () => {
-    loadProof(proofSelect.value, { push: true }).catch(showLoadError);
-  });
-
-  filterBar.addEventListener("click", (e) => {
-    const btn = e.target.closest(".filter-link");
+  document.querySelector(".view-toggle").addEventListener("click", (e) => {
+    const btn = e.target.closest(".view-btn");
     if (!btn) return;
-    state.filter = btn.dataset.filter;
-    filterBar.querySelectorAll(".filter-link").forEach((b) => {
-      b.classList.toggle("is-active", b.dataset.filter === state.filter);
-    });
-    renderContractList();
-    const visible = visibleReqIds();
-    if (visible.length > 0 && (!state.selectedId || !visible.includes(state.selectedId))) {
-      selectRequirement(visible[0]);
-    }
+    setView(btn.dataset.view);
   });
 
-  document.addEventListener("click", (e) => {
-    const wBtn = e.target.closest("[data-witness]");
-    if (wBtn) {
-      e.stopPropagation();
-      openWitnessModal(wBtn.dataset.witness, wBtn.dataset.witnessType || "code");
+  fileTabs.addEventListener("click", async (e) => {
+    const btn = e.target.closest(".file-tab");
+    if (!btn) return;
+    state.activeFile = btn.dataset.file;
+    await renderLean();
+  });
+
+  inspector.addEventListener("click", async (e) => {
+    const reqBtn = e.target.closest("[data-req]");
+    if (reqBtn) {
+      state.selectedReqId = reqBtn.dataset.req;
+      const reqMap = (state.regions.requirements || []).find((r) => r.id === state.selectedReqId);
+      if (reqMap && reqMap.claimIds && reqMap.claimIds.length) {
+        await selectClaim(reqMap.claimIds[0], {
+          reqId: state.selectedReqId,
+          keepReq: true,
+          scrollPaper: true,
+          push: true,
+        });
+      }
       return;
     }
+    const leanBtn = e.target.closest("[data-lean-file]");
+    if (leanBtn) {
+      state.activeFile = leanBtn.dataset.leanFile;
+      await renderLean();
+    }
+  });
 
-    const selBtn = e.target.closest("[data-select-req]");
-    if (selBtn) {
-      e.stopPropagation();
-      selectRequirement(selBtn.dataset.selectReq, { scrollList: true });
+  leanCode.addEventListener("click", (e) => {
+    const line = e.target.closest(".lean-line.is-hit");
+    if (!line) return;
+    const n = Number(line.dataset.line);
+    const decls = state.regions.leanDeclarations || {};
+    let matchedKey = null;
+    for (const [key, d] of Object.entries(decls)) {
+      if (d.file === state.activeFile && n >= d.startLine && n <= d.endLine) {
+        matchedKey = key;
+        break;
+      }
+    }
+    if (!matchedKey) return;
+    const claim = (state.regions.claims || []).find((c) => (c.lean || []).includes(matchedKey));
+    const req = (state.regions.requirements || []).find((r) => (r.lean || []).includes(matchedKey));
+    if (claim) {
+      selectClaim(claim.id, {
+        reqId: req ? req.id : undefined,
+        keepFile: true,
+        scrollPaper: true,
+        push: true,
+      });
     }
   });
 
   document.addEventListener("keydown", (e) => {
-    if (modal.open) return;
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-
-    if (e.key === "ArrowDown" || e.key === "j" || e.key === "ArrowUp" || e.key === "k") {
-      const visible = visibleReqIds();
-      if (visible.length === 0) return;
-      const idx = visible.indexOf(state.selectedId);
-      const delta = e.key === "ArrowDown" || e.key === "j" ? 1 : -1;
-      const nextIdx = idx === -1 ? 0 : Math.max(0, Math.min(visible.length - 1, idx + delta));
-      if (nextIdx !== idx) {
-        e.preventDefault();
-        selectRequirement(visible[nextIdx], { scrollList: true });
-      }
+    if (e.key !== "ArrowDown" && e.key !== "j" && e.key !== "ArrowUp" && e.key !== "k") return;
+    const ids = (state.regions && state.regions.claims ? state.regions.claims : []).map((c) => c.id);
+    if (!ids.length) return;
+    const idx = ids.indexOf(state.selectedClaimId);
+    const delta = e.key === "ArrowDown" || e.key === "j" ? 1 : -1;
+    const next = ids[Math.max(0, Math.min(ids.length - 1, (idx === -1 ? 0 : idx) + delta))];
+    if (next && next !== state.selectedClaimId) {
+      e.preventDefault();
+      selectClaim(next, { scrollPaper: true, push: true });
     }
   });
 
   window.addEventListener("popstate", () => {
-    if (!state.manifest) return;
-    const pid = getUrlProofId() || state.manifest.defaultProof;
-    const rid = getUrlReqId();
-    if (state.proofEntry && pid === state.proofEntry.id) {
-      if (rid && state.reqById.has(rid)) {
-        selectRequirement(rid, { scrollList: true, skipUrl: true });
-      }
-    } else {
-      loadProof(pid, { reqId: rid, skipUrl: true }).catch(showLoadError);
+    const id = getUrlClaimId();
+    if (id && state.claimById.has(id)) {
+      selectClaim(id, { scrollPaper: true, skipUrl: true });
     }
   });
 
-  // ------------------------------------------------------------------------
-  // Bootstrap
-  // ------------------------------------------------------------------------
+  bindPaperEvents(paperHtmlRoot);
+  bindPaperEvents(paperScanRoot);
 
   async function boot() {
     try {
       const resp = await fetch(MANIFEST_URL);
-      if (!resp.ok) throw new Error(`Failed to load ${MANIFEST_URL} (HTTP ${resp.status})`);
+      if (!resp.ok) throw new Error(`Failed to load ${MANIFEST_URL}`);
       state.manifest = await resp.json();
-
-      proofSelect.innerHTML = "";
-      for (const entry of state.manifest.proofs || []) {
-        const opt = document.createElement("option");
-        opt.value = entry.id;
-        opt.textContent = entry.shortTitle || entry.title || entry.id;
-        proofSelect.appendChild(opt);
-      }
-
-      const initialProof = getUrlProofId() || state.manifest.defaultProof;
-      const initialReq = getUrlReqId();
-      await loadProof(initialProof, { reqId: initialReq });
+      await loadProof();
     } catch (err) {
       showLoadError(err);
     }
   }
 
-  if (document.readyState === "complete") {
-    boot();
-  } else {
-    window.addEventListener("load", boot);
-  }
+  if (document.readyState === "complete") boot();
+  else window.addEventListener("load", boot);
 })();

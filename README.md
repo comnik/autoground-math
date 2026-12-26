@@ -32,9 +32,9 @@ contains a collection of such informal *certificates*, along with a UI to explor
 
 ## Structure
 
-- `index.html`, `ui/` — Generic static proof explorer UI (zero build step, KaTeX typesetting, bidirectional proof trees, witness modal).
+- `index.html`, `ui/` — Static paper-first explorer (zero build step, KaTeX typesetting). The official paper sits on the left with extracted claim overlays; the Lean formalization sits on the right and stays linked to the selected claim.
 - `proofs/manifest.json` — Registry of proofs loaded by the explorer.
-- `proofs/<id>/` — Self-contained proof directory containing `.brief` certificates, ground-truth witnesses, Lean/Mathlib sources, and generated `data.json`.
+- `proofs/<id>/` — Self-contained proof directory containing `.brief` certificates, ground-truth witnesses, Lean/Mathlib sources, generated `data.json`, an HTML rendering of the official paper (`paper.html`), and hardcoded claim-region mappings (`paper_regions.json`) in a format that Jev box-question output can replace later.
 
 ## Preview Locally
 

@@ -1,0 +1,346 @@
+{
+  "format": "autoground.paper-claim-regions.v1",
+  "proofId": "bsd",
+  "source": {
+    "kind": "hardcoded",
+    "note": "Hand-placed BSD mappings for the paper-first explorer. Replace each claim's `boxes` with Jev box-question output later; keep `htmlAnchor` as the HTML paper binding, or drop it once the scan overlay is the sole view."
+  },
+  "coordinateSystem": {
+    "kind": "normalized-page-box",
+    "origin": "top-left",
+    "units": "fraction-of-page",
+    "fields": ["x", "y", "w", "h"]
+  },
+  "document": {
+    "title": "The Birch and Swinnerton-Dyer Conjecture",
+    "author": "Andrew Wiles",
+    "publisher": "Clay Mathematics Institute",
+    "pdf": "ground_truth/birchswin.pdf",
+    "html": "paper.html",
+    "pages": [
+      {
+        "page": 1,
+        "image": "ground_truth/birchswin-page-1.png",
+        "widthPx": 1654,
+        "heightPx": 2339,
+        "role": "statement"
+      },
+      {
+        "page": 2,
+        "image": "ground_truth/birchswin-page-2.png",
+        "widthPx": 1654,
+        "heightPx": 2339,
+        "role": "statement"
+      },
+      {
+        "page": 3,
+        "image": "ground_truth/birchswin-page-3.png",
+        "widthPx": 1654,
+        "heightPx": 2339,
+        "role": "context"
+      },
+      {
+        "page": 4,
+        "image": "ground_truth/birchswin-page-4.png",
+        "widthPx": 1654,
+        "heightPx": 2339,
+        "role": "context"
+      },
+      {
+        "page": 5,
+        "image": "ground_truth/birchswin-page-5.png",
+        "widthPx": 1654,
+        "heightPx": 2339,
+        "role": "context"
+      }
+    ]
+  },
+  "leanFiles": [
+    { "path": "lean/BSD.lean", "label": "BSD.lean", "role": "statement" },
+    { "path": "lean/mathlib/Weierstrass.lean", "label": "Weierstrass", "role": "mathlib" },
+    { "path": "lean/mathlib/Affine_Basic.lean", "label": "Affine", "role": "mathlib" },
+    { "path": "lean/mathlib/Affine_Point.lean", "label": "Point", "role": "mathlib" },
+    { "path": "lean/mathlib/Dimension_Basic.lean", "label": "rank", "role": "mathlib" },
+    { "path": "lean/mathlib/Dimension_Finrank.lean", "label": "finrank", "role": "mathlib" },
+    { "path": "lean/mathlib/Reduction.lean", "label": "Reduction", "role": "mathlib" },
+    { "path": "lean/mathlib/LFunction.lean", "label": "LFunction", "role": "mathlib" },
+    { "path": "lean/mathlib/LSeries_Basic.lean", "label": "LSeries", "role": "mathlib" },
+    { "path": "lean/mathlib/ArithmeticFunction_LFunction.lean", "label": "Euler", "role": "mathlib" },
+    { "path": "lean/mathlib/Meromorphic_Basic.lean", "label": "Meromorphic", "role": "mathlib" },
+    { "path": "lean/mathlib/Meromorphic_Order.lean", "label": "Order", "role": "mathlib" }
+  ],
+  "leanDeclarations": {
+    "weakBSD": { "file": "lean/BSD.lean", "startLine": 51, "endLine": 57, "label": "Rat.weakBSD" },
+    "WeakBSD": { "file": "lean/BSD.lean", "startLine": 44, "endLine": 47, "label": "NumberField.WeakBSD" },
+    "HasMeromorphicContinuation": { "file": "lean/BSD.lean", "startLine": 28, "endLine": 33, "label": "HasMeromorphicContinuation" },
+    "WeierstrassCurve": { "file": "lean/mathlib/Weierstrass.lean", "startLine": 75, "endLine": 87, "label": "WeierstrassCurve" },
+    "Delta": { "file": "lean/mathlib/Weierstrass.lean", "startLine": 128, "endLine": 133, "label": "WeierstrassCurve.Δ" },
+    "IsElliptic": { "file": "lean/mathlib/Weierstrass.lean", "startLine": 363, "endLine": 368, "label": "IsElliptic" },
+    "Affine": { "file": "lean/mathlib/Affine_Basic.lean", "startLine": 73, "endLine": 75, "label": "Affine" },
+    "Equation": { "file": "lean/mathlib/Affine_Basic.lean", "startLine": 146, "endLine": 150, "label": "Equation" },
+    "Nonsingular": { "file": "lean/mathlib/Affine_Basic.lean", "startLine": 205, "endLine": 212, "label": "Nonsingular" },
+    "equation_iff_nonsingular": { "file": "lean/mathlib/Affine_Basic.lean", "startLine": 249, "endLine": 251, "label": "equation_iff_nonsingular" },
+    "Point": { "file": "lean/mathlib/Affine_Point.lean", "startLine": 474, "endLine": 481, "label": "Affine.Point" },
+    "PointZero": { "file": "lean/mathlib/Affine_Point.lean", "startLine": 608, "endLine": 615, "label": "Point.zero" },
+    "AddCommGroup": { "file": "lean/mathlib/Affine_Point.lean", "startLine": 807, "endLine": 814, "label": "AddCommGroup Point" },
+    "rank": { "file": "lean/mathlib/Dimension_Basic.lean", "startLine": 53, "endLine": 69, "label": "Module.rank" },
+    "finrank": { "file": "lean/mathlib/Dimension_Finrank.lean", "startLine": 55, "endLine": 63, "label": "Module.finrank" },
+    "minimal": { "file": "lean/mathlib/Reduction.lean", "startLine": 300, "endLine": 302, "label": "minimal" },
+    "reduction": { "file": "lean/mathlib/Reduction.lean", "startLine": 316, "endLine": 320, "label": "reduction" },
+    "HasGoodReduction": { "file": "lean/mathlib/Reduction.lean", "startLine": 322, "endLine": 326, "label": "HasGoodReduction" },
+    "localPolynomial": { "file": "lean/mathlib/LFunction.lean", "startLine": 38, "endLine": 50, "label": "localPolynomial" },
+    "localEulerFactor": { "file": "lean/mathlib/LFunction.lean", "startLine": 52, "endLine": 58, "label": "localEulerFactor" },
+    "LFunction": { "file": "lean/mathlib/LFunction.lean", "startLine": 68, "endLine": 81, "label": "LFunction" },
+    "curveLSeries": { "file": "lean/mathlib/LFunction.lean", "startLine": 83, "endLine": 85, "label": "WeierstrassCurve.LSeries" },
+    "LSeries": { "file": "lean/mathlib/LSeries_Basic.lean", "startLine": 161, "endLine": 165, "label": "LSeries" },
+    "ofPowerSeries": { "file": "lean/mathlib/ArithmeticFunction_LFunction.lean", "startLine": 62, "endLine": 70, "label": "ofPowerSeries" },
+    "eulerProduct": { "file": "lean/mathlib/ArithmeticFunction_LFunction.lean", "startLine": 260, "endLine": 263, "label": "eulerProduct" },
+    "Meromorphic": { "file": "lean/mathlib/Meromorphic_Basic.lean", "startLine": 760, "endLine": 762, "label": "Meromorphic" },
+    "meromorphicOrderAt": { "file": "lean/mathlib/Meromorphic_Order.lean", "startLine": 45, "endLine": 53, "label": "meromorphicOrderAt" },
+    "meromorphicOrderAt_eq_int_iff": { "file": "lean/mathlib/Meromorphic_Order.lean", "startLine": 95, "endLine": 99, "label": "meromorphicOrderAt_eq_int_iff" }
+  },
+  "claims": [
+    {
+      "id": "p1_ec_non_singular_proj",
+      "htmlAnchor": "claim-p1_ec_non_singular_proj",
+      "requirementIds": ["elliptic_curve_non_singular_projective", "l_series_complex_variable", "l_series_holomorphic_continuation"],
+      "boxes": [
+        { "page": 1, "x": 0.213, "y": 0.271, "w": 0.603, "h": 0.040 }
+      ],
+      "lean": ["weakBSD", "IsElliptic", "Nonsingular", "Affine"]
+    },
+    {
+      "id": "p1_ec_genus_one",
+      "htmlAnchor": "claim-p1_ec_genus_one",
+      "requirementIds": ["elliptic_curve_genus_one"],
+      "boxes": [
+        { "page": 1, "x": 0.233, "y": 0.443, "w": 0.360, "h": 0.012 }
+      ],
+      "lean": ["weakBSD", "IsElliptic", "WeierstrassCurve"]
+    },
+    {
+      "id": "p1_ec_has_rat_pt",
+      "htmlAnchor": "claim-p1_ec_has_rat_pt",
+      "requirementIds": ["elliptic_curve_has_rational_point", "rational_points_abelian_group", "rational_points_group_identity"],
+      "boxes": [
+        { "page": 1, "x": 0.213, "y": 0.499, "w": 0.603, "h": 0.040 }
+      ],
+      "lean": ["weakBSD", "Point", "PointZero"]
+    },
+    {
+      "id": "p1_cq_abelian_group",
+      "htmlAnchor": "claim-p1_cq_abelian_group",
+      "requirementIds": ["elliptic_curve_has_rational_point", "rational_points_abelian_group", "rational_points_group_identity"],
+      "boxes": [
+        { "page": 1, "x": 0.213, "y": 0.513, "w": 0.603, "h": 0.014 }
+      ],
+      "lean": ["AddCommGroup", "Point"]
+    },
+    {
+      "id": "p1_cq_group_identity",
+      "htmlAnchor": "claim-p1_cq_group_identity",
+      "requirementIds": ["elliptic_curve_has_rational_point", "rational_points_group_identity"],
+      "boxes": [
+        { "page": 1, "x": 0.213, "y": 0.528, "w": 0.490, "h": 0.012 }
+      ],
+      "lean": ["PointZero", "AddCommGroup"]
+    },
+    {
+      "id": "p1_mordell_fg",
+      "htmlAnchor": "claim-p1_mordell_fg",
+      "requirementIds": ["mordell_finitely_generated"],
+      "boxes": [
+        { "page": 1, "x": 0.213, "y": 0.556, "w": 0.603, "h": 0.026 }
+      ],
+      "lean": ["AddCommGroup", "weakBSD"]
+    },
+    {
+      "id": "p1_mordell_decomp",
+      "htmlAnchor": "claim-p1_mordell_decomp",
+      "requirementIds": ["mordell_decomposition", "mordell_torsion_finite", "rank_definition", "bsd_taylor_expansion_at_one", "bsd_vanishing_iff_infinite"],
+      "boxes": [
+        { "page": 1, "x": 0.213, "y": 0.613, "w": 0.603, "h": 0.106 }
+      ],
+      "lean": ["AddCommGroup", "finrank", "WeakBSD"]
+    },
+    {
+      "id": "p1_mordell_tors_finite",
+      "htmlAnchor": "claim-p1_mordell_tors_finite",
+      "requirementIds": ["mordell_torsion_finite"],
+      "boxes": [
+        { "page": 1, "x": 0.212, "y": 0.704, "w": 0.470, "h": 0.015 }
+      ],
+      "lean": ["AddCommGroup", "finrank"]
+    },
+    {
+      "id": "p1_rank_def",
+      "htmlAnchor": "claim-p1_rank_def",
+      "requirementIds": ["rank_definition"],
+      "boxes": [
+        { "page": 1, "x": 0.233, "y": 0.726, "w": 0.300, "h": 0.013 }
+      ],
+      "lean": ["finrank", "rank", "WeakBSD"]
+    },
+    {
+      "id": "p1_rank_zero_iff_finite",
+      "htmlAnchor": "claim-p1_rank_zero_iff_finite",
+      "requirementIds": ["rank_zero_iff_finite", "bsd_vanishing_iff_infinite"],
+      "boxes": [
+        { "page": 1, "x": 0.530, "y": 0.726, "w": 0.286, "h": 0.013 }
+      ],
+      "lean": ["finrank", "rank"]
+    },
+    {
+      "id": "p1_weierstrass_form",
+      "htmlAnchor": "claim-p1_weierstrass_form",
+      "requirementIds": ["weierstrass_affine_form", "weierstrass_integer_coeffs"],
+      "boxes": [
+        { "page": 1, "x": 0.213, "y": 0.740, "w": 0.603, "h": 0.034 }
+      ],
+      "lean": ["WeierstrassCurve", "Affine", "Equation"]
+    },
+    {
+      "id": "p1_weierstrass_int_coeffs",
+      "htmlAnchor": "claim-p1_weierstrass_int_coeffs",
+      "requirementIds": ["weierstrass_integer_coeffs", "cubic_discriminant", "local_point_count_def", "local_trace_def", "l_series_omitted_primes"],
+      "boxes": [
+        { "page": 1, "x": 0.213, "y": 0.781, "w": 0.130, "h": 0.013 }
+      ],
+      "lean": ["WeierstrassCurve", "weakBSD"]
+    },
+    {
+      "id": "p1_discriminant",
+      "htmlAnchor": "claim-p1_discriminant",
+      "requirementIds": ["cubic_discriminant", "l_series_omitted_primes"],
+      "boxes": [
+        { "page": 1, "x": 0.345, "y": 0.781, "w": 0.370, "h": 0.013 }
+      ],
+      "lean": ["Delta", "IsElliptic"]
+    },
+    {
+      "id": "p1_np_def",
+      "htmlAnchor": "claim-p1_np_def",
+      "requirementIds": ["local_point_count_def"],
+      "boxes": [
+        { "page": 1, "x": 0.330, "y": 0.801, "w": 0.370, "h": 0.015 }
+      ],
+      "lean": ["localPolynomial", "HasGoodReduction", "Point"]
+    },
+    {
+      "id": "p1_ap_def",
+      "htmlAnchor": "claim-p1_ap_def",
+      "requirementIds": ["local_trace_def", "l_series_euler_factor"],
+      "boxes": [
+        { "page": 1, "x": 0.335, "y": 0.822, "w": 0.100, "h": 0.010 }
+      ],
+      "lean": ["localPolynomial"]
+    },
+    {
+      "id": "p2_l_series_incomplete",
+      "htmlAnchor": "claim-p2_l_series_incomplete",
+      "requirementIds": ["l_series_omitted_primes", "l_series_euler_factor", "l_series_complex_variable", "l_series_holomorphic_continuation", "bsd_taylor_expansion_at_one"],
+      "boxes": [
+        { "page": 2, "x": 0.213, "y": 0.140, "w": 0.603, "h": 0.026 }
+      ],
+      "lean": ["LFunction", "curveLSeries", "eulerProduct"]
+    },
+    {
+      "id": "p2_l_series_factor",
+      "htmlAnchor": "claim-p2_l_series_factor",
+      "requirementIds": ["l_series_euler_factor"],
+      "boxes": [
+        { "page": 2, "x": 0.370, "y": 0.172, "w": 0.290, "h": 0.020 }
+      ],
+      "lean": ["localPolynomial", "localEulerFactor", "ofPowerSeries"]
+    },
+    {
+      "id": "p2_l_series_complex_var",
+      "htmlAnchor": "claim-p2_l_series_complex_var",
+      "requirementIds": ["l_series_complex_variable", "l_series_convergence_region"],
+      "boxes": [
+        { "page": 2, "x": 0.213, "y": 0.208, "w": 0.430, "h": 0.013 }
+      ],
+      "lean": ["curveLSeries", "LSeries", "HasMeromorphicContinuation"]
+    },
+    {
+      "id": "p2_l_series_convergence",
+      "htmlAnchor": "claim-p2_l_series_convergence",
+      "requirementIds": ["l_series_convergence_region"],
+      "boxes": [
+        { "page": 2, "x": 0.213, "y": 0.222, "w": 0.603, "h": 0.014 }
+      ],
+      "lean": ["HasMeromorphicContinuation", "LSeries"]
+    },
+    {
+      "id": "p2_l_series_holomorphic",
+      "htmlAnchor": "claim-p2_l_series_holomorphic",
+      "requirementIds": ["l_series_holomorphic_continuation", "bsd_taylor_expansion_at_one"],
+      "boxes": [
+        { "page": 2, "x": 0.213, "y": 0.236, "w": 0.603, "h": 0.042 }
+      ],
+      "lean": ["HasMeromorphicContinuation", "Meromorphic"]
+    },
+    {
+      "id": "p2_bsd_taylor_form",
+      "htmlAnchor": "claim-p2_bsd_taylor_form",
+      "requirementIds": ["bsd_taylor_expansion_at_one", "bsd_leading_coeff_nonzero", "bsd_order_equals_rank", "bsd_vanishing_iff_infinite"],
+      "boxes": [
+        { "page": 2, "x": 0.213, "y": 0.285, "w": 0.603, "h": 0.066 }
+      ],
+      "lean": ["weakBSD", "WeakBSD", "meromorphicOrderAt"]
+    },
+    {
+      "id": "p2_bsd_c_nonzero",
+      "htmlAnchor": "claim-p2_bsd_c_nonzero",
+      "requirementIds": ["bsd_leading_coeff_nonzero", "bsd_vanishing_iff_infinite"],
+      "boxes": [
+        { "page": 2, "x": 0.213, "y": 0.337, "w": 0.090, "h": 0.014 }
+      ],
+      "lean": ["weakBSD", "meromorphicOrderAt_eq_int_iff"]
+    },
+    {
+      "id": "p2_bsd_r_is_rank",
+      "htmlAnchor": "claim-p2_bsd_r_is_rank",
+      "requirementIds": ["rank_definition", "bsd_order_equals_rank", "bsd_vanishing_iff_infinite"],
+      "boxes": [
+        { "page": 2, "x": 0.310, "y": 0.337, "w": 0.200, "h": 0.014 }
+      ],
+      "lean": ["weakBSD", "WeakBSD", "finrank"]
+    },
+    {
+      "id": "p2_bsd_vanishing_iff_inf",
+      "htmlAnchor": "claim-p2_bsd_vanishing_iff_inf",
+      "requirementIds": ["bsd_vanishing_iff_infinite"],
+      "boxes": [
+        { "page": 2, "x": 0.233, "y": 0.358, "w": 0.530, "h": 0.014 }
+      ],
+      "lean": ["weakBSD", "finrank", "meromorphicOrderAt"]
+    }
+  ],
+  "requirements": [
+    { "id": "elliptic_curve_non_singular_projective", "claimIds": ["p1_ec_non_singular_proj"], "lean": ["weakBSD", "IsElliptic", "Nonsingular", "Affine", "WeierstrassCurve"] },
+    { "id": "elliptic_curve_genus_one", "claimIds": ["p1_ec_genus_one"], "lean": ["weakBSD", "IsElliptic", "WeierstrassCurve"] },
+    { "id": "elliptic_curve_has_rational_point", "claimIds": ["p1_ec_has_rat_pt", "p1_cq_abelian_group", "p1_cq_group_identity"], "lean": ["weakBSD", "Point", "PointZero"] },
+    { "id": "rational_points_abelian_group", "claimIds": ["p1_ec_has_rat_pt", "p1_cq_abelian_group"], "lean": ["AddCommGroup", "Point"] },
+    { "id": "rational_points_group_identity", "claimIds": ["p1_ec_has_rat_pt", "p1_cq_abelian_group", "p1_cq_group_identity"], "lean": ["PointZero", "AddCommGroup"] },
+    { "id": "mordell_finitely_generated", "claimIds": ["p1_mordell_fg"], "lean": ["AddCommGroup", "weakBSD"] },
+    { "id": "mordell_decomposition", "claimIds": ["p1_mordell_decomp"], "lean": ["AddCommGroup", "finrank"] },
+    { "id": "mordell_torsion_finite", "claimIds": ["p1_mordell_decomp", "p1_mordell_tors_finite"], "lean": ["AddCommGroup", "finrank"] },
+    { "id": "rank_definition", "claimIds": ["p1_mordell_decomp", "p1_rank_def", "p2_bsd_r_is_rank"], "lean": ["finrank", "rank", "WeakBSD"] },
+    { "id": "rank_zero_iff_finite", "claimIds": ["p1_rank_zero_iff_finite"], "lean": ["finrank", "rank"] },
+    { "id": "weierstrass_affine_form", "claimIds": ["p1_weierstrass_form"], "lean": ["WeierstrassCurve", "Affine", "Equation"] },
+    { "id": "weierstrass_integer_coeffs", "claimIds": ["p1_weierstrass_form", "p1_weierstrass_int_coeffs"], "lean": ["WeierstrassCurve", "weakBSD"] },
+    { "id": "cubic_discriminant", "claimIds": ["p1_weierstrass_int_coeffs", "p1_discriminant"], "lean": ["Delta", "IsElliptic"] },
+    { "id": "local_point_count_def", "claimIds": ["p1_weierstrass_int_coeffs", "p1_np_def"], "lean": ["localPolynomial", "HasGoodReduction", "Point", "reduction"] },
+    { "id": "local_trace_def", "claimIds": ["p1_weierstrass_int_coeffs", "p1_ap_def"], "lean": ["localPolynomial"] },
+    { "id": "l_series_omitted_primes", "claimIds": ["p1_weierstrass_int_coeffs", "p1_discriminant", "p2_l_series_incomplete"], "lean": ["LFunction", "localPolynomial", "eulerProduct"] },
+    { "id": "l_series_euler_factor", "claimIds": ["p1_ap_def", "p2_l_series_incomplete", "p2_l_series_factor"], "lean": ["localPolynomial", "localEulerFactor", "ofPowerSeries", "LFunction"] },
+    { "id": "l_series_complex_variable", "claimIds": ["p1_ec_non_singular_proj", "p2_l_series_incomplete", "p2_l_series_complex_var"], "lean": ["curveLSeries", "LSeries", "HasMeromorphicContinuation"] },
+    { "id": "l_series_convergence_region", "claimIds": ["p2_l_series_complex_var", "p2_l_series_convergence"], "lean": ["HasMeromorphicContinuation", "LSeries"] },
+    { "id": "l_series_holomorphic_continuation", "claimIds": ["p1_ec_non_singular_proj", "p2_l_series_incomplete", "p2_l_series_holomorphic"], "lean": ["HasMeromorphicContinuation", "Meromorphic"] },
+    { "id": "bsd_taylor_expansion_at_one", "claimIds": ["p1_mordell_decomp", "p2_l_series_incomplete", "p2_l_series_holomorphic", "p2_bsd_taylor_form"], "lean": ["weakBSD", "WeakBSD", "meromorphicOrderAt"] },
+    { "id": "bsd_leading_coeff_nonzero", "claimIds": ["p2_bsd_taylor_form", "p2_bsd_c_nonzero"], "lean": ["weakBSD", "meromorphicOrderAt_eq_int_iff"] },
+    { "id": "bsd_order_equals_rank", "claimIds": ["p2_bsd_taylor_form", "p2_bsd_r_is_rank"], "lean": ["weakBSD", "WeakBSD", "finrank"] },
+    { "id": "bsd_vanishing_iff_infinite", "claimIds": ["p1_mordell_decomp", "p1_rank_zero_iff_finite", "p2_bsd_taylor_form", "p2_bsd_c_nonzero", "p2_bsd_r_is_rank", "p2_bsd_vanishing_iff_inf"], "lean": ["weakBSD", "finrank", "meromorphicOrderAt"] }
+  ]
+}

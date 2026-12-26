@@ -1,0 +1,298 @@
+<!--
+  HTML rendering of Andrew Wiles, "The Birch and Swinnerton-Dyer Conjecture"
+  (Clay Mathematics Institute Millennium Prize Problem statement).
+  Claim regions are marked with data-claim / id="claim-<id>" so the explorer
+  can overlay extracted autoground claims. Region boxes live in paper_regions.json.
+-->
+<article class="paper-doc" id="paper-doc">
+  <section class="paper-page" data-page="1" aria-label="Official paper, page 1">
+    <header class="paper-running">
+      <span class="paper-kicker">Clay Mathematics Institute · Millennium Prize Problems</span>
+    </header>
+    <h1 class="paper-title">The Birch and Swinnerton-Dyer Conjecture</h1>
+    <p class="paper-author">Andrew Wiles</p>
+
+    <p>
+      A polynomial relation \(f(x,y)=0\) in two variables defines a curve \(C_0\).
+      If the coefficients of the polynomial are rational numbers, then one can ask for solutions
+      of the equation \(f(x,y)=0\) with \(x,y\in\mathbb{Q}\), in other words for rational points
+      on the curve.
+      <span class="claim" data-claim="p1_ec_non_singular_proj" id="claim-p1_ec_non_singular_proj" tabindex="0" role="button">If we consider a non-singular projective model \(C\) of the curve, then topologically it is classified by its genus, and we call this the genus of \(C_0\).</span>
+      Note that \(C_0(\mathbb{Q})\) and \(C(\mathbb{Q})\) are either both finite or both infinite.
+      Mordell conjectured, and in 1983 Faltings proved, the following deep result.
+    </p>
+
+    <p class="paper-theorem">
+      <strong>Theorem</strong> ([9]). <em>If the genus of \(C_0\) is greater than or equal to 2, then \(C_0(\mathbb{Q})\) is finite.</em>
+    </p>
+
+    <p>
+      As yet the proof is not effective so that one does not possess an algorithm for finding the rational points.
+      (There is an effective bound on the number of solutions but that does not help much with finding them.)
+    </p>
+
+    <p>
+      The case of genus zero curves is much easier and was treated in detail by Hilbert and Hurwitz [12].
+      They explicitly reduce to the cases of linear and quadratic equations.
+      The former case is easy and the latter is resolved by the criterion of Legendre.
+      In particular, for a non-singular projective model \(C\) we find that \(C(\mathbb{Q})\) is non-empty
+      if and only if \(C\) has \(p\)-adic points for all primes \(p\), and this in turn is determined
+      by a finite number of congruences. If \(C(\mathbb{Q})\) is non-empty, then \(C\) is parametrized
+      by rational functions and there are infinitely many rational points.
+    </p>
+
+    <p>
+      <span class="claim" data-claim="p1_ec_genus_one" id="claim-p1_ec_genus_one" tabindex="0" role="button">The most elusive case is that of genus 1.</span>
+      There may or may not be rational solutions and no method is known for determining which is the case for any given curve.
+      Moreover when there are rational solutions there may or may not be infinitely many.
+      <span class="claim" data-claim="p1_ec_has_rat_pt" id="claim-p1_ec_has_rat_pt" tabindex="0" role="button">If a non-singular projective model \(C\) has a rational point,</span>
+      then
+      <span class="claim" data-claim="p1_cq_abelian_group" id="claim-p1_cq_abelian_group" tabindex="0" role="button">\(C(\mathbb{Q})\) has a natural structure as an abelian group</span>
+      <span class="claim" data-claim="p1_cq_group_identity" id="claim-p1_cq_group_identity" tabindex="0" role="button">with this point as the identity element</span>.
+      In this case we call \(C\) an elliptic curve over \(\mathbb{Q}\).
+      (For a history of the development of this idea see [10].)
+      <span class="claim" data-claim="p1_mordell_fg" id="claim-p1_mordell_fg" tabindex="0" role="button">In 1922 Mordell [15] proved that this group is finitely generated, thus fulfilling an implicit assumption of Poincaré.</span>
+    </p>
+
+    <div class="paper-theorem" id="mordell-theorem-block">
+      <p>
+        <strong>Theorem.</strong>
+        <span class="claim" data-claim="p1_mordell_decomp" id="claim-p1_mordell_decomp" tabindex="0" role="button"><em>If \(C\) is an elliptic curve over \(\mathbb{Q}\), then</em>
+        \[
+          C(\mathbb{Q})\simeq\mathbb{Z}^r\oplus C(\mathbb{Q})^{\mathrm{tors}}
+        \]
+        <em>for some integer \(r\ge 0\), where
+        <span class="claim" data-claim="p1_mordell_tors_finite" id="claim-p1_mordell_tors_finite" tabindex="0" role="button">\(C(\mathbb{Q})^{\mathrm{tors}}\) is a finite abelian group</span>.</em></span>
+      </p>
+    </div>
+
+    <p>
+      <span class="claim" data-claim="p1_rank_def" id="claim-p1_rank_def" tabindex="0" role="button">The integer \(r\) is called the rank of \(C\).</span>
+      <span class="claim" data-claim="p1_rank_zero_iff_finite" id="claim-p1_rank_zero_iff_finite" tabindex="0" role="button">It is zero if and only if \(C(\mathbb{Q})\) is finite.</span>
+      <span class="claim" data-claim="p1_weierstrass_form" id="claim-p1_weierstrass_form" tabindex="0" role="button">We can find an affine model for the curve in Weierstrass form
+      \[
+        C:y^2=x^3+ax+b
+      \]</span>
+      <span class="claim" data-claim="p1_weierstrass_int_coeffs" id="claim-p1_weierstrass_int_coeffs" tabindex="0" role="button">with \(a,b\in\mathbb{Z}\).</span>
+      <span class="claim" data-claim="p1_discriminant" id="claim-p1_discriminant" tabindex="0" role="button">We let \(\Delta\) denote the discriminant of the cubic</span>
+      and set
+    </p>
+    <p class="paper-eq">
+      <span class="claim" data-claim="p1_np_def" id="claim-p1_np_def" tabindex="0" role="button">\[
+        N_p:=\#\{\text{solutions of }y^2=x^3+ax+b\bmod p\},
+      \]</span>
+      <span class="claim" data-claim="p1_ap_def" id="claim-p1_ap_def" tabindex="0" role="button">\[
+        a_p:=p-N_p.
+      \]</span>
+    </p>
+    <p class="paper-folio">1</p>
+  </section>
+
+  <section class="paper-page" data-page="2" aria-label="Official paper, page 2">
+    <header class="paper-running paper-running--spread">
+      <span>2</span>
+      <span>Andrew Wiles</span>
+    </header>
+
+    <p>
+      <span class="claim" data-claim="p2_l_series_incomplete" id="claim-p2_l_series_incomplete" tabindex="0" role="button">Then we can define the incomplete \(L\)-series of \(C\) (incomplete because we omit the Euler factors for primes \(p\mid 2\Delta\)) by</span>
+    </p>
+    <p class="paper-eq">
+      <span class="claim" data-claim="p2_l_series_factor" id="claim-p2_l_series_factor" tabindex="0" role="button">\[
+        L(C,s):=\prod_{p\nmid 2\Delta}\bigl(1-a_p p^{-s}+p^{1-2s}\bigr)^{-1}.
+      \]</span>
+    </p>
+    <p>
+      <span class="claim" data-claim="p2_l_series_complex_var" id="claim-p2_l_series_complex_var" tabindex="0" role="button">We view this as a function of the complex variable \(s\)</span>
+      and this Euler product is then known to
+      <span class="claim" data-claim="p2_l_series_convergence" id="claim-p2_l_series_convergence" tabindex="0" role="button">converge for \(\operatorname{Re}(s)&gt;3/2\).</span>
+      A conjecture going back to Hasse (see the commentary on 1952(G) in [26]) predicted that
+      <span class="claim" data-claim="p2_l_series_holomorphic" id="claim-p2_l_series_holomorphic" tabindex="0" role="button">\(L(C,s)\) should have a holomorphic continuation as a function of \(s\) to the whole complex plane.</span>
+      This has now been proved ([25], [24], [1]). We can now state the millennium prize problem:
+    </p>
+
+    <div class="paper-conjecture">
+      <p>
+        <strong>Conjecture</strong> (Birch and Swinnerton-Dyer).
+        <span class="claim" data-claim="p2_bsd_taylor_form" id="claim-p2_bsd_taylor_form" tabindex="0" role="button"><em>The Taylor expansion of \(L(C,s)\) at \(s=1\) has the form</em>
+        \[
+          L(C,s)=c(s-1)^r+\text{higher order terms}
+        \]
+        <em>with
+        <span class="claim" data-claim="p2_bsd_c_nonzero" id="claim-p2_bsd_c_nonzero" tabindex="0" role="button">\(c\neq 0\)</span>
+        and
+        <span class="claim" data-claim="p2_bsd_r_is_rank" id="claim-p2_bsd_r_is_rank" tabindex="0" role="button">\(r=\operatorname{rank}(C(\mathbb{Q}))\)</span>.</em></span>
+      </p>
+    </div>
+
+    <p>
+      <span class="claim" data-claim="p2_bsd_vanishing_iff_inf" id="claim-p2_bsd_vanishing_iff_inf" tabindex="0" role="button">In particular this conjecture asserts that \(L(C,1)=0\Leftrightarrow C(\mathbb{Q})\) is infinite.</span>
+    </p>
+
+    <p>
+      <strong>Remarks.</strong>
+      1. There is a refined version of this conjecture. In this version one has to define Euler factors at primes \(p\mid 2\Delta\) to obtain the completed \(L\)-series, \(L^*(C,s)\).
+      The conjecture then predicts that \(L^*(C,s)\sim c^*(s-1)^r\) with
+      \[
+        c^*=\lvert\mathrm{III}_C\rvert R_\infty w_\infty \prod_{p\mid 2\Delta} w_p/\lvert C(\mathbb{Q})^{\mathrm{tors}}\rvert^2.
+      \]
+      Here \(\lvert\mathrm{III}_C\rvert\) is the order of the Tate–Shafarevich group of the elliptic curve \(C\), a group which is not known in general to be finite although it is conjectured to be so.
+      It counts the number of equivalence classes of homogeneous spaces of \(C\) which have points in all local fields.
+      The term \(R_\infty\) is an \(r\times r\) determinant whose matrix entries are given by a height pairing applied to a system of generators of \(C(\mathbb{Q})/C(\mathbb{Q})^{\mathrm{tors}}\).
+      The \(w_p\)'s are elementary local factors and \(w_\infty\) is a simple multiple of the real period of \(C\).
+      For a precise definition of these factors see [20] or [22].
+      It is hoped that a proof of the conjecture would also yield a proof of the finiteness of \(\mathrm{III}_C\).
+    </p>
+
+    <p>
+      2. The conjecture can also be stated over any number field as well as for abelian varieties, see [20].
+      Since the original conjecture was stated, much more elaborate conjectures concerning special values of \(L\)-functions have appeared, due to Tate, Lichtenbaum, Deligne, Bloch, Beilinson and others, see [21], [3] and [2].
+      In particular, these relate the ranks of groups of algebraic cycles to the order of vanishing (or the order of poles) of suitable \(L\)-functions.
+    </p>
+
+    <p>
+      3. There is an analogous conjecture for elliptic curves over function fields.
+      It has been proved in this case by Artin and Tate [20] that the \(L\)-series has a zero of order at least \(r\), but the conjecture itself remains unproved.
+      In the function field case it is now known to be equivalent to the finiteness of the Tate–Shafarevich group, [20], [17], Corollary 9.7.
+    </p>
+
+    <p>
+      4. A proof of the conjecture in the stronger form would give an effective means of finding generators for the group of rational points.
+      Actually, one only needs the integrality of the term \(\mathrm{III}_C\) in the expression for \(L^*(C,s)\) above, without any interpretation as the order of the Tate–Shafarevich group.
+      This was shown by Manin [16] subject to the condition that the elliptic curves were modular, a property which is now known for all elliptic curves by [25], [24], [1].
+      (A modular elliptic curve is one that occurs as a factor of the Jacobian of a modular curve.)
+    </p>
+  </section>
+
+  <section class="paper-page paper-page--context" data-page="3" aria-label="Official paper, page 3">
+    <header class="paper-running paper-running--spread">
+      <span>The Birch and Swinnerton-Dyer Conjecture</span>
+      <span>3</span>
+    </header>
+    <h2 class="paper-section">1. Early History</h2>
+    <p>
+      Problems on curves of genus 1 feature prominently in Diophantus' <em>Arithmetica</em>.
+      It is easy to see that a straight line meets an elliptic curve in three points (counting multiplicity) so that if two of the points are rational then so is the third.
+      In particular, if a tangent is taken at a rational point, then it meets the curve again in a rational point.
+      Diophantus implicitly used this method to obtain a second solution from a first.
+      He did not iterate this process, however, and it was Fermat who first realized that one can sometimes obtain infinitely many solutions in this way.
+      Fermat also introduced a method of 'descent' that sometimes permits one to show that the number of solutions is finite or even zero.
+    </p>
+    <p>
+      One very old problem concerned with rational points on elliptic curves is the congruent number problem.
+      One way of stating it is to ask which rational integers can occur as the areas of right-angled triangles with rational length sides.
+      Such integers are called congruent numbers. For example, Fibonacci was challenged in the court of Frederik II with the problem for \(n=5\), and he succeeded in finding such a triangle.
+      He claimed, moreover, that there was no such triangle for \(n=1\), but the proof was fallacious and the first correct proof was given by Fermat.
+      The problem dates back to Arab manuscripts of the 10th century (for the history see [27, Chapter 1, §VII] and [7, Chapter XVII]).
+      It is closely related to the problem of determining the rational points on the curve \(C_n:y^2=x^3-n^2x\). Indeed,
+      \[
+        C_n(\mathbb{Q})\text{ is infinite}\iff n\text{ is a congruent number.}
+      \]
+    </p>
+    <p>
+      Assuming the Birch and Swinnerton-Dyer conjecture (or even the weaker statement that \(C_n(\mathbb{Q})\) is infinite \(\Leftrightarrow L(C_n,1)=0\)) one can show that any \(n\equiv 5,6,7\bmod 8\) is a congruent number, and, moreover, Tunnell has shown, again assuming the conjecture, that for \(n\) odd and square-free
+      \[
+        n\text{ is a congruent number}\iff
+        \begin{aligned}
+        &\#\{x,y,z\in\mathbb{Z}:2x^2+y^2+8z^2=n\}\\
+        &=2\times\#\{x,y,z\in\mathbb{Z}:2x^2+y^2+32z^2=n\},
+        \end{aligned}
+      \]
+      with a similar criterion if \(n\) is even [23]. Tunnell proved the implication left to right unconditionally with the help of the main theorem of [5] described below.
+    </p>
+    <h2 class="paper-section">2. Recent History</h2>
+    <p>
+      It was the 1901 paper of Poincaré that started the modern theory of rational points on curves and that first raised questions about the minimal number of generators of \(C(\mathbb{Q})\).
+      The conjecture itself was first stated in the form we have given in the early 1960s (see [4]).
+      It was found experimentally using one of the early EDSAC computers at Cambridge.
+      The first general result proved was for elliptic curves with complex multiplication.
+      The curves with complex multiplication fall into a finite number of families including \(\{y^2=x^3-Dx\}\) and \(\{y^2=x^3-k\}\) for varying \(D,k\neq 0\).
+      This theorem was proved in 1976 and is due to Coates and Wiles [5].
+      It states that if \(C\) is a curve with complex multiplication and \(L(C,1)\neq 0\), then \(C(\mathbb{Q})\) is finite.
+      In 1983 Gross and Zagier showed that if \(C\) is a modular elliptic curve and \(L(C,1)=0\) but \(L'(C,1)\neq 0\), then an earlier construction of Heegner actually gives a rational point of infinite order.
+      Using new ideas together with this result, Kolyvagin showed in 1990 that for modular elliptic curves, if \(L(C,1)\neq 0\)
+    </p>
+    <p class="paper-footnote">¹ This was apparently first explicitly pointed out by Newton.</p>
+    <p class="paper-folio">3</p>
+  </section>
+
+  <section class="paper-page paper-page--context" data-page="4" aria-label="Official paper, page 4">
+    <header class="paper-running paper-running--spread">
+      <span>4</span>
+      <span>Andrew Wiles</span>
+    </header>
+    <p>
+      then \(r=0\) and if \(L(C,1)=0\) but \(L'(C,1)\neq 0\) then \(r=1\).
+      In the former case Kolyvagin needed an analytic hypothesis which was confirmed soon afterwards; see [6] for the history of this and for further references.
+      Finally as noted in remark 4 above it is now known that all elliptic curves over \(\mathbb{Q}\) are modular so that we now have the following result:
+    </p>
+    <p class="paper-theorem">
+      <strong>Theorem.</strong> <em>If \(L(C,s)\sim c(s-1)^m\) with \(c\neq 0\) and \(m=0\) or \(1\), then the conjecture holds.</em>
+    </p>
+    <p>
+      In the cases where \(m=0\) or \(1\) some more precise results on \(c\) (which of course depends on the curve) are known by work of Rubin and Kolyvagin.
+    </p>
+    <h2 class="paper-section">3. Rational Points on Higher-Dimensional Varieties</h2>
+    <p>
+      We began by discussing the diophantine properties of curves, and we have seen that the problem of giving a criterion for whether \(C(\mathbb{Q})\) is finite or not is only an issue for curves of genus 1.
+      Moreover, according to the conjecture above, in the case of genus 1, \(C(\mathbb{Q})\) is finite if and only if \(L(C,1)\neq 0\).
+      In higher dimensions, if \(V\) is an algebraic variety, it is conjectured (see [14]) that if we remove from \(V\) (the closure of) all subvarieties that are images of \(\mathbb{P}^1\) or of abelian varieties, then the remaining open variety \(W\) should have the property that \(W(\mathbb{Q})\) is finite.
+      This has been proved by Faltings in the case where \(V\) is itself a subvariety of an abelian variety [10].
+    </p>
+    <p>
+      This suggests that to find infinitely many points on \(V\) one should look for rational curves or abelian varieties in \(V\).
+      In the latter case we can hope to use methods related to the Birch and Swinnerton-Dyer conjecture to find rational points on the abelian variety.
+      As an example of this, consider the conjecture of Euler from 1769 that \(x^4+y^4+z^4=t^4\) has no non-trivial solutions.
+      By finding a curve of genus 1 on the surface and a point of infinite order on this curve, Elkies [8] found the solution
+      \[
+        2682440^4+15365639^4+18796760^4=20615673^4.
+      \]
+      His argument shows that there are infinitely many solutions to Euler's equation.
+    </p>
+    <p>
+      In conclusion, although there has been some success in the last fifty years in limiting the number of rational points on varieties, there are still almost no methods for finding such points.
+      It is to be hoped that a proof of the Birch and Swinnerton-Dyer conjecture will give some insight concerning this general problem.
+    </p>
+    <h2 class="paper-section">References</h2>
+    <ol class="paper-refs">
+      <li>C. Breuil, B. Conrad, F. Diamond, and R. Taylor, <em>On the modularity of elliptic curves over \(\mathbb{Q}\): wild 3-adic exercises</em>, J. Amer. Math. Soc. <strong>14</strong> (2001), 843–939.</li>
+      <li>A. Beilinson, <em>Notes on absolute Hodge cohomology</em>, in Applications of algebraic \(K\)-theory to algebraic geometry and number theory, Contemp. Math. <strong>55</strong>, AMS, Providence, RI, 1986, 35–68.</li>
+      <li>S. Bloch, <em>Height pairings for algebraic cycles</em>, J. Pure Appl. Algebra <strong>34</strong> (1984), 119–145.</li>
+      <li>B. Birch and H. Swinnerton-Dyer, <em>Notes on elliptic curves</em> II, Journ. reine u. angewandte Math. <strong>218</strong> (1965), 79–108.</li>
+      <li>J. Coates and A. Wiles, <em>On the conjecture of Birch and Swinnerton-Dyer</em>, Invent. Math. <strong>39</strong> (1977), 223–251.</li>
+      <li>H. Darmon, <em>Wiles' theorem and the arithmetic of elliptic curves</em>, in Modular forms and Fermat's Last Theorem, Springer, Berlin, 1997, 549–569.</li>
+      <li>L. Dickson, <em>History of the Theory of Numbers</em>, vol. II, Carnegie Institute, Washington, 1919, reprinted AMS, Providence, RI, 1999.</li>
+      <li>N. Elkies, <em>On \(A^4+B^4+C^4=D^4\)</em>, Math. Comput. <strong>51</strong> (1988), 825–835.</li>
+    </ol>
+    <p class="paper-folio">4</p>
+  </section>
+
+  <section class="paper-page paper-page--context" data-page="5" aria-label="Official paper, page 5">
+    <header class="paper-running paper-running--spread">
+      <span>The Birch and Swinnerton-Dyer Conjecture</span>
+      <span>5</span>
+    </header>
+    <ol class="paper-refs" start="9">
+      <li>G. Faltings, <em>Endlichkeitssätze für abelsche Varietäten über Zahlkörpern</em>, Invent. Math. <strong>73</strong> (1983), 549–576.</li>
+      <li>G. Faltings, <em>The general case of S. Lang's conjecture</em>, in Barsotti Symposium in Algebraic Geometry, Perspect. Math., vol. 15, Academic Press, Boston, 1994, 175–182.</li>
+      <li>B. Gross and D. Zagier, <em>Heegner points and derivatives of \(L\)-series</em>, Invent. Math. <strong>84</strong> (1986), 225–320.</li>
+      <li>D. Hilbert, A. Hurwitz, <em>Über die diophantischen Gleichungen vom Geschlecht Null</em>, Acta Mathematica <strong>14</strong> (1890), 217–224.</li>
+      <li>V. Kolyvagin, <em>Finiteness of \(E(\mathbb{Q})\) and \(\mathrm{III}(E/\mathbb{Q})\) for a class of Weil curves</em>, Math. USSR, Izv. <strong>32</strong> (1989), 523–541.</li>
+      <li>S. Lang, <em>Number Theory III</em>, Encyclopaedia of Mathematical Sciences, vol. 60, Springer-Verlag, Heidelberg, 1991.</li>
+      <li>L. Mordell, <em>On the rational solutions of the indeterminate equations of the third and fourth degrees</em>, Proc. Cambridge Phil. Soc. <strong>21</strong> (1922–23), 179–192.</li>
+      <li>Y. Manin, <em>Cyclotomic fields and modular curves</em>, Russian Mathematical Surveys <strong>26</strong>, no. 6 (1971), 7–78.</li>
+      <li>J. Milne, <em>Arithmetic Duality Theorems</em>, Academic Press, Boston, 1986.</li>
+      <li>H. Poincaré, <em>Sur les propriétés arithmétiques des courbes algébriques</em>, Jour. Math. Pures Appl. <strong>7</strong>, Ser. 5 (1901).</li>
+      <li>N. Schappacher, <em>Développement de la loi de groupe sur une cubique</em>, in Séminaire de Théorie des Nombres, Paris 1988/89, Progress in Math. vol. 91, Birkhäuser, Basel, 1991, 159–184.</li>
+      <li>J. Tate, <em>On the conjectures of Birch and Swinnerton-Dyer and a geometric analog</em>, Séminaire Bourbaki 1965/66, no. 306.</li>
+      <li>J. Tate, <em>Algebraic cycles and poles of zeta functions</em>, in Arithmetical Algebraic Geometry: Proceedings of a Conference at Purdue University, O.F.G. Schilling, ed., Harper and Row, New York, 1965, 93–110.</li>
+      <li>J. Tate, <em>The arithmetic of elliptic curves</em>, Invent. Math. <strong>23</strong> (1974), 179–206.</li>
+      <li>J. Tunnell, <em>A classical diophantine problem and modular forms of weight 3/2</em>, Invent. Math. <strong>72</strong> (1983), 323–334.</li>
+      <li>R. Taylor, A. Wiles, <em>Ring-theoretic properties of certain Hecke algebras</em>, Ann. Math. <strong>141</strong> (1995), 553–572.</li>
+      <li>A. Wiles, <em>Modular elliptic curves and Fermat's last theorem</em>, Ann. Math. <strong>142</strong> (1995), 443–551.</li>
+      <li>A. Weil, <em>Collected Papers</em>, Vol. II, Springer-Verlag, New York, 1979.</li>
+      <li>A. Weil, <em>Basic Number Theory</em>, Birkhäuser, Boston, 1984.</li>
+    </ol>
+    <p class="paper-folio">5</p>
+  </section>
+</article>

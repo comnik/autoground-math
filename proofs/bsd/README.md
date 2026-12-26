@@ -7,9 +7,17 @@ Static GitHub Pages site presenting the two-sided [`autoground`](https://github.
 
 through a blind, artifact-agnostic 24-clause mathematical contract (`contract.brief`).
 
-Clicking any requirement on the interactive page unfolds both sides of the argument side-by-side:
-- **Official Problem Statement → Contract** (`truth.brief`, 48/48 `✓`, 0 assumptions)
-- **Lean 4 Formalization → Contract** (`lean_statement.brief` with `--assumptions waivers.brief`, 65/65 internal claims `✓`, 12/24 direct contract clauses incl. all 3 core BSD clauses `✓`, and 12 literal divergences / background theorems honestly flagged)
+The interactive page is a paper-first split view:
+- **Left:** HTML rendering of Wiles's official statement, with the 24 extracted `truth.brief` claims overlaid on the sentences they come from. A scan view shows the same claims as boxes on the page images.
+- **Right:** Lean 4 / Mathlib sources. Selecting a paper claim highlights the matching contract clause and the Lean declarations that formalize it; selecting a highlighted Lean declaration jumps back to the paper claim.
+
+Region boxes are currently hardcoded in [`paper_regions.json`](paper_regions.json) (`autoground.paper-claim-regions.v1`). Each claim stores an `htmlAnchor` plus normalized page boxes `{page, x, y, w, h}` so later Jev box-question output can replace the boxes without changing the explorer.
+
+Validate the mappings with:
+
+```bash
+python3 scripts/validate_paper_regions.py
+```
 
 ## Re-Verify Certificates & Regenerate Proof Data
 
@@ -25,4 +33,5 @@ If any `.brief` file changes, regenerate `proofs/bsd/data.json` with:
 
 ```bash
 python3 scripts/generate_data.py
+python3 scripts/validate_paper_regions.py
 ```
