@@ -39,3 +39,30 @@
 (assume "For any prime p dividing 2*Delta, every local Euler factor arising from Mathlib's localPolynomial over Z_p (namely (1 - p^(-s))^(-1) for split multiplicative reduction, (1 + p^(-s))^(-1) for nonsplit multiplicative reduction, 1 otherwise, or (1 - a_p*p^(-s) + p^(1 - 2*s))^(-1) for good reduction of W' = (E.baseChange Q_p).minimal Z_p where a_p = p + 1 - Nat.card (W'.reduction Z_p).toAffine.Point) is holomorphic and nonzero at s = 1 (since Nat.card >= 1 over F_p); hence multiplying or dividing by finitely many such factors preserves the order of vanishing at s = 1 and preserves nonvanishing of the leading Taylor coefficient.")
 
 (assume "By the modularity theorem for elliptic curves over Q (Wiles, Taylor-Wiles, Breuil-Conrad-Diamond-Taylor), the complete and incomplete L-series of every elliptic curve over Q admit holomorphic continuations to all of C, and by the identity theorem any meromorphic function on C agreeing with the L-series on Re(s) > 3/2 coincides with that holomorphic continuation away from removable singularities and has the same order at s = 1.")
+
+
+;; --- Classical bridges for weak-BSD literal divergences & background --------
+
+(assume "For an integral Weierstrass model y^2 = x^3 + ax + b of an elliptic curve C over ℚ, Δ denotes the discriminant of the cubic polynomial x^3 + ax + b (while Mathlib's general Weierstrass discriminant equals 16Δ, differing only by the factor 16).")
+
+(assume "By Hasse's bound |a_p| <= 2*sqrt(p) for elliptic curves over Q, the Euler product defining both the incomplete L-series L(C, s) (over primes p not dividing 2*Delta) and the complete L-series L*(C, s) (over all primes p) converges absolutely for all complex numbers s with Re(s) > 3/2, and views L(C, s) as a function of the complex variable s.")
+
+(assume "In the relation between Mathlib's complete L-series E.LSeries (over all primes p) and Wiles's incomplete L-series L(C, s) (omitting Euler factors for primes p dividing 2*Delta), L(C, s) is obtained by omitting the finitely many local Euler factors for primes p dividing 2*Delta, and both L(C, s) and L*(C, s) admit holomorphic continuations to the whole complex plane C by the modularity theorem.")
+
+(assume "For any finitely generated abelian group C(Q) isomorphic to Z^r + C(Q)^tors with finite torsion subgroup C(Q)^tors, the rank r equals 0 if and only if C(Q) is finite; hence when L(C, s) = c*(s - 1)^r + higher order terms with c != 0 and r = rank(C(Q)), we have L(C, 1) = 0 if and only if r > 0, i.e., if and only if C(Q) is infinite.")
+
+;; --- Classical bridges for Full / Strong BSD (Remark 1) ---------------------
+
+(assume "By the Weil-Chatelet isomorphism for an elliptic curve E over Q, the first continuous Galois cohomology group H^1(G_Q, E(Q_bar)) classifies equivalence classes of principal homogeneous spaces (torsors) of E over Q, and the subgroup of classes whose restrictions vanish at every infinite place and every finite place (E.tateShafarevich) corresponds to the Tate-Shafarevich group Ш_C counting equivalence classes of homogeneous spaces of C that have points in all local fields, with order |Ш_C| = Nat.card E.tateShafarevich.")
+
+(assume "For an elliptic curve E over Q, Mathlib's naiveHeight on E.Point is the logarithmic x-coordinate height h_x(P), so canonicalHeight P = lim_(n -> inf) (2^n * P).naiveHeight / 4^n equals twice the Neron-Tate canonical height h_hat(P), its polarization neronTatePairing P Q = ((P + Q).canonicalHeight - P.canonicalHeight - Q.canonicalHeight) / 2 is the standard Neron-Tate height pairing, and the absolute determinant Point.regulator E = |det(neronTateMatrix (Quotient.out o Module.finBasis Z (E.Point / Submodule.torsion Z E.Point)))| is the r x r regulator determinant R_∞ on a system of generators of C(Q) / C(Q)^tors.")
+
+(assume "For an elliptic curve E over Q, NumberField.InfinitePlace Q has a single real place, the polynomial Psi_2^2(x) equals (2*y + a_1*x + a_3)^2 along E, so realPeriod = 2 * integral_R (sqrt(Psi_2^2(x)))^(-1) dx integrates the absolute invariant differential |omega| over both branches of the real locus E(R) (including the real component factor c_inf in (1 or 2)), and multiplying by (|E.Delta| / E.minimalDiscriminant.absNorm)^(1/12) scales to a global minimal model, so E.period yields the real period factor w_∞ (a simple multiple of the real period of C).")
+
+(assume "For an elliptic curve E over Q, at every finite prime p of good reduction (in particular every prime p not dividing 2*Delta for an integral short Weierstrass model), every Q_p-rational point of a minimal integral model has nonsingular reduction so tamagawaNumber = 1; hence the finite product E.toProjective.tamagawaProduct over all finite places equals the product over primes p dividing 2*Delta of the elementary local Tamagawa factors w_p.")
+
+(assume "For the number field K = Q, the absolute discriminant satisfies NumberField.discr Q = 1 so |discr Q|.sqrt = 1, and AddCommGroup.torsion E.Point is the torsion subgroup C(Q)^tors of E.Point, so the denominator |(discr Q : R)|.sqrt * (Nat.card (AddCommGroup.torsion E.Point))^2 in bsdQuotient E equals |C(Q)^tors|^2.")
+
+(assume "If L : C -> C is meromorphic on C, agrees with E.LSeries (the completed L-series L*(C, s) including Euler factors at primes p dividing 2*Delta) on Re(s) > 3/2, has meromorphicOrderAt L 1 = r = rank(C(Q)) >= 0, and satisfies meromorphicTrailingCoeffAt L 1 = c*, then by modularity and the identity theorem L coincides away from removable singularities with the holomorphic continuation of L*(C, s) and satisfies L*(C, s) ~ c*(s - 1)^r as s approaches 1.")
+
+(assume "For an integral Weierstrass model y^2 = x^3 + ax + b of an elliptic curve C over ℚ and any prime p, N_p is the number of solutions to y^2 ≡ x^3 + ax + b (mod p) and a_p is defined as p - N_p (matching Mathlib's local trace at every good prime p not dividing 2Δ).")

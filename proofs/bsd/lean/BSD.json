@@ -1,8 +1,14 @@
 {
-  "challenge_module": "ComparatorChallenges.BSD",
-  "solution_module": "OAI.NumberTheory.BSD.WeakBSD",
-  "theorem_names": ["WeierstrassCurve.Affine.Rat.weakBSD"],
+  "challenge_module": "ComparatorChallenges.FCStrongBSD",
+  "solution_module": "OAI.NumberTheory.EllipticCurve.BSD.FormalConjectures",
+  "theorem_names": [
+    "WeierstrassCurve.Affine.Rat.strongBSD"
+  ],
   "definition_names": [],
-  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
   "enable_nanoda": false
 }

@@ -38,7 +38,7 @@
   "By the modularity theorem for elliptic curves over Q (Wiles, Taylor-Wiles, Breuil-Conrad-Diamond-Taylor), the complete and incomplete L-series of every elliptic curve over Q admit holomorphic continuations to all of C, and by the identity theorem any meromorphic function on C agreeing with the L-series on Re(s) > 3/2 coincides with that holomorphic continuation away from removable singularities and has the same order at s = 1.")
 
 (sense ext_comparator_verified
-  "External tool boundary (not executed locally): running lake env comparator ComparatorChallenges/BSD.json verifies that OAI.NumberTheory.BSD.WeakBSD proves WeierstrassCurve.Affine.Rat.weakBSD with the exact type declared in lean/BSD.lean using only the three permitted axioms propext, Classical.choice, and Quot.sound (without sorryAx), under Lean 4's kernel.")
+  "External tool boundary (not executed locally): running lake env comparator ComparatorChallenges/FCStrongBSD.json verifies that OAI.NumberTheory.EllipticCurve.BSD.FormalConjectures proves WeierstrassCurve.Affine.Rat.strongBSD with the exact type declared in lean/BSD.lean using only the three permitted axioms propext, Classical.choice, and Quot.sound (without sorryAx), under Lean 4's kernel.")
 
 (assume (bridge_weierstrass_genus_one))
 (assume (bridge_short_discriminant))
@@ -54,22 +54,22 @@
 ;; --- 2. Grounded audit of lean/BSD.lean and lean/BSD.json -------------------
 
 (sense audit_bsd_imports_only_mathlib
-  "In lean/BSD.lean, the file notes that it was modified, has only a single import (public import Mathlib), introduces no custom axioms, and declares HasMeromorphicContinuation, NumberField.WeakBSD, and theorem WeierstrassCurve.Affine.Rat.weakBSD (with body sorry).")
+  "In lean/BSD.lean, the file (adapted from FormalConjectures/Millennium/BSD.lean) has only a single import (public import Mathlib), introduces no custom axioms, and declares HasMeromorphicContinuation, period, regulator, tamagawaProduct, tateShafarevich, bsdQuotient, NumberField.StrongBSD, and theorem WeierstrassCurve.Affine.Rat.strongBSD (with body sorry).")
 
 (sense audit_bsd_rat_thm
-  "In lean/BSD.lean, theorem WeierstrassCurve.Affine.Rat.weakBSD quantifies over (E : Affine Q) with [E.IsElliptic] and asserts NumberField.WeakBSD E.")
+  "In lean/BSD.lean, under namespace WeierstrassCurve.Affine.Rat with variable (E : Affine ℚ) [E.IsElliptic], theorem strongBSD [Module.Finite ℤ E.Point] asserts NumberField.StrongBSD E.")
 
 (sense audit_bsd_weakbsd_def
-  "In lean/BSD.lean, NumberField.WeakBSD E is defined as the existence of L : C -> C satisfying HasMeromorphicContinuation E L and meromorphicOrderAt L 1 = Module.finrank Z E.Point.")
+  "In lean/BSD.lean, NumberField.StrongBSD E is defined as the existence of L : C -> C satisfying HasMeromorphicContinuation E L, meromorphicOrderAt L 1 = Module.finrank Z E.Point, Finite E.tateShafarevich, and meromorphicTrailingCoeffAt L 1 = bsdQuotient E.")
 
 (sense audit_bsd_mero_cont_def
   "In lean/BSD.lean, HasMeromorphicContinuation E L is defined as Meromorphic L and for all s : C with 3 / 2 < s.re, L s = E.LSeries s.")
 
 (sense audit_bsd_statement_exact
-  "In lean/BSD.lean, theorem WeierstrassCurve.Affine.Rat.weakBSD quantifies over (E : Affine Q) with [E.IsElliptic] and asserts there exists L : C -> C such that Meromorphic L, for all s : C with 3 / 2 < s.re we have L s = E.LSeries s, and meromorphicOrderAt L 1 = Module.finrank Z E.Point.")
+  "In lean/BSD.lean, theorem WeierstrassCurve.Affine.Rat.strongBSD quantifies over (E : Affine ℚ) with [E.IsElliptic] and [Module.Finite ℤ E.Point] and asserts there exists L : C -> C such that Meromorphic L, for all s : C with 3 / 2 < s.re we have L s = E.LSeries s, meromorphicOrderAt L 1 = Module.finrank Z E.Point, Finite E.tateShafarevich, and meromorphicTrailingCoeffAt L 1 = bsdQuotient E.")
 
 (sense audit_bsd_json_config
-  "In lean/BSD.json, the Comparator challenge is configured with challenge_module ComparatorChallenges.BSD, solution_module OAI.NumberTheory.BSD.WeakBSD, theorem_names [WeierstrassCurve.Affine.Rat.weakBSD], definition_names [], permitted_axioms [propext, Classical.choice, Quot.sound], and enable_nanoda set to false.")
+  "In lean/BSD.json, the Comparator challenge is configured with challenge_module ComparatorChallenges.FCStrongBSD, solution_module OAI.NumberTheory.EllipticCurve.BSD.FormalConjectures, theorem_names [WeierstrassCurve.Affine.Rat.strongBSD], definition_names [], permitted_axioms [propext, Classical.choice, Quot.sound], and enable_nanoda set to false.")
 
 (claim (audit_bsd_imports_only_mathlib)
   (witness "lean/BSD.lean"))
@@ -201,7 +201,7 @@
 ;; --- 5. Verified reverse-audit findings (scope, no-bug check, divergences) --
 
 (sense finding_scope_matches_weak_bsd
-  "On page 2 of Wiles's Clay Millennium Prize problem statement, the Birch and Swinnerton-Dyer Conjecture states the Taylor expansion L(C, s) = c(s - 1)^r + higher order terms with c != 0 and r = rank(C(Q)), while Remark 1 separately states the refined leading-coefficient formula c*; in lean/BSD.lean, NumberField.WeakBSD E is defined as the existence of L satisfying HasMeromorphicContinuation E L and meromorphicOrderAt L 1 = Module.finrank Z E.Point.")
+  "On page 2 of Wiles's Clay Millennium Prize problem statement, the main conjecture states the Taylor expansion L(C, s) = c(s - 1)^r + higher order terms with c != 0 and r = rank(C(Q)) while Remark 1 states the refined leading-coefficient formula c*; in lean/BSD.lean, NumberField.StrongBSD E asserts HasMeromorphicContinuation E L, meromorphicOrderAt L 1 = Module.finrank Z E.Point, Finite E.tateShafarevich, and meromorphicTrailingCoeffAt L 1 = bsdQuotient E.")
 
 (claim (finding_scope_matches_weak_bsd)
   (and
@@ -298,7 +298,7 @@
     (bridge_short_discriminant)))
 
 (sense finding_comparator_nanoda_disabled
-  "Audit finding on proof-checking boundary: lean/BSD.lean declares theorem WeierstrassCurve.Affine.Rat.weakBSD with body sorry and only imports Mathlib, while lean/BSD.json restricts permitted_axioms to [propext, Classical.choice, Quot.sound] with definition_names [] and sets enable_nanoda to false.")
+  "Audit finding on proof-checking boundary: lean/BSD.lean declares theorem WeierstrassCurve.Affine.Rat.strongBSD with body sorry and only imports Mathlib, while lean/BSD.json restricts permitted_axioms to [propext, Classical.choice, Quot.sound] with definition_names [] and sets enable_nanoda to false.")
 
 (claim (finding_comparator_nanoda_disabled)
   (and
@@ -353,7 +353,7 @@
     (bridge_mordell_finrank)))
 
 (sense rev_weakbsd_factor
-  "Assuming external Comparator verification of OAI.NumberTheory.BSD.WeakBSD against lean/BSD.lean, for every elliptic curve C over Q (formalized as E : Affine Q with [E.IsElliptic]), there exists L : C -> C meromorphic at 1 agreeing with E.LSeries on Re(s) > 3/2, and g analytic at 1 with g 1 != 0 such that L z = (z - 1)^r * g z on a punctured neighborhood of 1, where r = Module.finrank Z E.Point = rank(C(Q)) is a non-negative integer.")
+  "Assuming external Comparator verification of OAI.NumberTheory.EllipticCurve.BSD.FormalConjectures against lean/BSD.lean, for every elliptic curve C over Q (formalized as E : Affine Q with [E.IsElliptic], where E.Point is finitely generated by Mordell's theorem so [Module.Finite ℤ E.Point] holds), there exists L : C -> C meromorphic at 1 agreeing with E.LSeries on Re(s) > 3/2, and g analytic at 1 with g 1 != 0 such that L z = (z - 1)^r * g z on a punctured neighborhood of 1, where r = Module.finrank Z E.Point = rank(C(Q)) is a non-negative integer.")
 
 (claim (rev_weakbsd_factor)
   (and
@@ -361,10 +361,11 @@
     (audit_bsd_statement_exact)
     (audit_mathlib_meromorphic_def)
     (audit_mathlib_meromorphic_order)
-    (rev_epoint_rank)))
+    (rev_epoint_rank)
+    (finding_mordell_typeclass_hypothesis)))
 
 (sense rev_weakbsd_complete_taylor
-  "Assuming external Comparator verification of OAI.NumberTheory.BSD.WeakBSD against lean/BSD.lean, for every elliptic curve C over Q (formalized as E : Affine Q with [E.IsElliptic]), there exists a meromorphic continuation L of E.LSeries agreeing on Re(s) > 3/2 whose Taylor expansion at s = 1 (after removing any removable singularity) has the form L(s) = c'*(s - 1)^r + higher order terms with c' != 0 and r = rank(C(Q)).")
+  "Assuming external Comparator verification of OAI.NumberTheory.EllipticCurve.BSD.FormalConjectures against lean/BSD.lean, for every elliptic curve C over Q (formalized as E : Affine Q with [E.IsElliptic]), there exists a meromorphic continuation L of E.LSeries agreeing on Re(s) > 3/2 whose Taylor expansion at s = 1 (after removing any removable singularity) has the form L(s) = c'*(s - 1)^r + higher order terms with c' != 0 and r = rank(C(Q)).")
 
 (claim (rev_weakbsd_complete_taylor)
   (and
@@ -399,7 +400,7 @@
     (audit_mathlib_lfunction)))
 
 (sense rev_bad_euler_forms
-  "For any elliptic curve E over Q and any rational prime p (in particular any prime p dividing 2*Delta), localEulerFactor of E.baseChange Q_p over Z_p is the formal Dirichlet series of (1 - p^(-s))^(-1) (split multiplicative reduction), (1 + p^(-s))^(-1) (remaining multiplicative reduction), 1 (otherwise), or (1 - a_p * p^(-s) + p^(1 - 2s))^(-1) (good reduction of W' = (E.baseChange Q_p).minimal Z_p with a_p = p + 1 - Nat.card (W'.reduction Z_p).toAffine.Point, since p * (p^(-s))^2 = p^(1 - 2s)).")
+  "For any elliptic curve E over Q and any rational prime p (in particular any prime p dividing 2*Delta), localEulerFactor of E.baseChange Q_p over Z_p applies ofPowerSeries p to localPowerSeries, yielding the formal Dirichlet series of (1 - p^(-s))^(-1) (split multiplicative reduction), (1 + p^(-s))^(-1) (remaining multiplicative reduction), 1 (otherwise), or (1 - a_p * p^(-s) + p^(1 - 2s))^(-1) (good reduction of W' = (E.baseChange Q_p).minimal Z_p with a_p = p + 1 - Nat.card (W'.reduction Z_p).toAffine.Point).")
 
 (claim (rev_bad_euler_forms)
   (and
@@ -458,10 +459,83 @@
     (bridge_modularity_uniqueness)))
 
 (sense end_to_end_weakbsd_implies_cmi
-  "Under the explicitly stated classical mathematical bridges and external Comparator verification of OAI.NumberTheory.BSD.WeakBSD against lean/BSD.lean, the formalized theorem WeierstrassCurve.Affine.Rat.weakBSD implies the Birch and Swinnerton-Dyer Conjecture on page 2 of Wiles's Clay Millennium Prize problem statement (that for every elliptic curve C over Q, the Taylor expansion at s = 1 of the holomorphically continued incomplete L-series L(C, s) has the form L(C, s) = c(s - 1)^r + higher order terms with c != 0 and r = rank(C(Q))).")
+  "Under the explicitly stated classical mathematical bridges and external Comparator verification of OAI.NumberTheory.EllipticCurve.BSD.FormalConjectures against lean/BSD.lean, the formalized theorem WeierstrassCurve.Affine.Rat.strongBSD implies the Birch and Swinnerton-Dyer Conjecture on page 2 of Wiles's Clay Millennium Prize problem statement (that for every elliptic curve C over Q, the Taylor expansion at s = 1 of the holomorphically continued incomplete L-series L(C, s) has the form L(C, s) = c(s - 1)^r + higher order terms with c != 0 and r = rank(C(Q))).")
 
 (claim (end_to_end_weakbsd_implies_cmi)
   (and
+    (ext_comparator_verified)
+    (audit_bsd_rat_thm)
     (rev_weakbsd_complete_taylor)
     (rev_complete_vs_incomplete_taylor)
     (audit_cmi_conjecture)))
+
+
+;; --- 6. Full / Strong BSD reverse audit (Remark 1 & FCStrongBSD.lean) -------
+
+(sense bridge_full_bsd_invariants
+  "For an elliptic curve C over Q formalized as E : Affine Q with [E.IsElliptic]: (1) by the Weil-Chatelet isomorphism, E.tateShafarevich corresponds to the Tate-Shafarevich group Ш_C with order |Ш_C| = Nat.card E.tateShafarevich; (2) Point.regulator E is the r x r Neron-Tate height pairing regulator determinant R_∞ on a basis of C(Q)/C(Q)^tors; (3) E.period is the minimal real period factor w_∞ (integrating |omega| over the whole real locus E(R) scaled by (|E.Delta|/minimalDiscriminant)^(1/12)); (4) E.toProjective.tamagawaProduct equals the product over primes p dividing 2*Delta of the local Tamagawa factors w_p (since c_p = 1 at all good primes); (5) over K = Q, discr Q = 1 so the denominator of bsdQuotient E equals |C(Q)^tors|^2; and (6) when L is meromorphic on C agreeing with E.LSeries on Re(s) > 3/2 with meromorphicOrderAt L 1 = r and meromorphicTrailingCoeffAt L 1 = c*, modularity and the identity theorem imply L*(C, s) ~ c*(s - 1)^r.")
+
+(assume (bridge_full_bsd_invariants))
+
+(sense audit_bsd_full_defs
+  "In lean/BSD.lean, period E scales the real/complex period product by (|Algebra.norm Q E.Delta| / E.minimalDiscriminant.absNorm)^(1/12), Point.regulator E takes the absolute determinant of neronTateMatrix on a basis of E.Point / Submodule.torsion Z E.Point, tamagawaProduct takes the finprod of local tamagawaNumber over all finite places, tateShafarevich takes the kernel of local restriction maps in continuousCohomology 1 W.galoisRepresentation over all infinite and finite places, and bsdQuotient E is E.period * Point.regulator E * Nat.card E.tateShafarevich * E.toProjective.tamagawaProduct / (|(discr K : ℝ)|.sqrt * (Nat.card (AddCommGroup.torsion E.Point)) ^ 2).")
+
+(sense audit_mathlib_trailing_coeff
+  "In Meromorphic_TrailingCoefficient.lean, meromorphicTrailingCoeffAt f x is the unique value g x when f z = (z - x)^order * g z with g analytic at x.")
+
+(sense audit_mathlib_naive_height
+  "In Height_EllipticCurve.lean, Point.naiveHeight P is logHeight P.xRep, the logarithmic x-coordinate height.")
+
+(sense audit_mathlib_psi2sq
+  "In DivisionPolynomial_Basic.lean, Ψ₂Sq is 4*X^3 + b_2*X^2 + 2*b_4*X + b_6, satisfying C W.Ψ₂Sq = W.ψ₂^2 - 4 * W.toAffine.polynomial.")
+
+(sense audit_mathlib_cont_cohomology
+  "In ContCohomology_Basic.lean, continuousCohomology n A is the n-th homology of the complex of homogeneous continuous cochains of A.")
+
+(sense audit_mathlib_discr
+  "In Discriminant_Defs.lean, NumberField.discr K is Algebra.discr Z (RingOfIntegers.basis K).")
+
+(sense audit_mathlib_torsion
+  "In GroupTheory_Torsion.lean, torsion G is the torsion subgroup of a commutative group G.")
+
+(claim (audit_bsd_full_defs)
+  (witness "lean/BSD.lean"))
+
+(claim (audit_mathlib_trailing_coeff)
+  (witness "lean/mathlib/Meromorphic_TrailingCoefficient.lean"))
+
+(claim (audit_mathlib_naive_height)
+  (witness "lean/mathlib/Height_EllipticCurve.lean"))
+
+(claim (audit_mathlib_psi2sq)
+  (witness "lean/mathlib/DivisionPolynomial_Basic.lean"))
+
+(claim (audit_mathlib_cont_cohomology)
+  (witness "lean/mathlib/ContCohomology_Basic.lean"))
+
+(claim (audit_mathlib_discr)
+  (witness "lean/mathlib/Discriminant_Defs.lean"))
+
+(claim (audit_mathlib_torsion)
+  (witness "lean/mathlib/GroupTheory_Torsion.lean"))
+
+(sense finding_mordell_typeclass_hypothesis
+  "In lean/BSD.lean, theorem strongBSD takes [Module.Finite ℤ E.Point] as a typeclass hypothesis; by Mordell's theorem, C(Q) (formalized as E.Point) is a finitely generated abelian group for every elliptic curve C over Q.")
+
+(claim (finding_mordell_typeclass_hypothesis)
+  (and
+    (audit_bsd_rat_thm)
+    (rev_epoint_rank)
+    (bridge_mordell_finrank)))
+
+(sense end_to_end_strongbsd_implies_cmi_full
+  "Under the explicitly stated classical mathematical bridges and external Comparator verification of OAI.NumberTheory.EllipticCurve.BSD.FormalConjectures against lean/BSD.lean, the formalized theorem WeierstrassCurve.Affine.Rat.strongBSD implies both the base Birch and Swinnerton-Dyer Conjecture and Remark 1's refined leading-coefficient formula (L*(C, s) ~ c*(s - 1)^r with c* = |Ш_C| * R_∞ * w_∞ * (product over p dividing 2*Delta of w_p) / |C(Q)^tors|^2 and finiteness of Ш_C) on page 2 of Wiles's Clay Millennium Prize problem statement.")
+
+(claim (end_to_end_strongbsd_implies_cmi_full)
+  (and
+    (end_to_end_weakbsd_implies_cmi)
+    (audit_bsd_statement_exact)
+    (audit_bsd_full_defs)
+    (audit_cmi_remark1)
+    (finding_mordell_typeclass_hypothesis)
+    (bridge_full_bsd_invariants)))

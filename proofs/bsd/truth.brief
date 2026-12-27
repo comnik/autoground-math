@@ -287,3 +287,85 @@
     (p2_bsd_c_nonzero)
     (p2_bsd_r_is_rank)
     (p2_bsd_vanishing_iff_inf)))
+
+
+;; --- Page 2, Remark 1: Refined Leading-Coefficient Conjecture (Full BSD) ----
+
+(sense p2_rem1_completed_l_series
+  "In the refined version of the Birch and Swinnerton-Dyer Conjecture, one defines Euler factors at primes p dividing 2Δ to obtain the completed L-series L*(C, s).")
+
+(sense p2_rem1_leading_coeff_formula
+  "In the refined Birch and Swinnerton-Dyer Conjecture, the leading coefficient c* of the completed L-series L*(C, s) at s = 1 is predicted in terms of the order of the Tate-Shafarevich group, the regulator determinant, the real period factor, local factors w_p at primes p dividing 2*Delta, and the squared order of the torsion subgroup.")
+
+(sense p2_rem1_sha_hom_spaces
+  "In the refined Birch and Swinnerton-Dyer Conjecture, |Ш_C| is the order of the Tate-Shafarevich group of the elliptic curve C, which counts the number of equivalence classes of homogeneous spaces of C that have points in all local fields.")
+
+(sense p2_rem1_sha_finiteness
+  "The Tate-Shafarevich group Ш_C of an elliptic curve C over ℚ is not known in general to be finite although it is conjectured to be so.")
+
+(sense p2_rem1_regulator_det
+  "In the refined Birch and Swinnerton-Dyer Conjecture, the term R_∞ is an r × r determinant whose matrix entries are given by a height pairing applied to a system of generators of C(ℚ) / C(ℚ)^tors.")
+
+(sense p2_rem1_real_period_w_inf
+  "In the refined Birch and Swinnerton-Dyer Conjecture, w_∞ is a simple multiple of the real period of the elliptic curve C.")
+
+(sense p2_rem1_local_factors_wp
+  "In the refined version of the Birch and Swinnerton-Dyer Conjecture, the w_p's are elementary local factors.")
+
+(sense p2_rem1_torsion_denom
+  "In the refined version of the Birch and Swinnerton-Dyer Conjecture, the expression for c* has |C(ℚ)^tors|^2 in the denominator.")
+
+(claim (p2_rem1_completed_l_series)
+  (witness "ground_truth/birchswin-page-2.png"))
+
+(claim (p2_rem1_leading_coeff_formula)
+  (witness "ground_truth/birchswin-page-2.png"))
+
+(claim (p2_rem1_sha_hom_spaces)
+  (witness "ground_truth/birchswin-page-2.png"))
+
+(claim (p2_rem1_sha_finiteness)
+  (witness "ground_truth/birchswin-page-2.png"))
+
+(claim (p2_rem1_regulator_det)
+  (witness "ground_truth/birchswin-page-2.png"))
+
+(claim (p2_rem1_real_period_w_inf)
+  (witness "ground_truth/birchswin-page-2.png"))
+
+(claim (p2_rem1_local_factors_wp)
+  (witness "ground_truth/birchswin-page-2.png"))
+
+(claim (p2_rem1_torsion_denom)
+  (witness "ground_truth/birchswin-page-2.png"))
+
+;; 6. Refined Leading-Coefficient Conjecture (Full BSD, Remark 1)
+
+(certify (completed_l_series_def)
+  (p2_rem1_completed_l_series))
+
+(certify (refined_bsd_leading_coeff_formula)
+  (p2_rem1_leading_coeff_formula))
+
+(certify (sha_group_definition)
+  (p2_rem1_sha_hom_spaces))
+
+(certify (sha_conjectured_finite)
+  (p2_rem1_sha_finiteness))
+
+(certify (regulator_definition)
+  (p2_rem1_regulator_det))
+
+(certify (real_period_factor_definition)
+  (p2_rem1_real_period_w_inf))
+
+(certify (local_tamagawa_factors_definition)
+  (and
+    (p2_rem1_leading_coeff_formula)
+    (p2_rem1_local_factors_wp)))
+
+(certify (torsion_order_squared_denominator)
+  (and
+    (p1_mordell_tors_finite)
+    (p2_rem1_leading_coeff_formula)
+    (p2_rem1_torsion_denom)))

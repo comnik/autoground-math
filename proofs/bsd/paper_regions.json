@@ -120,25 +120,60 @@
       "path": "lean/mathlib/Meromorphic_Order.lean",
       "label": "Order",
       "role": "mathlib"
+    },
+    {
+      "path": "lean/mathlib/Meromorphic_TrailingCoefficient.lean",
+      "label": "Meromorphic_TrailingCoefficient.lean",
+      "role": "Mathlib"
+    },
+    {
+      "path": "lean/mathlib/Height_EllipticCurve.lean",
+      "label": "Height_EllipticCurve.lean",
+      "role": "Mathlib"
+    },
+    {
+      "path": "lean/mathlib/DivisionPolynomial_Basic.lean",
+      "label": "DivisionPolynomial_Basic.lean",
+      "role": "Mathlib"
+    },
+    {
+      "path": "lean/mathlib/GramMatrix.lean",
+      "label": "GramMatrix.lean",
+      "role": "Mathlib"
+    },
+    {
+      "path": "lean/mathlib/GroupTheory_Torsion.lean",
+      "label": "GroupTheory_Torsion.lean",
+      "role": "Mathlib"
+    },
+    {
+      "path": "lean/mathlib/Discriminant_Defs.lean",
+      "label": "Discriminant_Defs.lean",
+      "role": "Mathlib"
+    },
+    {
+      "path": "lean/mathlib/ContCohomology_Basic.lean",
+      "label": "ContCohomology_Basic.lean",
+      "role": "Mathlib"
     }
   ],
   "leanDeclarations": {
     "weakBSD": {
       "file": "lean/BSD.lean",
-      "startLine": 51,
-      "endLine": 57,
-      "label": "Rat.weakBSD"
+      "startLine": 220,
+      "endLine": 226,
+      "label": "Rat.strongBSD"
     },
     "WeakBSD": {
       "file": "lean/BSD.lean",
-      "startLine": 44,
-      "endLine": 47,
-      "label": "NumberField.WeakBSD"
+      "startLine": 211,
+      "endLine": 216,
+      "label": "NumberField.StrongBSD"
     },
     "HasMeromorphicContinuation": {
       "file": "lean/BSD.lean",
-      "startLine": 28,
-      "endLine": 33,
+      "startLine": 42,
+      "endLine": 49,
       "label": "HasMeromorphicContinuation",
       "gloss": "HasMeromorphicContinuation requires Meromorphic L and agreement with E.LSeries for Re(s) > 3/2. It does not itself prove that the L-series converges on that half-plane."
     },
@@ -307,9 +342,93 @@
     },
     "ratContext": {
       "file": "lean/BSD.lean",
-      "startLine": 51,
-      "endLine": 57,
+      "startLine": 218,
+      "endLine": 226,
       "label": "Rat.weakBSD context"
+    },
+    "period": {
+      "file": "lean/BSD.lean",
+      "label": "WeierstrassCurve.period",
+      "startLine": 70,
+      "endLine": 102,
+      "gloss": "Integrates 2 / √Ψ₂Sq(x) over ℝ (whole real locus E(ℝ)) and scales by (|Δ| / minimalDiscriminant)^(1/12) to a global minimal model."
+    },
+    "regulator": {
+      "file": "lean/BSD.lean",
+      "label": "Point.regulator",
+      "startLine": 109,
+      "endLine": 126,
+      "gloss": "Absolute determinant of the Néron–Tate height pairing Gram matrix on a ℤ-basis of E(K) modulo torsion."
+    },
+    "tamagawaProduct": {
+      "file": "lean/BSD.lean",
+      "label": "Projective.tamagawaProduct",
+      "startLine": 132,
+      "endLine": 151,
+      "gloss": "Finprod over all finite places of local Tamagawa numbers (translates of nonsingular reduction on local minimal integral models); equals 1 at good primes."
+    },
+    "tateShafarevich": {
+      "file": "lean/BSD.lean",
+      "label": "Affine.tateShafarevich",
+      "startLine": 181,
+      "endLine": 199,
+      "gloss": "Subgroup of H¹(G_K, E(K̄)) of continuous cohomology classes trivial at every infinite and finite place."
+    },
+    "bsdQuotient": {
+      "file": "lean/BSD.lean",
+      "label": "NumberField.bsdQuotient",
+      "startLine": 205,
+      "endLine": 211,
+      "gloss": "Predicted leading Taylor coefficient E.period * regulator * #Sha * tamagawaProduct / (√|discr K| * #tors²)."
+    },
+    "meromorphicTrailingCoeffAt": {
+      "file": "lean/mathlib/Meromorphic_TrailingCoefficient.lean",
+      "label": "meromorphicTrailingCoeffAt",
+      "startLine": 33,
+      "endLine": 44,
+      "gloss": "Leading coefficient g(x) in the local presentation f(z) = (z - x)^order * g(z) with g analytic at x."
+    },
+    "naiveHeight": {
+      "file": "lean/mathlib/Height_EllipticCurve.lean",
+      "label": "Point.naiveHeight",
+      "startLine": 37,
+      "endLine": 42,
+      "gloss": "Logarithmic height of the x-coordinate of an affine point on a Weierstrass curve."
+    },
+    "Psi2Sq": {
+      "file": "lean/mathlib/DivisionPolynomial_Basic.lean",
+      "label": "WeierstrassCurve.Ψ₂Sq",
+      "startLine": 112,
+      "endLine": 124,
+      "gloss": "Univariate polynomial 4X³ + b₂X² + 2b₄X + b₆ congruent to (2y + a₁x + a₃)² on the curve."
+    },
+    "gramMatrix": {
+      "file": "lean/mathlib/GramMatrix.lean",
+      "label": "Matrix.gram",
+      "startLine": 39,
+      "endLine": 44,
+      "gloss": "Gram matrix whose (i, j) entry is the pairing of vectors v_i and v_j."
+    },
+    "groupTorsion": {
+      "file": "lean/mathlib/GroupTheory_Torsion.lean",
+      "label": "CommGroup.torsion",
+      "startLine": 370,
+      "endLine": 380,
+      "gloss": "Subgroup of elements of finite order (additive counterpart AddCommGroup.torsion)."
+    },
+    "numberFieldDiscr": {
+      "file": "lean/mathlib/Discriminant_Defs.lean",
+      "label": "NumberField.discr",
+      "startLine": 35,
+      "endLine": 40,
+      "gloss": "Absolute discriminant of a number field K (equals 1 for K = ℚ)."
+    },
+    "continuousCohomology": {
+      "file": "lean/mathlib/ContCohomology_Basic.lean",
+      "label": "continuousCohomology",
+      "startLine": 129,
+      "endLine": 134,
+      "gloss": "n-th homology of the complex of homogeneous continuous cochains of a TopRep."
     }
   },
   "claims": [
@@ -1162,6 +1281,288 @@
         "bridge_mordell_background"
       ],
       "bridgeNote": "Order at least 1 means L vanishes at 1; under the conjecture that is equivalent to positive rank, hence infinitely many rational points."
+    },
+    {
+      "id": "p2_rem1_completed_l_series",
+      "htmlAnchor": "claim-p2_rem1_completed_l_series",
+      "requirementIds": [
+        "completed_l_series_def"
+      ],
+      "boxes": [
+        {
+          "page": 2,
+          "x": 0.212,
+          "y": 0.379,
+          "w": 0.605,
+          "h": 0.028
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "HasMeromorphicContinuation",
+          "WeakBSD"
+        ],
+        "highlight": [
+          "E.LSeries",
+          "StrongBSD"
+        ],
+        "note": "Mathlib's E.LSeries already includes local Euler factors at all finite primes including p | 2Δ, matching Wiles's completed L*(C, s)."
+      },
+      "definedBy": [
+        "LSeries",
+        "LFunction",
+        "localPolynomial"
+      ],
+      "bridges": [
+        "bridge_complete_to_incomplete_holo",
+        "bridge_trailing_coeff_bsd"
+      ],
+      "bridgeNote": "Mathlib's E.LSeries is already the completed L-series L*(C, s) over all primes p."
+    },
+    {
+      "id": "p2_rem1_leading_coeff_formula",
+      "htmlAnchor": "claim-p2_rem1_leading_coeff_formula",
+      "requirementIds": [
+        "refined_bsd_leading_coeff_formula",
+        "local_tamagawa_factors_definition",
+        "torsion_order_squared_denominator"
+      ],
+      "boxes": [
+        {
+          "page": 2,
+          "x": 0.212,
+          "y": 0.408,
+          "w": 0.605,
+          "h": 0.048
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD",
+          "bsdQuotient",
+          "weakBSD"
+        ],
+        "highlight": [
+          "meromorphicTrailingCoeffAt",
+          "bsdQuotient",
+          "strongBSD"
+        ],
+        "note": "NumberField.StrongBSD asserts meromorphicTrailingCoeffAt L 1 = bsdQuotient E, matching L*(C, s) ~ c*(s - 1)^r."
+      },
+      "definedBy": [
+        "meromorphicTrailingCoeffAt"
+      ],
+      "bridges": [
+        "bridge_trailing_coeff_bsd",
+        "bridge_mordell_background"
+      ],
+      "bridgeNote": "bridge_trailing_coeff_bsd identifies meromorphicTrailingCoeffAt L 1 with the leading Taylor coefficient c* of L*(C, s)."
+    },
+    {
+      "id": "p2_rem1_torsion_denom",
+      "htmlAnchor": "claim-p2_rem1_torsion_denom",
+      "requirementIds": [
+        "torsion_order_squared_denominator"
+      ],
+      "boxes": [
+        {
+          "page": 2,
+          "x": 0.56,
+          "y": 0.425,
+          "w": 0.115,
+          "h": 0.025
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "bsdQuotient"
+        ],
+        "highlight": [
+          "AddCommGroup.torsion",
+          "discr"
+        ],
+        "note": "bsdQuotient divides by |(discr K : ℝ)|.sqrt * (Nat.card (AddCommGroup.torsion E.Point))^2; over ℚ, discr ℚ = 1."
+      },
+      "definedBy": [
+        "groupTorsion",
+        "numberFieldDiscr"
+      ],
+      "bridges": [
+        "bridge_torsion_group_submod"
+      ],
+      "bridgeNote": "bridge_torsion_group_submod notes discr ℚ = 1 and identifies AddCommGroup.torsion E.Point with C(ℚ)^tors."
+    },
+    {
+      "id": "p2_rem1_sha_hom_spaces",
+      "htmlAnchor": "claim-p2_rem1_sha_hom_spaces",
+      "requirementIds": [
+        "sha_group_definition"
+      ],
+      "boxes": [
+        {
+          "page": 2,
+          "x": 0.212,
+          "y": 0.46,
+          "w": 0.605,
+          "h": 0.044
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "tateShafarevich",
+          "bsdQuotient"
+        ],
+        "highlight": [
+          "tateShafarevich",
+          "Nat.card"
+        ],
+        "note": "E.tateShafarevich is the subgroup of H¹(G_ℚ, E(ℚ̄)) of continuous cohomology classes trivial at every infinite and finite place."
+      },
+      "definedBy": [
+        "continuousCohomology"
+      ],
+      "bridges": [
+        "bridge_sha_wc_cohomology"
+      ],
+      "bridgeNote": "bridge_sha_wc_cohomology applies the Weil–Châtelet isomorphism identifying locally trivial H¹ classes with homogeneous spaces having local points everywhere."
+    },
+    {
+      "id": "p2_rem1_sha_finiteness",
+      "htmlAnchor": "claim-p2_rem1_sha_finiteness",
+      "requirementIds": [
+        "sha_conjectured_finite"
+      ],
+      "boxes": [
+        {
+          "page": 2,
+          "x": 0.212,
+          "y": 0.474,
+          "w": 0.605,
+          "h": 0.016
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD",
+          "tateShafarevich"
+        ],
+        "highlight": [
+          "Finite",
+          "tateShafarevich"
+        ],
+        "note": "NumberField.StrongBSD explicitly includes Finite E.tateShafarevich as a conjunct."
+      },
+      "definedBy": [
+        "continuousCohomology"
+      ],
+      "bridges": [
+        "bridge_sha_wc_cohomology"
+      ],
+      "bridgeNote": "bridge_sha_wc_cohomology identifies E.tateShafarevich with Ш_C, so Finite E.tateShafarevich directly formalizes finiteness of Ш_C."
+    },
+    {
+      "id": "p2_rem1_regulator_det",
+      "htmlAnchor": "claim-p2_rem1_regulator_det",
+      "requirementIds": [
+        "regulator_definition"
+      ],
+      "boxes": [
+        {
+          "page": 2,
+          "x": 0.212,
+          "y": 0.504,
+          "w": 0.605,
+          "h": 0.028
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "regulator",
+          "bsdQuotient"
+        ],
+        "highlight": [
+          "regulator",
+          "neronTateMatrix"
+        ],
+        "note": "Point.regulator E computes |det(neronTateMatrix)| on a ℤ-basis of E.Point / Submodule.torsion ℤ E.Point."
+      },
+      "definedBy": [
+        "naiveHeight",
+        "gramMatrix"
+      ],
+      "bridges": [
+        "bridge_canonical_height_regulator"
+      ],
+      "bridgeNote": "bridge_canonical_height_regulator verifies the Néron–Tate height pairing normalization from Mathlib's x-coordinate naiveHeight."
+    },
+    {
+      "id": "p2_rem1_local_factors_wp",
+      "htmlAnchor": "claim-p2_rem1_local_factors_wp",
+      "requirementIds": [
+        "local_tamagawa_factors_definition"
+      ],
+      "boxes": [
+        {
+          "page": 2,
+          "x": 0.212,
+          "y": 0.532,
+          "w": 0.3,
+          "h": 0.016
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "tamagawaProduct",
+          "bsdQuotient"
+        ],
+        "highlight": [
+          "tamagawaProduct",
+          "tamagawaNumber"
+        ],
+        "note": "E.toProjective.tamagawaProduct takes the finprod of local Tamagawa numbers over all finite places."
+      },
+      "definedBy": [
+        "minimal"
+      ],
+      "bridges": [
+        "bridge_tamagawa_good_reduction"
+      ],
+      "bridgeNote": "bridge_tamagawa_good_reduction notes that c_p = 1 at every prime of good reduction, reducing the finprod to ∏_{p | 2Δ} w_p."
+    },
+    {
+      "id": "p2_rem1_real_period_w_inf",
+      "htmlAnchor": "claim-p2_rem1_real_period_w_inf",
+      "requirementIds": [
+        "real_period_factor_definition"
+      ],
+      "boxes": [
+        {
+          "page": 2,
+          "x": 0.512,
+          "y": 0.532,
+          "w": 0.305,
+          "h": 0.028
+        }
+      ],
+      "theorem": {
+        "decls": [
+          "period",
+          "bsdQuotient"
+        ],
+        "highlight": [
+          "period",
+          "realPeriod"
+        ],
+        "note": "E.period integrates 2 / √Ψ₂Sq(x) over ℝ (both branches of E(ℝ)) and scales by (|E.Δ| / minimalDiscriminant)^(1/12)."
+      },
+      "definedBy": [
+        "Psi2Sq",
+        "minimal"
+      ],
+      "bridges": [
+        "bridge_real_period_minimal"
+      ],
+      "bridgeNote": "bridge_real_period_minimal identifies E.period with Wiles's real period factor w_∞ (automatically incorporating c_∞ ∈ {1, 2})."
     }
   ],
   "requirements": [
@@ -1851,6 +2252,183 @@
         "bridge_meromorphic_order_taylor"
       ],
       "bridgeNote": "The structure theorem and Mordell identify finrank with the free rank r in the paper's decomposition."
+    },
+    {
+      "id": "completed_l_series_def",
+      "claimIds": [
+        "p2_rem1_completed_l_series"
+      ],
+      "theorem": {
+        "decls": [
+          "HasMeromorphicContinuation",
+          "WeakBSD"
+        ],
+        "highlight": [
+          "E.LSeries"
+        ]
+      },
+      "definedBy": [
+        "LSeries",
+        "LFunction"
+      ],
+      "bridges": [
+        "bridge_complete_to_incomplete_holo",
+        "bridge_trailing_coeff_bsd"
+      ]
+    },
+    {
+      "id": "refined_bsd_leading_coeff_formula",
+      "claimIds": [
+        "p2_rem1_leading_coeff_formula"
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD",
+          "bsdQuotient",
+          "weakBSD"
+        ],
+        "highlight": [
+          "meromorphicTrailingCoeffAt",
+          "bsdQuotient"
+        ]
+      },
+      "definedBy": [
+        "meromorphicTrailingCoeffAt"
+      ],
+      "bridges": [
+        "bridge_trailing_coeff_bsd",
+        "bridge_mordell_background"
+      ]
+    },
+    {
+      "id": "sha_group_definition",
+      "claimIds": [
+        "p2_rem1_sha_hom_spaces"
+      ],
+      "theorem": {
+        "decls": [
+          "tateShafarevich",
+          "bsdQuotient"
+        ],
+        "highlight": [
+          "tateShafarevich"
+        ]
+      },
+      "definedBy": [
+        "continuousCohomology"
+      ],
+      "bridges": [
+        "bridge_sha_wc_cohomology"
+      ]
+    },
+    {
+      "id": "sha_conjectured_finite",
+      "claimIds": [
+        "p2_rem1_sha_finiteness"
+      ],
+      "theorem": {
+        "decls": [
+          "WeakBSD",
+          "tateShafarevich"
+        ],
+        "highlight": [
+          "Finite"
+        ]
+      },
+      "definedBy": [
+        "continuousCohomology"
+      ],
+      "bridges": [
+        "bridge_sha_wc_cohomology"
+      ]
+    },
+    {
+      "id": "regulator_definition",
+      "claimIds": [
+        "p2_rem1_regulator_det"
+      ],
+      "theorem": {
+        "decls": [
+          "regulator",
+          "bsdQuotient"
+        ],
+        "highlight": [
+          "regulator"
+        ]
+      },
+      "definedBy": [
+        "naiveHeight",
+        "gramMatrix"
+      ],
+      "bridges": [
+        "bridge_canonical_height_regulator"
+      ]
+    },
+    {
+      "id": "real_period_factor_definition",
+      "claimIds": [
+        "p2_rem1_real_period_w_inf"
+      ],
+      "theorem": {
+        "decls": [
+          "period",
+          "bsdQuotient"
+        ],
+        "highlight": [
+          "period"
+        ]
+      },
+      "definedBy": [
+        "Psi2Sq",
+        "minimal"
+      ],
+      "bridges": [
+        "bridge_real_period_minimal"
+      ]
+    },
+    {
+      "id": "local_tamagawa_factors_definition",
+      "claimIds": [
+        "p2_rem1_local_factors_wp",
+        "p2_rem1_leading_coeff_formula"
+      ],
+      "theorem": {
+        "decls": [
+          "tamagawaProduct",
+          "bsdQuotient"
+        ],
+        "highlight": [
+          "tamagawaProduct"
+        ]
+      },
+      "definedBy": [
+        "minimal"
+      ],
+      "bridges": [
+        "bridge_tamagawa_good_reduction"
+      ]
+    },
+    {
+      "id": "torsion_order_squared_denominator",
+      "claimIds": [
+        "p2_rem1_torsion_denom",
+        "p2_rem1_leading_coeff_formula"
+      ],
+      "theorem": {
+        "decls": [
+          "bsdQuotient"
+        ],
+        "highlight": [
+          "AddCommGroup.torsion"
+        ]
+      },
+      "definedBy": [
+        "groupTorsion",
+        "numberFieldDiscr"
+      ],
+      "bridges": [
+        "bridge_torsion_group_submod"
+      ]
     }
   ],
   "defaultLeanFile": "lean/BSD.lean",
@@ -1863,13 +2441,13 @@
     ],
     "challengeFile": "lean/BSD.lean",
     "comparatorConfig": "lean/BSD.json",
-    "summary": "Comparator checks the solution against BSD.lean using only propext, Classical.choice, and Quot.sound. BSD.lean itself is the challenge statement and ends in sorry.",
+    "summary": "Comparator checks OAI.NumberTheory.EllipticCurve.BSD.FormalConjectures against FCStrongBSD (lean/BSD.lean) using only propext, Classical.choice, and Quot.sound. The challenge statement ends in sorry.",
     "details": [
-      "lean/BSD.json: challenge_module ComparatorChallenges.BSD, solution_module OAI.NumberTheory.BSD.WeakBSD, theorem_names [WeierstrassCurve.Affine.Rat.weakBSD], definition_names [], permitted_axioms [propext, Classical.choice, Quot.sound], enable_nanoda false.",
-      "correspondence.brief audit_bsd_imports_only_mathlib: BSD.lean has a single import (public import Mathlib), introduces no custom axioms, and declares HasMeromorphicContinuation, NumberField.WeakBSD, and theorem Rat.weakBSD with body sorry.",
-      "correspondence.brief ext_comparator_verified: running the Comparator verifies that OAI.NumberTheory.BSD.WeakBSD proves Rat.weakBSD with the exact type declared in BSD.lean using only those three axioms, without sorryAx. This check is an external tool boundary and was not executed locally.",
-      "data.json audit note: enable_nanoda is false, so Comparator's independent Rust kernel checker is disabled.",
-      "Pinned Mathlib commit recorded by the certificate: d13f23b7."
+      "lean/BSD.json (from openai/math 0364b3e0 ComparatorChallenges/FCStrongBSD.json): challenge_module ComparatorChallenges.FCStrongBSD, solution_module OAI.NumberTheory.EllipticCurve.BSD.FormalConjectures, theorem_names [WeierstrassCurve.Affine.Rat.strongBSD], definition_names [], permitted_axioms [propext, Classical.choice, Quot.sound], enable_nanoda false.",
+      "correspondence.brief audit_bsd_imports_only_mathlib: lean/BSD.lean has a single import (public import Mathlib), introduces no custom axioms, and declares HasMeromorphicContinuation, period, regulator, tamagawaProduct, tateShafarevich, bsdQuotient, NumberField.StrongBSD, and theorem Rat.strongBSD with body sorry.",
+      "correspondence.brief finding_mordell_typeclass_hypothesis: Rat.strongBSD takes [Module.Finite ℤ E.Point] as a typeclass hypothesis, discharged for every elliptic curve over ℚ by Mordell's theorem.",
+      "correspondence.brief ext_comparator_verified: running Comparator verifies the solution proves Rat.strongBSD with the exact declared type using only the three permitted axioms, without sorryAx (external tool boundary, not executed locally).",
+      "enable_nanoda remains false, disabling Comparator's independent Rust kernel checker. Pinned Mathlib commit: d13f23b7."
     ]
   },
   "bridgeCatalog": {
@@ -1916,15 +2494,59 @@
     "bridge_bad_factors_nonzero": {
       "class": "analytic",
       "label": "Analytic / factor equivalence"
+    },
+    "bridge_cubic_discriminant_scaling": {
+      "class": "definition",
+      "label": "Weierstrass Δ = 16 Δ_cubic"
+    },
+    "bridge_hasse_convergence": {
+      "class": "analytic",
+      "label": "Hasse bound convergence on Re(s) > 3/2"
+    },
+    "bridge_complete_to_incomplete_holo": {
+      "class": "analytic",
+      "label": "Complete vs incomplete L-series holomorphy"
+    },
+    "bridge_rank_zero_vanishing": {
+      "class": "classical",
+      "label": "Rank 0 iff finite rational points"
+    },
+    "bridge_local_np_ap_def": {
+      "class": "definition",
+      "label": "Mod-p point count N_p & trace a_p"
+    },
+    "bridge_sha_wc_cohomology": {
+      "class": "classical",
+      "label": "Weil–Châtelet H¹ ≃ homogeneous spaces"
+    },
+    "bridge_canonical_height_regulator": {
+      "class": "classical",
+      "label": "Néron–Tate canonical height & regulator R_∞"
+    },
+    "bridge_real_period_minimal": {
+      "class": "analytic",
+      "label": "Minimal real period integral w_∞"
+    },
+    "bridge_tamagawa_good_reduction": {
+      "class": "classical",
+      "label": "Tamagawa c_p = 1 at good primes"
+    },
+    "bridge_torsion_group_submod": {
+      "class": "definition",
+      "label": "discr ℚ = 1 & torsion subgroup"
+    },
+    "bridge_trailing_coeff_bsd": {
+      "class": "analytic",
+      "label": "Trailing coefficient = leading Taylor coeff c*"
     }
   },
   "reverseAudit": {
     "source": "correspondence.brief audit_bsd_statement_exact",
-    "statement": "Rat.weakBSD quantifies over E : Affine ℚ with [E.IsElliptic] and asserts that there exists L : ℂ → ℂ such that Meromorphic L, L s = E.LSeries s whenever 3/2 < Re(s), and meromorphicOrderAt L 1 = Module.finrank ℤ E.Point.",
+    "statement": "Rat.strongBSD quantifies over E : Affine ℚ with [E.IsElliptic] and [Module.Finite ℤ E.Point] and asserts ∃ L : ℂ → ℂ such that Meromorphic L, L s = E.LSeries s for Re(s) > 3/2, meromorphicOrderAt L 1 = Module.finrank ℤ E.Point, Finite E.tateShafarevich, and meromorphicTrailingCoeffAt L 1 = bsdQuotient E.",
     "paperCoverage": {
-      "mappedClaims": 24,
-      "totalClaims": 24,
-      "note": "All 24 extracted truth.brief claims on pages 1–2 are mapped in this file."
+      "mappedClaims": 32,
+      "totalClaims": 32,
+      "note": "All 32 extracted truth.brief claims on pages 1–2 (including Remark 1's refined leading-coefficient formula) are mapped in this file."
     },
     "clauses": [
       {
@@ -1989,6 +2611,39 @@
           "p1_mordell_fg"
         ],
         "note": "The order at s = 1 is equated with Module.finrank ℤ E.Point. Identifying that number with the paper's rank r uses Mordell as background."
+      },
+      {
+        "id": "hyp_mordell_finite",
+        "kind": "hypothesis",
+        "lean": "[Module.Finite ℤ E.Point]",
+        "claimIds": [
+          "p1_mordell_fg",
+          "p2_rem1_leading_coeff_formula"
+        ],
+        "note": "FCStrongBSD takes finite generation of E(ℚ) as a typeclass hypothesis (discharged by Mordell's theorem; contrast OpenAI's companion StrongBSD.lean which proves it inline)."
+      },
+      {
+        "id": "finite_sha",
+        "kind": "clause",
+        "lean": "Finite E.tateShafarevich",
+        "claimIds": [
+          "p2_rem1_sha_finiteness",
+          "p2_rem1_sha_hom_spaces"
+        ],
+        "note": "Explicitly asserts finiteness of the continuous Galois cohomology Tate–Shafarevich group."
+      },
+      {
+        "id": "trailing_coeff_bsd_quotient",
+        "kind": "clause",
+        "lean": "meromorphicTrailingCoeffAt L 1 = bsdQuotient E",
+        "claimIds": [
+          "p2_rem1_leading_coeff_formula",
+          "p2_rem1_regulator_det",
+          "p2_rem1_real_period_w_inf",
+          "p2_rem1_local_factors_wp",
+          "p2_rem1_torsion_denom"
+        ],
+        "note": "Equates the trailing meromorphic coefficient at s = 1 with the full BSD leading-coefficient quotient (period, regulator, #Sha, Tamagawa product, torsion²)."
       }
     ]
   }

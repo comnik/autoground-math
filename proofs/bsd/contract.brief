@@ -2,23 +2,16 @@
 
 ;; ============================================================================
 ;; Official Clay Millennium Prize Problem:
-;; The Birch and Swinnerton-Dyer Conjecture
+;; The Birch and Swinnerton-Dyer Conjecture (Weak + Refined / Full BSD)
 ;;
 ;; Artifact-agnostic, single-clause mathematical requirements capturing every
-;; normative definition and statement that constitutes the Millennium Prize
-;; Problem.
-;;
-;; Scope note (refined leading-coefficient conjecture):
-;; The base Millennium Prize Problem stated here uses the incomplete L-series
-;; L(C, s) (omitting Euler factors for primes p dividing 2*Delta) and asserts
-;; only the order of vanishing r = rank(C(Q)) at s = 1 with an unspecified
-;; nonzero leading coefficient c != 0. The refined version of the conjecture
-;; (which adds Euler factors at primes p dividing 2*Delta to form a completed
-;; L-series L*(C, s) and predicts L*(C, s) ~ c*(s - 1)^r with c* given in
-;; terms of the order of the Tate-Shafarevich group, the regulator determinant,
-;; the real period factor, local factors at primes dividing 2*Delta, and the
-;; squared order of the torsion subgroup) is out of scope of the base
-;; Millennium Prize Problem requirements below.
+;; normative definition and statement in Andrew Wiles's official Clay
+;; Millennium Prize Problem statement (pages 1-2), including both:
+;;   - Sections 1-5: the base Millennium Prize Problem (weak BSD, incomplete
+;;     L-series L(C, s), order of vanishing r = rank(C(Q)) at s = 1), and
+;;   - Section 6: Remark 1's refined leading-coefficient conjecture (full BSD,
+;;     completed L-series L*(C, s), finiteness of Sha, regulator R_inf, real
+;;     period factor w_inf, local factors w_p, and torsion denominator).
 ;; ============================================================================
 
 ;; --- 1. Elliptic curves over Q and the group of rational points -------------
@@ -102,3 +95,29 @@
 
 (requirement bsd_vanishing_iff_infinite
   "As an immediate consequence of the Birch and Swinnerton-Dyer Conjecture, for every elliptic curve C over ℚ, L(C, 1) = 0 if and only if C(ℚ) is infinite.")
+
+;; --- 6. Refined Leading-Coefficient Conjecture (Full BSD, Remark 1) ---------
+
+(requirement completed_l_series_def
+  "In the refined Birch and Swinnerton-Dyer Conjecture, Euler factors are defined at primes p dividing 2Δ to obtain the completed L-series L*(C, s).")
+
+(requirement refined_bsd_leading_coeff_formula
+  "In the refined Birch and Swinnerton-Dyer Conjecture, the leading coefficient c* of the completed L-series L*(C, s) at s = 1 is predicted in terms of the order of the Tate-Shafarevich group, the regulator determinant, the real period factor, local factors w_p at primes p dividing 2*Delta, and the squared order of the torsion subgroup.")
+
+(requirement sha_group_definition
+  "In the refined Birch and Swinnerton-Dyer Conjecture, |Ш_C| is the order of the Tate-Shafarevich group of the elliptic curve C, which counts the number of equivalence classes of homogeneous spaces of C that have points in all local fields.")
+
+(requirement sha_conjectured_finite
+  "The Tate-Shafarevich group Ш_C of an elliptic curve C over ℚ is conjectured to be finite.")
+
+(requirement regulator_definition
+  "In the refined Birch and Swinnerton-Dyer Conjecture, R_∞ is an r × r determinant whose matrix entries are given by a height pairing applied to a system of generators of C(ℚ) / C(ℚ)^tors.")
+
+(requirement real_period_factor_definition
+  "In the refined Birch and Swinnerton-Dyer Conjecture, w_∞ is a simple multiple of the real period of the elliptic curve C.")
+
+(requirement local_tamagawa_factors_definition
+  "In the refined Birch and Swinnerton-Dyer Conjecture, the w_p for primes p dividing 2Δ are elementary local factors.")
+
+(requirement torsion_order_squared_denominator
+  "In the refined Birch and Swinnerton-Dyer Conjecture, the leading coefficient c* has denominator |C(ℚ)^tors|^2, the squared order of the torsion subgroup of C(ℚ).")

@@ -249,6 +249,23 @@ REQUIREMENT_SECTIONS = [
             "bsd_vanishing_iff_infinite",
         ],
     },
+    {
+        "id": "sec-6",
+        "numeral": "VI",
+        "title": "Refined Leading-Coefficient Conjecture (Full BSD, Remark 1)",
+        "titleLatex": r"Refined Leading-Coefficient Conjecture (Full BSD, Remark 1)",
+        "subtitle": r"Completed $L$-series $L^*(C, s)$ with Euler factors at $p \mid 2\Delta$, leading Taylor coefficient $c^*$, finiteness of $\mathrm{III}_C$, regulator $R_\infty$, real period $w_\infty$, local Tamagawa factors $w_p$, and torsion denominator.",
+        "requirements": [
+            "completed_l_series_def",
+            "refined_bsd_leading_coeff_formula",
+            "sha_group_definition",
+            "sha_conjectured_finite",
+            "regulator_definition",
+            "real_period_factor_definition",
+            "local_tamagawa_factors_definition",
+            "torsion_order_squared_denominator",
+        ],
+    },
 ]
 
 REQUIREMENT_LATEX = {
@@ -300,6 +317,30 @@ REQUIREMENT_LATEX = {
         r"In the Taylor expansion $L(C, s) = c(s - 1)^r + \text{higher order terms}$ at $s = 1$ stated by the Birch and Swinnerton-Dyer Conjecture, the exponent $r$ equals the rank of $C(\mathbb{Q})$, namely $r = \operatorname{rank}(C(\mathbb{Q}))$.",
     "bsd_vanishing_iff_infinite":
         r"As an immediate consequence of the Birch and Swinnerton-Dyer Conjecture, for every elliptic curve $C$ over $\mathbb{Q}$, $L(C, 1) = 0$ if and only if $C(\mathbb{Q})$ is infinite.",
+    "completed_l_series_def": (
+        r"In the refined Birch and Swinnerton-Dyer Conjecture, Euler factors are defined at primes $p \mid 2\Delta$ to obtain the completed $L$-series $L^*(C, s)$."
+    ),
+    "refined_bsd_leading_coeff_formula": (
+        r"The refined Birch and Swinnerton-Dyer Conjecture predicts that $L^*(C, s) \sim c^*(s - 1)^r$ with $c^* = \lvert\mathrm{III}_C\rvert R_\infty w_\infty \prod_{p \mid 2\Delta} w_p / \lvert C(\mathbb{Q})^{\mathrm{tors}}\rvert^2$."
+    ),
+    "sha_group_definition": (
+        r"In the refined Birch and Swinnerton-Dyer Conjecture, $\lvert\mathrm{III}_C\rvert$ is the order of the Tate–Shafarevich group of $C$, counting equivalence classes of homogeneous spaces of $C$ with points in all local fields."
+    ),
+    "sha_conjectured_finite": (
+        r"The Tate–Shafarevich group $\mathrm{III}_C$ of an elliptic curve $C$ over $\mathbb{Q}$ is conjectured to be finite."
+    ),
+    "regulator_definition": (
+        r"In the refined Birch and Swinnerton-Dyer Conjecture, $R_\infty$ is an $r \times r$ determinant whose matrix entries are given by a height pairing applied to a system of generators of $C(\mathbb{Q})/C(\mathbb{Q})^{\mathrm{tors}}$."
+    ),
+    "real_period_factor_definition": (
+        r"In the refined Birch and Swinnerton-Dyer Conjecture, $w_\infty$ is a simple multiple of the real period of the elliptic curve $C$."
+    ),
+    "local_tamagawa_factors_definition": (
+        r"In the refined Birch and Swinnerton-Dyer Conjecture, the $w_p$ for primes $p \mid 2\Delta$ are elementary local factors."
+    ),
+    "torsion_order_squared_denominator": (
+        r"In the refined Birch and Swinnerton-Dyer Conjecture, the leading coefficient $c^*$ has denominator $\lvert C(\mathbb{Q})^{\mathrm{tors}}\rvert^2$, the squared order of the torsion subgroup of $C(\mathbb{Q})$."
+    ),
 }
 
 
@@ -427,6 +468,38 @@ LEAN_VERDICTS = {
         "category": "background",
         "oracle": {"conf": 0.77, "e": 0.14, "c": 0.01, "n": 0.85},
         "note": r"Unstated corollary: `BSD.lean` formalizes the rank-equality theorem `meromorphicOrderAt L 1 = Module.finrank ℤ E.Point` and does not state the immediate corollary $L(C, 1) = 0 \iff C(\mathbb{Q})\text{ is infinite}$ as a separate theorem (it follows immediately from `bsd_order_equals_rank`, `bsd_leading_coeff_nonzero`, and Mordell's theorem).",
+    },
+    "completed_l_series_def": {
+        "status": "certified",
+        "category": "certified",
+    },
+    "refined_bsd_leading_coeff_formula": {
+        "status": "certified",
+        "category": "certified",
+    },
+    "sha_group_definition": {
+        "status": "certified",
+        "category": "certified",
+    },
+    "sha_conjectured_finite": {
+        "status": "certified",
+        "category": "certified",
+    },
+    "regulator_definition": {
+        "status": "certified",
+        "category": "certified",
+    },
+    "real_period_factor_definition": {
+        "status": "certified",
+        "category": "certified",
+    },
+    "local_tamagawa_factors_definition": {
+        "status": "certified",
+        "category": "certified",
+    },
+    "torsion_order_squared_denominator": {
+        "status": "certified",
+        "category": "certified",
     },
 }
 
@@ -809,15 +882,15 @@ def main():
     # Reverse audit & drift test metadata (verified in session 015e3ebc)
     audit_meta = {
         "correspondence": {
-            "passed": 62,
-            "total": 62,
-            "assumptions": 10,
+            "passed": 72,
+            "total": 72,
+            "assumptions": 11,
             "file": "correspondence.brief",
             "highlights": [
                 {
                     "title": "End-to-End Equivalence Verified",
                     "badge": "✓ Certified",
-                    "body": r"Under the 9 classical mathematical bridges and external `comparator` verification of `OAI.NumberTheory.BSD.WeakBSD`, `WeierstrassCurve.Affine.Rat.weakBSD` implies Andrew Wiles's official Clay Millennium Prize Conjecture on page 2 of `birchswin.pdf`.",
+                    "body": r"Under the 9 classical mathematical bridges and external `comparator` verification of `OAI.NumberTheory.EllipticCurve.BSD.FormalConjectures`, `WeierstrassCurve.Affine.Rat.strongBSD` implies Andrew Wiles's official Clay Millennium Prize Conjecture on page 2 of `birchswin.pdf`.",
                 },
                 {
                     "title": "No Off-by-One Bug in Frobenius Trace",
@@ -869,6 +942,14 @@ def main():
                 "leanStatement": "n/a",
                 "effect": r"`p2_bsd_c_nonzero` ($c = 0.99$) contradicted; `bsd_leading_coeff_nonzero` and `bsd_vanishing_iff_infinite` flip `✓ → ?`.",
             },
+            {
+                "id": "M5",
+                "target": "lean/BSD.lean + lean/BSD.json",
+                "mutation": r"Upstream upgrade from weak BSD to full BSD (`FCStrongBSD.lean` / `FCStrongBSD.json`, `openai/math` `0364b3e0`) checked against unmodified weak-BSD briefs",
+                "correspondence": "62/62 → 44/62 (false)",
+                "leanStatement": "77/89 → 47/89 (unknown)",
+                "effect": r"`audit_bsd_imports_only_mathlib` ($c = 1.00$) & `audit_bsd_json_config` ($c = 1.00$) hard-contradicted; `audit_bsd_rat_thm` ($c = 0.72$) & `lean_bsd_quantifies_elliptic_rat` ($c = 0.77$) caught `weakBSD` → `strongBSD` and new full-BSD declarations.",
+            },
         ],
         "commands": [
             "autoground check truth.brief --against contract.brief --budget 50",
@@ -889,7 +970,7 @@ def main():
                 {"path": "ground_truth/birchswin.pdf", "desc": "Full official Clay Mathematics Institute PDF", "type": "pdf"},
             ],
             "lean": [
-                {"path": "lean/BSD.lean", "desc": "OpenAI BSD challenge statement (WeierstrassCurve.Affine.Rat.weakBSD)"},
+                {"path": "lean/BSD.lean", "desc": "OpenAI BSD challenge statement (WeierstrassCurve.Affine.Rat.strongBSD)"},
                 {"path": "lean/BSD.json", "desc": "Comparator configuration & permitted axioms"},
                 {"path": "lean/mathlib/Weierstrass.lean", "desc": "WeierstrassCurve structure, Delta, IsElliptic"},
                 {"path": "lean/mathlib/Affine_Basic.lean", "desc": "Affine coordinates, Equation, equation_iff_nonsingular"},
@@ -902,6 +983,13 @@ def main():
                 {"path": "lean/mathlib/LSeries_Basic.lean", "desc": "Complex LSeries tsum definition"},
                 {"path": "lean/mathlib/Meromorphic_Basic.lean", "desc": "Meromorphic & MeromorphicAt definitions"},
                 {"path": "lean/mathlib/Meromorphic_Order.lean", "desc": "meromorphicOrderAt_eq_int_iff"},
+                {"path": "lean/mathlib/Meromorphic_TrailingCoefficient.lean", "desc": "meromorphicTrailingCoeffAt definition"},
+                {"path": "lean/mathlib/Height_EllipticCurve.lean", "desc": "Point.naiveHeight (logarithmic x-coordinate height)"},
+                {"path": "lean/mathlib/DivisionPolynomial_Basic.lean", "desc": "Ψ₂Sq polynomial for the invariant differential"},
+                {"path": "lean/mathlib/GramMatrix.lean", "desc": "Matrix.gram for height pairing regulator"},
+                {"path": "lean/mathlib/GroupTheory_Torsion.lean", "desc": "Torsion subgroup definition"},
+                {"path": "lean/mathlib/Discriminant_Defs.lean", "desc": "NumberField.discr (equals 1 over ℚ)"},
+                {"path": "lean/mathlib/ContCohomology_Basic.lean", "desc": "continuousCohomology for Tate–Shafarevich group"},
             ],
         },
     }
@@ -912,14 +1000,14 @@ def main():
             "title": "The Birch and Swinnerton-Dyer Conjecture",
             "documentTitle": "Birch & Swinnerton-Dyer Conjecture — autoground math",
             "ledeHtml": (
-                "24-clause grounding contract bridging Andrew Wiles&rsquo;s Clay Millennium Prize statement "
-                "(<code>truth.brief</code>, 24/24) and OpenAI&rsquo;s Lean&nbsp;4 formalization "
-                "(<code>lean_statement.brief</code>, 12/24 direct · <code>correspondence.brief</code>, 62/62)."
+                "32-clause grounding contract bridging Andrew Wiles&rsquo;s Clay Millennium Prize statement (including Remark&nbsp;1) "
+                "(<code>truth.brief</code>, 32/32) and OpenAI&rsquo;s Lean&nbsp;4 formalization "
+                "(<code>lean_statement.brief</code>, 32/32 under bridges · <code>correspondence.brief</code>, 72/72)."
             ),
             "verdictHtml": (
                 "<strong>Verdict.</strong> "
-                "<code>WeierstrassCurve.Affine.Rat.weakBSD</code> (Mathlib <code>d13f23b7</code>) "
-                "faithfully implies Wiles&rsquo;s official conjecture under 11 explicit classical bridges "
+                "<code>WeierstrassCurve.Affine.Rat.strongBSD</code> (Mathlib <code>d13f23b7</code>) "
+                "faithfully implies both Wiles&rsquo;s main conjecture and Remark&nbsp;1&rsquo;s full BSD formula under explicit classical bridges "
                 "and external <code>comparator</code> checking. Three literal divergences are harmless at $s = 1$."
             ),
             "contractFile": "contract.brief",
@@ -947,17 +1035,17 @@ def main():
             ],
         },
         "summary": {
-            "totalRequirements": 24,
-            "truthCertified": 24,
+            "totalRequirements": 32,
+            "truthCertified": 32,
             "truthAssumptions": 0,
             "leanCertified": sum(1 for v in LEAN_VERDICTS.values() if v["category"] == "certified"),
             "leanDivergence": sum(1 for v in LEAN_VERDICTS.values() if v["category"] == "divergence"),
             "leanBackground": sum(1 for v in LEAN_VERDICTS.values() if v["category"] == "background"),
             "leanScope": sum(1 for v in LEAN_VERDICTS.values() if v["category"] == "scope"),
-            "leanInternalClaims": 65,
+            "leanInternalClaims": 100,
             "leanAssumptions": len(waivers_out),
-            "correspondencePassed": 62,
-            "correspondenceTotal": 62,
+            "correspondencePassed": 72,
+            "correspondenceTotal": 72,
             "mathlibCommit": "d13f23b7",
         },
         "sections": sections_out,
