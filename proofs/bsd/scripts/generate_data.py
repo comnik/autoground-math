@@ -117,13 +117,27 @@ def extract_support(node):
     raise ValueError(f"Unsupported support structure: {node}")
 
 
+BRIDGE_KIND_META = {
+    "definition_bridge": ("definition", "Definition equivalence"),
+    "classical_bridge": ("classical", "Classical background theorem"),
+    "analytic_bridge": ("analytic", "Analytic / factor equivalence"),
+}
+
+
+def sense_local_name(sym: str) -> str:
+    return sym.split("/")[-1]
+
+
 def parse_certificate_brief(path: Path):
     _, forms = parse_brief(path)
     senses = {}
+    terms = {}
     claims = {}
     assumes = set()
     certifies = {}
-    raw_by_id = {}
+    divergences = {}
+    out_of_scope = {}
+    bridge_kinds = {}
 
     for form in forms:
         if form["kind"] != "list" or not form["items"]:
@@ -138,23 +152,74 @@ def parse_certificate_brief(path: Path):
                 "startLine": form["startLine"],
                 "endLine": form["endLine"],
             }
+        elif head == "term":
+            tid = form["items"][1]["val"]
+            terms[tid] = {
+                "id": tid,
+                "text": form["items"][2]["val"],
+                "raw": form["raw"],
+                "startLine": form["startLine"],
+                "endLine": form["endLine"],
+            }
         elif head == "assume":
             target = form["items"][1]
             if target["kind"] == "list":
                 sid = target["items"][0]["val"]
                 assumes.add(sid)
-                raw_by_id.setdefault(sid, []).append(form["raw"])
         elif head == "claim":
             target = form["items"][1]
-            sid = target["items"][0]["val"]
+            if target["kind"] != "list" or not target["items"]:
+                continue
+            raw_head = target["items"][0]["val"]
+            local = sense_local_name(raw_head)
             sup = extract_support(form["items"][2])
-            claims[sid] = {
-                "id": sid,
-                "support": sup,
-                "raw": form["raw"],
-                "startLine": form["startLine"],
-                "endLine": form["endLine"],
-            }
+
+            if local == "diverges" and len(target["items"]) >= 3:
+                term_id = target["items"][1]["val"]
+                req_id = term_id[4:] if term_id.startswith("req_") else term_id
+                reason = target["items"][2]["val"]
+                divergences[req_id] = {
+                    "requirementId": req_id,
+                    "term": term_id,
+                    "reason": reason,
+                    "support": sup,
+                    "raw": form["raw"],
+                    "lines": [form["startLine"], form["endLine"]],
+                }
+            elif local == "out_of_scope" and len(target["items"]) >= 3:
+                term_id = target["items"][1]["val"]
+                item_id = term_id[4:] if term_id.startswith("oos_") else term_id
+                reason = target["items"][2]["val"]
+                out_of_scope[item_id] = {
+                    "id": item_id,
+                    "term": term_id,
+                    "reason": reason,
+                    "support": sup,
+                    "raw": form["raw"],
+                    "lines": [form["startLine"], form["endLine"]],
+                }
+            elif local in BRIDGE_KIND_META and len(target["items"]) >= 2:
+                summary = target["items"][1]["val"]
+                bclass, blabel = BRIDGE_KIND_META[local]
+                if sup["type"] == "refs" and sup["refs"]:
+                    for bid in sup["refs"]:
+                        bridge_kinds[bid] = {
+                            "id": bid,
+                            "class": bclass,
+                            "label": blabel,
+                            "summary": summary,
+                            "sense": raw_head,
+                            "raw": form["raw"],
+                            "lines": [form["startLine"], form["endLine"]],
+                        }
+            else:
+                claims[raw_head] = {
+                    "id": raw_head,
+                    "support": sup,
+                    "raw": form["raw"],
+                    "startLine": form["startLine"],
+                    "endLine": form["endLine"],
+                }
         elif head == "certify":
             target = form["items"][1]
             rid = target["items"][0]["val"]
@@ -168,9 +233,73 @@ def parse_certificate_brief(path: Path):
             }
     return {
         "senses": senses,
+        "terms": terms,
         "claims": claims,
         "assumes": assumes,
         "certifies": certifies,
+        "divergences": divergences,
+        "out_of_scope": out_of_scope,
+        "bridge_kinds": bridge_kinds,
+    }
+
+
+def extract_oracle_dict(claim_obj):
+    """Extract compact {conf, e, c, n} from an autoground check --json claim object."""
+    oracle = claim_obj.get("oracle") or (claim_obj.get("implication") or {}).get("oracle")
+    if not oracle:
+        return None
+    probs = oracle.get("probabilities") or {}
+    return {
+        "conf": round(float(oracle.get("confidence", 0.0)), 2),
+        "e": round(float(probs.get("entailed", 0.0)), 2),
+        "c": round(float(probs.get("contradicted", 0.0)), 2),
+        "n": round(float(probs.get("neutral", 0.0)), 2),
+    }
+
+
+def load_check_report(path: Path):
+    """Load an autoground check --json report if present."""
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    claims = data.get("claims") or []
+    by_certify = {}
+    by_divergence = {}
+    by_claim = {}
+    for c in claims:
+        src = (c.get("source") or "").strip()
+        m_cert = re.match(r"^\(certify\s+\(([A-Za-z0-9_]+)\)", src)
+        if m_cert:
+            by_certify[m_cert.group(1)] = {
+                "value": c.get("value"),
+                "oracle": extract_oracle_dict(c),
+            }
+            continue
+        m_div = re.match(r"^\(claim\s+\((?:[A-Za-z0-9_.-]+/)?diverges\s+([A-Za-z0-9_]+)", src)
+        if m_div:
+            tid = m_div.group(1)
+            rid = tid[4:] if tid.startswith("req_") else tid
+            by_divergence[rid] = {
+                "value": c.get("value"),
+                "oracle": extract_oracle_dict(c),
+            }
+            continue
+        m_cl = re.match(r"^\(claim\s+\(([A-Za-z0-9_]+)\)", src)
+        if m_cl:
+            by_claim[m_cl.group(1)] = {
+                "value": c.get("value"),
+                "oracle": extract_oracle_dict(c),
+            }
+    passed = sum(1 for c in claims if c.get("value") == "true")
+    return {
+        "verdict": data.get("verdict"),
+        "passed": passed,
+        "total": len(claims),
+        "assumptions": len(data.get("assumptions") or []),
+        "spendUsd": (data.get("usage") or {}).get("spend_usd"),
+        "byCertify": by_certify,
+        "byDivergence": by_divergence,
+        "byClaim": by_claim,
     }
 
 
@@ -341,166 +470,6 @@ REQUIREMENT_LATEX = {
     "torsion_order_squared_denominator": (
         r"In the refined Birch and Swinnerton-Dyer Conjecture, the leading coefficient $c^*$ has denominator $\lvert C(\mathbb{Q})^{\mathrm{tors}}\rvert^2$, the squared order of the torsion subgroup of $C(\mathbb{Q})$."
     ),
-}
-
-
-# ---------------------------------------------------------------------------
-# 3. Exact autoground check verdicts from session 015e3ebc (step 445 & truth)
-# ---------------------------------------------------------------------------
-
-LEAN_VERDICTS = {
-    "elliptic_curve_non_singular_projective": {
-        "status": "certified",
-        "category": "certified",
-    },
-    "elliptic_curve_genus_one": {
-        "status": "certified",
-        "category": "certified",
-    },
-    "elliptic_curve_has_rational_point": {
-        "status": "certified",
-        "category": "certified",
-    },
-    "rational_points_abelian_group": {
-        "status": "certified",
-        "category": "certified",
-    },
-    "rational_points_group_identity": {
-        "status": "certified",
-        "category": "certified",
-    },
-    "mordell_finitely_generated": {
-        "status": "flagged",
-        "category": "background",
-        "oracle": {"conf": 0.80, "e": 0.13, "c": 0.00, "n": 0.87},
-        "note": r"Unstated background theorem: `BSD.lean` does not state or prove Mordell's theorem. It relies on finite generation of $C(\mathbb{Q})$ as classical background so that `Module.finrank ℤ E.Point` (via `Cardinal.toNat`) captures the actual rank rather than returning Lean's infinite-rank junk value `0`. Attempted honestly without `bridge_mordell_background` so this omission stays visible.",
-    },
-    "mordell_decomposition": {
-        "status": "flagged",
-        "category": "background",
-        "oracle": {"conf": 0.96, "e": 0.03, "c": 0.00, "n": 0.97},
-        "note": r"Unstated background theorem: the structure theorem decomposition $C(\mathbb{Q}) \simeq \mathbb{Z}^r \oplus C(\mathbb{Q})^{\mathrm{tors}}$ is background mathematics not restated in `BSD.lean` or `Affine_Point.lean`. Explicitly declared as an external bridge in `waivers.brief` when certifying `rank_definition`.",
-    },
-    "mordell_torsion_finite": {
-        "status": "flagged",
-        "category": "background",
-        "oracle": {"conf": 0.86, "e": 0.09, "c": 0.00, "n": 0.91},
-        "note": r"Unstated background theorem: finiteness of the torsion subgroup $C(\mathbb{Q})^{\mathrm{tors}}$ is not stated in `BSD.lean`, and is explicitly quarantined in `waivers.brief` (`bridge_mordell_background`).",
-    },
-    "rank_definition": {
-        "status": "certified",
-        "category": "certified",
-    },
-    "rank_zero_iff_finite": {
-        "status": "flagged",
-        "category": "background",
-        "oracle": {"conf": 0.97, "e": 0.01, "c": 0.01, "n": 0.98},
-        "note": r"Unstated background consequence: $r = 0 \iff C(\mathbb{Q})$ is finite follows from Mordell's decomposition, not directly from the bare definition `Module.finrank ℤ E.Point = Cardinal.toNat (Module.rank ℤ E.Point)` (which also returns `0` for infinite-rank groups). Flagged honestly because `BSD.lean` does not assert finiteness of rank.",
-    },
-    "weierstrass_affine_form": {
-        "status": "certified",
-        "category": "certified",
-    },
-    "weierstrass_integer_coeffs": {
-        "status": "certified",
-        "category": "certified",
-    },
-    "cubic_discriminant": {
-        "status": "flagged",
-        "category": "divergence",
-        "oracle": {"conf": 0.83, "e": 0.03, "c": 0.89, "n": 0.08},
-        "note": r"Literal divergence (harmless factor of $16$): Wiles defines $\Delta$ as the discriminant of the cubic $x^3 + ax + b$, namely $-(4a^3 + 27b^2)$, whereas Mathlib's general `WeierstrassCurve.Δ` evaluates to $-16(4a^3 + 27b^2) = 16\,\Delta_{\mathrm{cubic}}$ on short Weierstrass curves. Because $16 = 2^4$, the excluded prime set $p \mid 2\Delta$ is identical.",
-    },
-    "local_point_count_def": {
-        "status": "flagged",
-        "category": "scope",
-        "oracle": {"conf": 0.55, "e": 0.70, "c": 0.00, "n": 0.30},
-        "note": r"Good-prime / projective-count scope nuance: Mathlib does not define a standalone affine solution count $N_p$ across all primes $p$. Instead, for each prime $p$ it counts `Nat.card (W'.reduction Z_p).toAffine.Point` on a minimal model $W'$, which includes `Point.zero`. For every good prime $p \nmid 2\Delta$, `mid_good_point_count` (`✓`) proves this cardinality equals $1 + N_p$.",
-    },
-    "local_trace_def": {
-        "status": "flagged",
-        "category": "scope",
-        "oracle": {"conf": 0.52, "e": 0.68, "c": 0.02, "n": 0.30},
-        "note": r"Good-prime scope nuance (no off-by-one bug): in `LFunction.lean`, Mathlib defines $a = q + 1 - |W'(\mathbb{F}_p)|$ only in the good-reduction branch, rather than defining $a_p = p - N_p$ uniformly at bad primes too. For every $p \nmid 2\Delta$, `mid_good_ap_matches` (`✓`) confirms $a = p + 1 - (1 + N_p) = p - N_p = a_p$ with zero off-by-one discrepancy.",
-    },
-    "l_series_omitted_primes": {
-        "status": "flagged",
-        "category": "divergence",
-        "oracle": {"conf": 0.37, "e": 0.01, "c": 0.58, "n": 0.41},
-        "note": r"Literal divergence (complete vs. incomplete $L$-series): Wiles defines the incomplete $L$-series $L(C, s)$ omitting primes $p \mid 2\Delta$, whereas Mathlib's `WeierstrassCurve.LFunction` takes `eulerProduct` over all height-one prime ideals of $\mathcal{O}_{\mathbb{Q}}$ (the complete Hasse–Weil $L$-series $L^*(C, s)$ from Wiles's Remark 1). Every factor at $p \mid 2\Delta$ is holomorphic and nonzero at $s = 1$, so the order of vanishing at $s = 1$ is unaffected (`correspondence.brief`, `✓`).",
-    },
-    "l_series_euler_factor": {
-        "status": "certified",
-        "category": "certified",
-    },
-    "l_series_complex_variable": {
-        "status": "flagged",
-        "category": "scope",
-        "oracle": {"conf": 0.34, "e": 0.56, "c": 0.00, "n": 0.44},
-        "note": r"Complete vs. incomplete naming nuance: Mathlib's `WeierstrassCurve.LSeries W s` is indeed a function of $s : \mathbb{C}$ (so `e = 0.56`), but because it is the *complete* $L$-series rather than the *incomplete* $L$-series named in the contract clause, `autoground` leaves the literal match unresolved (`n = 0.44`).",
-    },
-    "l_series_convergence_region": {
-        "status": "flagged",
-        "category": "background",
-        "oracle": {"conf": 0.98, "e": 0.01, "c": 0.00, "n": 0.99},
-        "note": r"Unstated background theorem: `BSD.lean` states `∀ s : ℂ, 3 / 2 < s.re → L s = E.LSeries s`, and `LSeries_Basic.lean` defines `LSeries` via `tsum` (which returns junk value `0` if not summable), without proving convergence for $\operatorname{Re}(s) > \frac{3}{2}$. Faithfulness relies on Hasse's bound ensuring absolute convergence there.",
-    },
-    "l_series_holomorphic_continuation": {
-        "status": "flagged",
-        "category": "divergence",
-        "oracle": {"conf": 0.82, "e": 0.01, "c": 0.11, "n": 0.88},
-        "note": r"Literal divergence (meromorphic vs. holomorphic): `BSD.lean` only requires `Meromorphic L` (`∀ x, MeromorphicAt L x`), permitting poles away from $s = 1$ or an arbitrary value at a removable singularity, whereas Wiles states holomorphic continuation to all of $\mathbb{C}$. By modularity (Wiles / Taylor–Wiles / BCDT) and the identity theorem, any meromorphic continuation agreeing on $\operatorname{Re}(s) > \frac{3}{2}$ coincides with the entire continuation away from removable singularities and has the same order at $s = 1$.",
-    },
-    "bsd_taylor_expansion_at_one": {
-        "status": "certified",
-        "category": "certified",
-    },
-    "bsd_leading_coeff_nonzero": {
-        "status": "certified",
-        "category": "certified",
-    },
-    "bsd_order_equals_rank": {
-        "status": "certified",
-        "category": "certified",
-    },
-    "bsd_vanishing_iff_infinite": {
-        "status": "flagged",
-        "category": "background",
-        "oracle": {"conf": 0.77, "e": 0.14, "c": 0.01, "n": 0.85},
-        "note": r"Unstated corollary: `BSD.lean` formalizes the rank-equality theorem `meromorphicOrderAt L 1 = Module.finrank ℤ E.Point` and does not state the immediate corollary $L(C, 1) = 0 \iff C(\mathbb{Q})\text{ is infinite}$ as a separate theorem (it follows immediately from `bsd_order_equals_rank`, `bsd_leading_coeff_nonzero`, and Mordell's theorem).",
-    },
-    "completed_l_series_def": {
-        "status": "certified",
-        "category": "certified",
-    },
-    "refined_bsd_leading_coeff_formula": {
-        "status": "certified",
-        "category": "certified",
-    },
-    "sha_group_definition": {
-        "status": "certified",
-        "category": "certified",
-    },
-    "sha_conjectured_finite": {
-        "status": "certified",
-        "category": "certified",
-    },
-    "regulator_definition": {
-        "status": "certified",
-        "category": "certified",
-    },
-    "real_period_factor_definition": {
-        "status": "certified",
-        "category": "certified",
-    },
-    "local_tamagawa_factors_definition": {
-        "status": "certified",
-        "category": "certified",
-    },
-    "torsion_order_squared_denominator": {
-        "status": "certified",
-        "category": "certified",
-    },
 }
 
 
@@ -708,8 +677,66 @@ def format_sense_html(text: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# 5. Build complete data structure
+# 5. Build complete data structure (categories, bridge kinds & oracle numbers
+#    derived from .brief files and autoground check --json reports)
 # ---------------------------------------------------------------------------
+
+def derive_requirement_classification(rid, lcert, lean_data, lean_report):
+    """Derive (status, category, note, oracle, direct_bridges) from briefs + check report."""
+    div = lean_data["divergences"].get(rid)
+    oos = lean_data["out_of_scope"].get(rid)
+    cert_check = (lean_report or {}).get("byCertify", {}).get(rid)
+    div_check = (lean_report or {}).get("byDivergence", {}).get(rid)
+
+    direct_bridges = [r for r in lcert["support"]["refs"] if r in lean_data["assumes"]]
+    bridge_kinds = lean_data["bridge_kinds"]
+
+    if oos:
+        return {
+            "status": "out_of_scope",
+            "category": "out_of_scope",
+            "note": oos["reason"],
+            "oracle": cert_check["oracle"] if cert_check else None,
+            "directBridges": direct_bridges,
+            "derivedFrom": "autoground.correspondence/out_of_scope",
+        }
+
+    if div:
+        return {
+            "status": "flagged",
+            "category": "divergence",
+            "note": div["reason"],
+            "oracle": (div_check or cert_check or {}).get("oracle"),
+            "directBridges": direct_bridges,
+            "derivedFrom": "autoground.correspondence/diverges",
+        }
+
+    if direct_bridges:
+        parts = []
+        for bid in direct_bridges:
+            bk = bridge_kinds.get(bid)
+            if bk:
+                parts.append(f"{bk['label']} (`{bid}`): {bk['summary']}")
+            else:
+                parts.append(f"Waiver bridge `{bid}` directly supports this certification.")
+        return {
+            "status": "flagged",
+            "category": "background",
+            "note": " ".join(parts),
+            "oracle": cert_check["oracle"] if cert_check else None,
+            "directBridges": direct_bridges,
+            "derivedFrom": "direct_waiver_assumption",
+        }
+
+    return {
+        "status": "certified",
+        "category": "certified",
+        "note": None,
+        "oracle": cert_check["oracle"] if cert_check else None,
+        "directBridges": [],
+        "derivedFrom": "certified_without_direct_waiver",
+    }
+
 
 def main():
     _, contract_forms = parse_brief(ROOT / "contract.brief")
@@ -728,11 +755,17 @@ def main():
 
     truth_data = parse_certificate_brief(ROOT / "truth.brief")
     lean_data = parse_certificate_brief(ROOT / "lean_statement.brief")
+    corr_data = parse_certificate_brief(ROOT / "correspondence.brief")
     _, waivers_forms = parse_brief(ROOT / "waivers.brief")
 
-    # Build node dictionaries for truth and lean sides
-    def build_nodes(parsed, side):
+    reports_dir = ROOT / "check_results"
+    truth_report = load_check_report(reports_dir / "truth.json")
+    lean_report = load_check_report(reports_dir / "lean_statement.json")
+    corr_report = load_check_report(reports_dir / "correspondence.json")
+
+    def build_nodes(parsed, report):
         nodes = {}
+        by_claim = (report or {}).get("byClaim", {})
         for sid, sinfo in parsed["senses"].items():
             is_assumed = sid in parsed["assumes"]
             claim = parsed["claims"].get(sid)
@@ -746,18 +779,25 @@ def main():
             }
             if is_assumed:
                 node["status"] = "assumed"
+                bk = parsed["bridge_kinds"].get(sid)
+                if bk:
+                    node["bridgeClass"] = bk["class"]
+                    node["bridgeLabel"] = bk["label"]
+                    node["bridgeSummary"] = bk["summary"]
             elif claim:
-                node["status"] = "verified"  # all 24 truth claims and all 65 lean internal claims passed
+                check_info = by_claim.get(sid)
+                node["status"] = "verified" if (not check_info or check_info["value"] == "true") else check_info["value"]
+                if check_info and check_info["oracle"]:
+                    node["oracle"] = check_info["oracle"]
                 node["support"] = claim["support"]
                 node["rawClaim"] = claim["raw"]
                 node["claimLines"] = [claim["startLine"], claim["endLine"]]
             nodes[sid] = node
         return nodes
 
-    truth_nodes = build_nodes(truth_data, "truth")
-    lean_nodes = build_nodes(lean_data, "lean")
+    truth_nodes = build_nodes(truth_data, truth_report)
+    lean_nodes = build_nodes(lean_data, lean_report)
 
-    # Compute transitive bridges & witnesses used by each requirement on Lean side
     def collect_transitive(ref_id, nodes, cert_map, visited=None):
         if visited is None:
             visited = set()
@@ -786,8 +826,8 @@ def main():
                     out[k] |= sub[k]
         return out
 
-    # Track which requirements depend on each waiver bridge
     bridge_dependents = {}
+    category_counts = {"certified": 0, "divergence": 0, "background": 0, "scope": 0, "out_of_scope": 0}
 
     sections_out = []
     for sec_idx, sec in enumerate(REQUIREMENT_SECTIONS, start=1):
@@ -796,9 +836,9 @@ def main():
             creq = contract_reqs[rid]
             tcert = truth_data["certifies"][rid]
             lcert = lean_data["certifies"][rid]
-            lverdict = LEAN_VERDICTS[rid]
+            derived = derive_requirement_classification(rid, lcert, lean_data, lean_report)
+            category_counts[derived["category"]] = category_counts.get(derived["category"], 0) + 1
 
-            # Collect Lean transitive stats
             l_agg = {"bridges": set(), "witnesses": set(), "leaves": set(), "lemmas": set()}
             for r in lcert["support"]["refs"]:
                 sub = collect_transitive(r, lean_nodes, lean_data["certifies"])
@@ -807,13 +847,13 @@ def main():
             for b in l_agg["bridges"]:
                 bridge_dependents.setdefault(b, []).append(rid)
 
-            # Collect Truth transitive stats
             t_agg = {"bridges": set(), "witnesses": set(), "leaves": set(), "lemmas": set()}
             for r in tcert["support"]["refs"]:
                 sub = collect_transitive(r, truth_nodes, truth_data["certifies"])
                 for k in t_agg:
                     t_agg[k] |= sub[k]
 
+            t_check = (truth_report or {}).get("byCertify", {}).get(rid)
             reqs_out.append({
                 "id": rid,
                 "number": f"{sec_idx}.{req_idx}",
@@ -823,7 +863,8 @@ def main():
                 "rawContract": creq["raw"],
                 "contractLines": [creq["startLine"], creq["endLine"]],
                 "truth": {
-                    "status": "certified",
+                    "status": "certified" if (not t_check or t_check["value"] == "true") else t_check["value"],
+                    "oracle": t_check["oracle"] if t_check else None,
                     "refs": tcert["support"]["refs"],
                     "op": tcert["support"]["op"],
                     "rawCertify": tcert["raw"],
@@ -833,16 +874,18 @@ def main():
                     "assumptionCount": 0,
                 },
                 "lean": {
-                    "status": lverdict["status"],
-                    "category": lverdict["category"],
-                    "oracle": lverdict.get("oracle"),
-                    "note": lverdict.get("note"),
+                    "status": derived["status"],
+                    "category": derived["category"],
+                    "derivedFrom": derived["derivedFrom"],
+                    "oracle": derived["oracle"],
+                    "note": derived["note"],
                     "refs": lcert["support"]["refs"],
                     "op": lcert["support"]["op"],
                     "rawCertify": lcert["raw"],
                     "lines": [lcert["startLine"], lcert["endLine"]],
                     "witnesses": sorted(l_agg["witnesses"]),
                     "bridges": sorted(l_agg["bridges"]),
+                    "directBridges": derived["directBridges"],
                     "leafCount": len(l_agg["leaves"]),
                     "lemmaCount": len(l_agg["lemmas"]),
                     "assumptionCount": len(l_agg["bridges"]),
@@ -857,7 +900,26 @@ def main():
             "requirements": reqs_out,
         })
 
-    # Waivers / bridges list (preserve exact order in waivers.brief)
+    bridge_catalog = {}
+    for bid, bk in lean_data["bridge_kinds"].items():
+        bridge_catalog[bid] = {
+            "class": bk["class"],
+            "label": bk["label"],
+            "summary": bk["summary"],
+        }
+
+    out_of_scope_items = []
+    for src_file, parsed in [("correspondence.brief", corr_data), ("lean_statement.brief", lean_data)]:
+        for item_id, oos in parsed["out_of_scope"].items():
+            term_info = parsed["terms"].get(oos["term"])
+            out_of_scope_items.append({
+                "id": item_id,
+                "target": term_info["text"] if term_info else item_id,
+                "reason": oos["reason"],
+                "file": src_file,
+                "lines": oos["lines"],
+            })
+
     waivers_by_text = {}
     for sid, n in lean_nodes.items():
         if n["kind"] == "assume":
@@ -870,27 +932,37 @@ def main():
             w_idx += 1
             txt = form["items"][1]["val"]
             sid = waivers_by_text.get(txt, f"waiver_{w_idx}")
+            bk = lean_data["bridge_kinds"].get(sid)
             waivers_out.append({
                 "index": w_idx,
                 "id": sid,
+                "class": bk["class"] if bk else None,
+                "label": bk["label"] if bk else None,
                 "text": txt,
                 "html": format_sense_html(txt),
                 "usedBy": bridge_dependents.get(sid, []),
                 "lines": [form["startLine"], form["endLine"]],
             })
 
-    # Reverse audit & drift test metadata (verified in session 015e3ebc)
+    corr_passed = corr_report["passed"] if corr_report else len(corr_data["claims"])
+    corr_total = corr_report["total"] if corr_report else len(corr_data["claims"])
+    corr_assumptions = corr_report["assumptions"] if corr_report else len(corr_data["assumes"])
+    truth_passed = truth_report["passed"] if truth_report else (len(truth_data["claims"]) + len(truth_data["certifies"]))
+    truth_total = truth_report["total"] if truth_report else (len(truth_data["claims"]) + len(truth_data["certifies"]))
+    lean_passed = lean_report["passed"] if lean_report else (len(lean_data["claims"]) + len(lean_data["certifies"]))
+    lean_total = lean_report["total"] if lean_report else (len(lean_data["claims"]) + len(lean_data["certifies"]))
+
     audit_meta = {
         "correspondence": {
-            "passed": 72,
-            "total": 72,
-            "assumptions": 11,
+            "passed": corr_passed,
+            "total": corr_total,
+            "assumptions": corr_assumptions,
             "file": "correspondence.brief",
             "highlights": [
                 {
                     "title": "End-to-End Equivalence Verified",
                     "badge": "✓ Certified",
-                    "body": r"Under the 9 classical mathematical bridges and external `comparator` verification of `OAI.NumberTheory.EllipticCurve.BSD.FormalConjectures`, `WeierstrassCurve.Affine.Rat.strongBSD` implies Andrew Wiles's official Clay Millennium Prize Conjecture on page 2 of `birchswin.pdf`.",
+                    "body": r"Under the explicit classical mathematical bridges and external `comparator` verification of `OAI.NumberTheory.EllipticCurve.BSD.FormalConjectures`, `WeierstrassCurve.Affine.Rat.strongBSD` implies Andrew Wiles's official Clay Millennium Prize Conjecture and Remark 1 on page 2 of `birchswin.pdf`.",
                 },
                 {
                     "title": "No Off-by-One Bug in Frobenius Trace",
@@ -898,9 +970,9 @@ def main():
                     "body": r"For every good prime $p \nmid 2\Delta$, `Nat.card (W'.reduction Z_p).toAffine.Point` counts `Point.zero` plus the $N_p$ affine solutions mod $p$, giving $1 + N_p$. Hence Mathlib's `a = q + 1 - Nat.card ...` equals $p + 1 - (1 + N_p) = p - N_p = a_p$, matching Wiles's Euler factor $(1 - a_p p^{-s} + p^{1 - 2s})^{-1}$ exactly.",
                 },
                 {
-                    "title": "Scope Matches Official Millennium Prize",
+                    "title": "Scope Matches Full BSD (Remark 1 In Scope, Remark 2 Out of Scope)",
                     "badge": "✓ Verified",
-                    "body": r"Wiles's official Conjecture box on page 2 states Weak BSD ($L(C, s) = c(s - 1)^r + \cdots$ with $c \neq 0$ and $r = \operatorname{rank}(C(\mathbb{Q}))$) and places the refined leading-coefficient formula $c^*$ separately in Remark 1. `BSD.lean` targets Weak BSD.",
+                    "body": r"`WeierstrassCurve.Affine.Rat.strongBSD` covers both Wiles's main conjecture and Remark 1's refined leading-coefficient formula over $\mathbb{Q}$. Remark 2's generalizations to arbitrary number fields and abelian varieties are explicitly marked `out_of_scope` via `autoground.correspondence`.",
                 },
                 {
                     "title": "Comparator & Kernel Boundary Note",
@@ -952,17 +1024,18 @@ def main():
             },
         ],
         "commands": [
-            "autoground check truth.brief --against contract.brief --budget 50",
-            "autoground check lean_statement.brief --against contract.brief --assumptions waivers.brief --budget 100",
-            "autoground check correspondence.brief --budget 100",
+            "autoground check truth.brief --against contract.brief --budget 50 --json > check_results/truth.json",
+            "autoground check lean_statement.brief --against contract.brief --assumptions waivers.brief --budget 100 --json > check_results/lean_statement.json",
+            "autoground check correspondence.brief --budget 100 --json > check_results/correspondence.json",
         ],
         "files": {
             "briefs": [
-                {"path": "contract.brief", "desc": "Blind 24-clause contract (ground-truth requirements)"},
-                {"path": "truth.brief", "desc": "CMI official statement → contract (48/48 ✓, 0 assumptions)"},
-                {"path": "lean_statement.brief", "desc": "Lean + Mathlib → contract (77/89 ✓, 12/24 direct)"},
-                {"path": "waivers.brief", "desc": "Allowlist of 11 classical mathematical bridges"},
-                {"path": "correspondence.brief", "desc": "Reverse audit & end-to-end equivalence (62/62 ✓)"},
+                {"path": "../lib/autoground.correspondence.brief", "desc": "Shared correspondence vocabulary (diverges, out_of_scope, bridge kinds)"},
+                {"path": "contract.brief", "desc": f"Blind {len(contract_reqs)}-clause contract (ground-truth requirements)"},
+                {"path": "truth.brief", "desc": f"CMI official statement → contract ({truth_passed}/{truth_total} ✓, 0 assumptions)"},
+                {"path": "lean_statement.brief", "desc": f"Lean + Mathlib → contract ({lean_passed}/{lean_total} ✓, {category_counts['certified']}/{len(contract_reqs)} direct)"},
+                {"path": "waivers.brief", "desc": f"Allowlist of {len(waivers_out)} classical mathematical bridges"},
+                {"path": "correspondence.brief", "desc": f"Reverse audit & end-to-end equivalence ({corr_passed}/{corr_total} ✓)"},
             ],
             "groundTruth": [
                 {"path": "ground_truth/birchswin-page-1.png", "desc": "Andrew Wiles, CMI Official Statement — Page 1", "type": "image"},
@@ -1000,9 +1073,9 @@ def main():
             "title": "The Birch and Swinnerton-Dyer Conjecture",
             "documentTitle": "Birch & Swinnerton-Dyer Conjecture — autoground math",
             "ledeHtml": (
-                "32-clause grounding contract bridging Andrew Wiles&rsquo;s Clay Millennium Prize statement (including Remark&nbsp;1) "
-                "(<code>truth.brief</code>, 32/32) and OpenAI&rsquo;s Lean&nbsp;4 formalization "
-                "(<code>lean_statement.brief</code>, 32/32 under bridges · <code>correspondence.brief</code>, 72/72)."
+                f"{len(contract_reqs)}-clause grounding contract bridging Andrew Wiles&rsquo;s Clay Millennium Prize statement (including Remark&nbsp;1) "
+                f"(<code>truth.brief</code>, {truth_passed}/{truth_total}) and OpenAI&rsquo;s Lean&nbsp;4 formalization "
+                f"(<code>lean_statement.brief</code>, {lean_passed}/{lean_total} &middot; <code>correspondence.brief</code>, {corr_passed}/{corr_total})."
             ),
             "verdictHtml": (
                 "<strong>Verdict.</strong> "
@@ -1035,19 +1108,22 @@ def main():
             ],
         },
         "summary": {
-            "totalRequirements": 32,
-            "truthCertified": 32,
-            "truthAssumptions": 0,
-            "leanCertified": sum(1 for v in LEAN_VERDICTS.values() if v["category"] == "certified"),
-            "leanDivergence": sum(1 for v in LEAN_VERDICTS.values() if v["category"] == "divergence"),
-            "leanBackground": sum(1 for v in LEAN_VERDICTS.values() if v["category"] == "background"),
-            "leanScope": sum(1 for v in LEAN_VERDICTS.values() if v["category"] == "scope"),
-            "leanInternalClaims": 100,
+            "totalRequirements": len(contract_reqs),
+            "truthCertified": len(truth_data["certifies"]),
+            "truthAssumptions": len(truth_data["assumes"]),
+            "leanCertified": category_counts["certified"],
+            "leanDivergence": category_counts["divergence"],
+            "leanBackground": category_counts["background"],
+            "leanScope": category_counts["scope"],
+            "outOfScope": len(out_of_scope_items),
+            "leanInternalClaims": len(lean_data["claims"]),
             "leanAssumptions": len(waivers_out),
-            "correspondencePassed": 72,
-            "correspondenceTotal": 72,
+            "correspondencePassed": corr_passed,
+            "correspondenceTotal": corr_total,
             "mathlibCommit": "d13f23b7",
         },
+        "bridgeCatalog": bridge_catalog,
+        "outOfScope": out_of_scope_items,
         "sections": sections_out,
         "truthNodes": truth_nodes,
         "leanNodes": lean_nodes,

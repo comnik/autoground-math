@@ -30,6 +30,31 @@ contains a collection of such informal *certificates*, along with a UI to explor
 | --- | --- | --- | --- |
 | **Birch and Swinnerton-Dyer Conjecture** | Andrew Wiles, Clay Millennium Prize Problem (`proofs/bsd/ground_truth/birchswin.pdf`) | OpenAI `WeierstrassCurve.Affine.Rat.weakBSD` + Mathlib `d13f23b7` | [`proofs/bsd/`](proofs/bsd/README.md) |
 
+## Correspondence Vocabulary Convention (`autoground.correspondence`)
+
+Rather than hardcoding per-claim categories, notes, and bridge classifications in generator scripts, briefs can `:require` the shared namespace in [`proofs/lib/autoground.correspondence.brief`](proofs/lib/autoground.correspondence.brief):
+
+```brief
+(ns my.proof.lean
+  (:require [my.proof.contract :refer :all]
+            [autoground.correspondence :as corr]))
+```
+
+### What is inferred automatically vs. marked by authors
+
+| Category | UI tone | How it is determined |
+| --- | --- | --- |
+| **Direct match** (`certified`) | Sage | **Inferred** when a contract requirement is certified on both sides with no direct waiver assumption on its `certify` form and no explicit `diverges` / `out_of_scope` claim. |
+| **Bridge-backed** (`background`) | Slate-blue | **Inferred** when `certify` directly references an `assume` from `waivers.brief`. Authors optionally tag each waiver bridge's kind with `corr/definition_bridge`, `corr/classical_bridge`, or `corr/analytic_bridge`. |
+| **Literal divergence** (`divergence`) | Amber | **Marked explicitly** with `(claim (corr/diverges req_<id> "<reason>") <support>)`, checked by `autoground check` like any other claim. |
+| **Out of scope** (`out_of_scope`) | Muted / audit | **Marked explicitly** with `(claim (corr/out_of_scope oos_<id> "<reason>") <support>)` for paper content deliberately omitted from the formalization (e.g., Wiles's Remark 2 on number fields and abelian varieties). |
+
+### How the explorer consumes it
+
+1. Run `autoground check ... --json` for each brief and save the reports under `proofs/<id>/check_results/`.
+2. `generate_data.py` parses the `autoground.correspondence` claims and walks `certify` supports to derive every requirement's category, note, `bridgeCatalog`, `outOfScope` list, and real oracle confidence/probability numbers directly into `data.json`.
+3. `ui/app.js` renders the derived categories and `data.bridgeCatalog` without needing hardcoded verdict tables.
+
 ## Structure
 
 - `index.html`, `ui/` — Static paper-first explorer (zero build step, KaTeX typesetting). The official paper sits on the left with extracted claim overlays; the Lean formalization sits on the right and stays linked to the selected claim.

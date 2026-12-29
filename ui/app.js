@@ -87,6 +87,8 @@
         return "unstated background";
       case "scope":
         return "scope nuance";
+      case "out_of_scope":
+        return "out of scope";
       default:
         return cat || "flagged";
     }
@@ -451,7 +453,7 @@
       definedSnips.push(await renderSnippet(key, []));
     }
 
-    const catalog = (state.regions && state.regions.bridgeCatalog) || {};
+    const catalog = (state.data && state.data.bridgeCatalog) || (state.regions && state.regions.bridgeCatalog) || {};
     const bridgeHtml = (claim.bridges || [])
       .map((id) => {
         const node = (state.data.leanNodes || {})[id];

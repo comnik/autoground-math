@@ -1,5 +1,6 @@
 (ns bsd.lean
-  (:require [bsd.contract :refer :all]))
+  (:require [bsd.contract :refer :all]
+            [autoground.correspondence :as corr]))
 
 ;; ============================================================================
 ;; Forward certification of OpenAI's BSD Lean formalization
@@ -624,7 +625,9 @@
 ;; --- 5. The Birch and Swinnerton-Dyer Conjecture (Millennium Prize) ---------
 
 (certify (bsd_taylor_expansion_at_one)
-  (mid_weakbsd_implies_incomplete_taylor))
+  (and
+    (lean_bsd_quantifies_elliptic_rat)
+    (mid_weakbsd_implies_incomplete_taylor)))
 
 (certify (bsd_leading_coeff_nonzero)
   (and
@@ -912,3 +915,128 @@
     (mid_strongbsd_torsion_denom)
     (mid_bsd_quotient_matches_c_star)
     (mid_strongbsd_leading_coeff_formula)))
+
+;; ============================================================================
+;; Correspondence vocabulary markings (autoground.correspondence)
+;;
+;; Only literal divergences and bridge kinds are marked here; direct matches
+;; and bridge-backed requirements are inferred from the certify supports above.
+;; ============================================================================
+
+;; --- Literal divergences (amber in explorer UI) -----------------------------
+
+(term req_cubic_discriminant "the cubic discriminant Delta")
+
+(claim (corr/diverges req_cubic_discriminant
+         "Mathlib's general Weierstrass discriminant equals 16 times the discriminant Delta of the cubic polynomial x^3 + ax + b, differing by the factor 16.")
+  (and
+    (lean_weierstrass_delta_def)
+    (bridge_cubic_discriminant_scaling)))
+
+(term req_l_series_omitted_primes "the incomplete L-series Euler product")
+
+(claim (corr/diverges req_l_series_omitted_primes
+         "Wiles defines the incomplete L-series L(C, s) omitting Euler factors for primes p dividing 2*Delta, whereas Mathlib's WeierstrassCurve.LFunction takes the Euler product over all primes p.")
+  (and
+    (lean_lfunc_global)
+    (bridge_rat_primes)
+    (bridge_complete_to_incomplete_holo)))
+
+(term req_l_series_holomorphic_continuation "the continuation of the L-series")
+
+(claim (corr/diverges req_l_series_holomorphic_continuation
+         "L(C, s) admits a holomorphic continuation to the whole complex plane C, whereas lean/BSD.lean defines HasMeromorphicContinuation E L using Meromorphic L (meromorphic at every point).")
+  (and
+    (lean_bsd_meromorphic_cont_def)
+    (lean_meromorphic_def)
+    (bridge_complete_to_incomplete_holo)))
+
+;; --- Bridge kinds for all 22 waiver assumptions -----------------------------
+
+(claim (corr/definition_bridge
+         "over Q, every nonsingular affine Weierstrass curve defines a non-singular projective curve C of genus 1 over Q whose rational points C(Q) are its point at infinity and affine rational solutions.")
+  (bridge_weierstrass_genus_one))
+
+(claim (corr/definition_bridge
+         "every nonsingular long Weierstrass equation over Q is isomorphic to an integral short Weierstrass model y^2 = x^3 + a*x + b with a, b in Z.")
+  (bridge_long_to_short_integral))
+
+(claim (corr/definition_bridge
+         "for a short Weierstrass curve y^2 = x^3 + a*x + b, the Weierstrass discriminant Delta equals -16*(4*a^3 + 27*b^2), 16 times the cubic discriminant.")
+  (bridge_short_discriminant))
+
+(claim (corr/definition_bridge
+         "for a finitely generated abelian group M isomorphic to Z^r + T with T finite, the natural-number cast of its Z-rank equals r.")
+  (bridge_finrank_fg_abelian))
+
+(claim (corr/classical_bridge
+         "Mordell's theorem gives that C(Q) is finitely generated and isomorphic to Z^r + C(Q)^tors with finite torsion subgroup.")
+  (bridge_mordell_background))
+
+(claim (corr/definition_bridge
+         "height-one primes of O_Q correspond to rational primes p with p-adic completion Q_p, valuation ring Z_p, and residue field F_p.")
+  (bridge_rat_primes))
+
+(claim (corr/definition_bridge
+         "for an integral short Weierstrass model W and any prime p not dividing 2*Delta, W_p is minimal over Z_p with discriminant valuation 1 and any isomorphic minimal model W' has the same good-reduction property and point count.")
+  (bridge_good_primes_minimal))
+
+(claim (corr/analytic_bridge
+         "the formal Dirichlet series agrees with the analytic Euler product on the half-plane of absolute convergence Re(s) > 3/2.")
+  (bridge_dirichlet_euler_product))
+
+(claim (corr/analytic_bridge
+         "a function meromorphic at s = 1 with L(s) = (s - 1)^r * g(s) and g(1) != 0 has Taylor expansion c*(s - 1)^r + higher order terms with c = g(1) != 0.")
+  (bridge_meromorphic_order_taylor))
+
+(claim (corr/analytic_bridge
+         "every local Euler factor at primes p dividing 2*Delta is holomorphic and nonzero at s = 1, preserving the order of vanishing and nonvanishing leading coefficient.")
+  (bridge_bad_factors_nonzero))
+
+(claim (corr/classical_bridge
+         "modularity and the identity theorem ensure that the L-series admits a holomorphic continuation to C and any meromorphic continuation agreeing on Re(s) > 3/2 has the same order at s = 1.")
+  (bridge_modularity_uniqueness))
+
+(claim (corr/definition_bridge
+         "for an integral Weierstrass model y^2 = x^3 + ax + b, Delta is the cubic discriminant and Mathlib's Weierstrass discriminant equals 16*Delta.")
+  (bridge_cubic_discriminant_scaling))
+
+(claim (corr/analytic_bridge
+         "by Hasse's bound |a_p| <= 2*sqrt(p), the Euler products for L(C, s) and L*(C, s) converge absolutely for Re(s) > 3/2.")
+  (bridge_hasse_convergence))
+
+(claim (corr/analytic_bridge
+         "L(C, s) is obtained from Mathlib's complete L-series E.LSeries by omitting the finitely many local Euler factors for primes p dividing 2*Delta, and both L(C, s) and L*(C, s) admit holomorphic continuations to C.")
+  (bridge_complete_to_incomplete_holo))
+
+(claim (corr/classical_bridge
+         "for a finitely generated abelian group C(Q) isomorphic to Z^r + C(Q)^tors, rank r equals 0 if and only if C(Q) is finite, so L(C, 1) = 0 iff C(Q) is infinite.")
+  (bridge_rank_zero_vanishing))
+
+(claim (corr/classical_bridge
+         "by the Weil-Chatelet isomorphism, E.tateShafarevich corresponds to the Tate-Shafarevich group Ш_C counting equivalence classes of homogeneous spaces of C with points in all local fields.")
+  (bridge_sha_wc_cohomology))
+
+(claim (corr/classical_bridge
+         "Mathlib's canonicalHeight, neronTatePairing, and Point.regulator yield the r x r Neron-Tate regulator determinant R_∞ on C(Q) / C(Q)^tors.")
+  (bridge_canonical_height_regulator))
+
+(claim (corr/analytic_bridge
+         "E.period integrates the invariant differential over E(R) and scales to a global minimal model, yielding the real period factor w_∞.")
+  (bridge_real_period_minimal))
+
+(claim (corr/classical_bridge
+         "at every prime of good reduction tamagawaNumber equals 1, so tamagawaProduct equals the product over primes p dividing 2*Delta of the local factors w_p.")
+  (bridge_tamagawa_good_reduction))
+
+(claim (corr/definition_bridge
+         "discr Q = 1 and AddCommGroup.torsion E.Point is C(Q)^tors, so the denominator in bsdQuotient E equals |C(Q)^tors|^2.")
+  (bridge_torsion_group_submod))
+
+(claim (corr/analytic_bridge
+         "if L : C -> C is meromorphic on C, agrees with E.LSeries on Re(s) > 3/2, has meromorphicOrderAt L 1 = r = rank(C(Q)) >= 0, and has meromorphicTrailingCoeffAt L 1 = c*, then L*(C, s) ~ c*(s - 1)^r as s approaches 1.")
+  (bridge_trailing_coeff_bsd))
+
+(claim (corr/definition_bridge
+         "N_p counts solutions to y^2 ≡ x^3 + ax + b (mod p) and a_p = p - N_p matches Mathlib's local trace at every good prime p not dividing 2*Delta.")
+  (bridge_local_np_ap_def))

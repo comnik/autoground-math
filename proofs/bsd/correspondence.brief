@@ -1,4 +1,5 @@
-(ns bsd.correspondence)
+(ns bsd.correspondence
+  (:require [autoground.correspondence :as corr]))
 
 ;; ============================================================================
 ;; Reverse audit, symbol-to-concept correspondence, divergence verification,
@@ -539,3 +540,20 @@
     (audit_cmi_remark1)
     (finding_mordell_typeclass_hypothesis)
     (bridge_full_bsd_invariants)))
+
+;; --- Out-of-scope paper content (autoground.correspondence) -----------------
+
+(sense audit_cmi_remark2
+  "On page 2 of the Clay Millennium Prize Problem statement, Remark 2 notes that the Birch and Swinnerton-Dyer conjecture can also be stated over any number field as well as for abelian varieties.")
+
+(claim (audit_cmi_remark2)
+  (witness "ground_truth/birchswin-page-2.png"))
+
+(term oos_remark2_generalizations
+  "Remark 2's generalizations to arbitrary number fields and abelian varieties")
+
+(claim (corr/out_of_scope oos_remark2_generalizations
+         "Remark 2 mentions number fields and abelian varieties, whereas WeierstrassCurve.Affine.Rat.strongBSD in lean/BSD.lean quantifies over elliptic curves E : WeierstrassCurve.Affine Q over Q.")
+  (and
+    (audit_cmi_remark2)
+    (audit_bsd_rat_thm)))
