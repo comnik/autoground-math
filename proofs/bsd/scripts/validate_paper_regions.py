@@ -72,7 +72,9 @@ def main() -> None:
     if not isinstance(trust.get("details"), list) or not trust["details"]:
         fail("trustBoundary.details must be a non-empty list")
 
-    catalog = regions.get("bridgeCatalog") or {}
+    if "bridgeCatalog" in regions:
+        fail("paper_regions.json must not carry bridgeCatalog; bridge kinds come from bridge_<kind>_<name> identifiers in the briefs")
+    catalog = data.get("bridgeCatalog") or {}
     allowed_classes = {"definition", "classical", "analytic"}
     reverse = regions.get("reverseAudit") or {}
     clauses = reverse.get("clauses") or []

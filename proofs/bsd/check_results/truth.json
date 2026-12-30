@@ -7,11 +7,11 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 0.92,
+        "confidence": 0.96,
         "probabilities": {
-          "contradicted": 0.01,
-          "entailed": 0.95,
-          "neutral": 0.04
+          "contradicted": 0.0,
+          "entailed": 0.97,
+          "neutral": 0.03
         }
       },
       "source": "(claim (p1_ec_non_singular_proj)\n  (witness \"ground_truth/birchswin-page-1.png\"))",
@@ -24,11 +24,11 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 0.91,
+        "confidence": 0.96,
         "probabilities": {
           "contradicted": 0.0,
-          "entailed": 0.94,
-          "neutral": 0.06
+          "entailed": 0.97,
+          "neutral": 0.03
         }
       },
       "source": "(claim (p1_ec_genus_one)\n  (witness \"ground_truth/birchswin-page-1.png\"))",
@@ -41,11 +41,11 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 0.98,
+        "confidence": 1.0,
         "probabilities": {
           "contradicted": 0.0,
-          "entailed": 0.99,
-          "neutral": 0.01
+          "entailed": 1.0,
+          "neutral": 0.0
         }
       },
       "source": "(claim (p1_ec_has_rat_pt)\n  (witness \"ground_truth/birchswin-page-1.png\"))",
@@ -75,11 +75,11 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 0.94,
+        "confidence": 0.97,
         "probabilities": {
           "contradicted": 0.0,
-          "entailed": 0.96,
-          "neutral": 0.04
+          "entailed": 0.98,
+          "neutral": 0.02
         }
       },
       "source": "(claim (p1_cq_group_identity)\n  (witness \"ground_truth/birchswin-page-1.png\"))",
@@ -211,11 +211,11 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 0.98,
+        "confidence": 1.0,
         "probabilities": {
           "contradicted": 0.0,
-          "entailed": 0.99,
-          "neutral": 0.01
+          "entailed": 1.0,
+          "neutral": 0.0
         }
       },
       "source": "(claim (p1_discriminant)\n  (witness \"ground_truth/birchswin-page-1.png\"))",
@@ -228,11 +228,11 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 0.98,
+        "confidence": 0.97,
         "probabilities": {
           "contradicted": 0.0,
-          "entailed": 0.99,
-          "neutral": 0.01
+          "entailed": 0.98,
+          "neutral": 0.02
         }
       },
       "source": "(claim (p1_np_def)\n  (witness \"ground_truth/birchswin-page-1.png\"))",
@@ -262,10 +262,10 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 0.97,
+        "confidence": 0.98,
         "probabilities": {
-          "contradicted": 0.02,
-          "entailed": 0.98,
+          "contradicted": 0.01,
+          "entailed": 0.99,
           "neutral": 0.0
         }
       },
@@ -279,10 +279,10 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 0.94,
+        "confidence": 0.96,
         "probabilities": {
-          "contradicted": 0.04,
-          "entailed": 0.96,
+          "contradicted": 0.03,
+          "entailed": 0.97,
           "neutral": 0.0
         }
       },
@@ -577,11 +577,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.97,
+          "confidence": 0.98,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.98,
-            "neutral": 0.02
+            "entailed": 0.99,
+            "neutral": 0.01
           }
         },
         "text": "For every elliptic curve C over ℚ, the abelian group of rational points C(ℚ) is finitely generated.",
@@ -635,11 +635,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.97,
+          "confidence": 0.98,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.98,
-            "neutral": 0.02
+            "entailed": 0.99,
+            "neutral": 0.01
           }
         },
         "text": "For every elliptic curve C over ℚ, the subgroup C(ℚ)^tors in C(ℚ) ≃ ℤ^r ⊕ C(ℚ)^tors is a finite abelian group.",
@@ -1223,10 +1223,10 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 0.91,
+        "confidence": 0.92,
         "probabilities": {
-          "contradicted": 0.06,
-          "entailed": 0.94,
+          "contradicted": 0.05,
+          "entailed": 0.95,
           "neutral": 0.0
         }
       },
@@ -1242,9 +1242,9 @@
         "choice": "entailed",
         "confidence": 0.96,
         "probabilities": {
-          "contradicted": 0.03,
+          "contradicted": 0.02,
           "entailed": 0.97,
-          "neutral": 0.0
+          "neutral": 0.01
         }
       },
       "source": "(claim (p2_rem1_leading_coeff_formula)\n  (witness \"ground_truth/birchswin-page-2.png\"))",
@@ -1291,10 +1291,10 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 0.96,
+        "confidence": 0.97,
         "probabilities": {
-          "contradicted": 0.03,
-          "entailed": 0.97,
+          "contradicted": 0.02,
+          "entailed": 0.98,
           "neutral": 0.0
         }
       },
@@ -1325,10 +1325,10 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 0.98,
+        "confidence": 1.0,
         "probabilities": {
-          "contradicted": 0.01,
-          "entailed": 0.99,
+          "contradicted": 0.0,
+          "entailed": 1.0,
           "neutral": 0.0
         }
       },
@@ -1342,11 +1342,11 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 0.96,
+        "confidence": 0.97,
         "probabilities": {
           "contradicted": 0.02,
-          "entailed": 0.97,
-          "neutral": 0.01
+          "entailed": 0.98,
+          "neutral": 0.0
         }
       },
       "source": "(claim (p2_rem1_torsion_denom)\n  (witness \"ground_truth/birchswin-page-2.png\"))",
@@ -1570,17 +1570,17 @@
       "value": "true"
     }
   ],
-  "duration_ms": 6247,
-  "trace": "/tmp/autoground/1798565401423458788-229493-0/trace.jsonl",
+  "duration_ms": 6179,
+  "trace": "/tmp/autoground/1798648758060899445-274266-0/trace.jsonl",
   "usage": {
     "batch_size": 0.019393939393939394,
     "fill_factor": 0.028428977272727272,
     "input_tokens": 30021,
-    "latency_p50_ms": 145,
-    "latency_p95_ms": 313,
-    "latency_p99_ms": 316,
+    "latency_p50_ms": 109,
+    "latency_p95_ms": 173,
+    "latency_p99_ms": 224,
     "requests": 33,
-    "spend_usd": 0.0012608820000000005
+    "spend_usd": 0.0012608820000000007
   },
   "verdict": "true"
 }

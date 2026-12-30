@@ -28,11 +28,11 @@ contains a collection of such informal *certificates*, along with a UI to explor
 
 | Proof | Informal Ground Truth | Formalization | Explorer |
 | --- | --- | --- | --- |
-| **Birch and Swinnerton-Dyer Conjecture** | Andrew Wiles, Clay Millennium Prize Problem (`proofs/bsd/ground_truth/birchswin.pdf`) | OpenAI `WeierstrassCurve.Affine.Rat.weakBSD` + Mathlib `d13f23b7` | [`proofs/bsd/`](proofs/bsd/README.md) |
+| **Birch and Swinnerton-Dyer Conjecture** | Andrew Wiles, Clay Millennium Prize Problem (`proofs/bsd/ground_truth/birchswin.pdf`) | OpenAI `WeierstrassCurve.Affine.Rat.strongBSD` + Mathlib `d13f23b7` | [`proofs/bsd/`](proofs/bsd/README.md) |
 
-## Correspondence Vocabulary Convention (`autoground.correspondence`)
+## Correspondence Vocabulary Convention
 
-Rather than hardcoding per-claim categories, notes, and bridge classifications in generator scripts, briefs can `:require` the shared namespace in [`proofs/lib/autoground.correspondence.brief`](proofs/lib/autoground.correspondence.brief):
+Correspondence metadata lives in the briefs, not in generator scripts. Only **literal divergences** are checked claims, using the shared namespace in [`proofs/lib/autoground.correspondence.brief`](proofs/lib/autoground.correspondence.brief). Bridge kinds, the direct/bridge choice, and out-of-scope notes are carried by **identifier names**, which the oracle never evaluates. Unused `term` declarations are accepted by `autoground check` and cost no oracle calls.
 
 ```brief
 (ns my.proof.lean
@@ -40,20 +40,33 @@ Rather than hardcoding per-claim categories, notes, and bridge classifications i
             [autoground.correspondence :as corr]))
 ```
 
-### What is inferred automatically vs. marked by authors
+### Naming rules
 
-| Category | UI tone | How it is determined |
+| Metadata | Rule | Example |
 | --- | --- | --- |
-| **Direct match** (`certified`) | Sage | **Inferred** when a contract requirement is certified on both sides with no direct waiver assumption on its `certify` form and no explicit `diverges` / `out_of_scope` claim. |
-| **Bridge-backed** (`background`) | Slate-blue | **Inferred** when `certify` directly references an `assume` from `waivers.brief`. Authors optionally tag each waiver bridge's kind with `corr/definition_bridge`, `corr/classical_bridge`, or `corr/analytic_bridge`. |
-| **Literal divergence** (`divergence`) | Amber | **Marked explicitly** with `(claim (corr/diverges req_<id> "<reason>") <support>)`, checked by `autoground check` like any other claim. |
-| **Out of scope** (`out_of_scope`) | Muted / audit | **Marked explicitly** with `(claim (corr/out_of_scope oos_<id> "<reason>") <support>)` for paper content deliberately omitted from the formalization (e.g., Wiles's Remark 2 on number fields and abelian varieties). |
+| **Bridge kind** | Every waiver assumption sense named `bridge_...` must be `bridge_<kind>_<name>`, where `<kind>` is `definition`, `classical`, or `analytic`. The bridge text shown in the UI is the assumption's own sentence. | `(sense bridge_classical_mordell_background "...")` |
+| **Direct match** | One unused term per requirement: `(term via_direct_<requirement> "<note>")`. | `(term via_direct_rank_definition "...")` |
+| **Bridge-backed** | One unused term per requirement: `(term via_bridge_<requirement> "<note>")`. The note becomes the requirement's note in the explorer. Because the choice is declared, it does not change when a waiver is wrapped in an intermediate lemma. | `(term via_bridge_mordell_finitely_generated "...")` |
+| **Literal divergence** | A checked claim: `(claim (corr/diverges req_<requirement> "<reason>") <support>)`. | see `proofs/bsd/lean_statement.brief` |
+| **Out of scope** | One unused term per item: `(term oos_<item> "<note>")`. The term's text is the note. | `(term oos_remark2_generalizations "...")` |
+
+Each contract requirement must have exactly one category: a `corr/diverges` claim, a `via_direct_` term, or a `via_bridge_` term.
+
+### Loud failures
+
+`generate_data.py` exits with status 2 and lists every problem when it finds:
+
+- a `bridge_` identifier without a known kind,
+- a malformed reserved term such as `via_brige_...`,
+- a `via_`, `req_`, or `corr/diverges` reference to a requirement that does not exist,
+- a requirement with no category marker, or with both a divergence claim and a `via_` marker,
+- a leftover `corr/out_of_scope` or `corr/*_bridge` claim from the earlier prototype.
 
 ### How the explorer consumes it
 
 1. Run `autoground check ... --json` for each brief and save the reports under `proofs/<id>/check_results/`.
-2. `generate_data.py` parses the `autoground.correspondence` claims and walks `certify` supports to derive every requirement's category, note, `bridgeCatalog`, `outOfScope` list, and real oracle confidence/probability numbers directly into `data.json`.
-3. `ui/app.js` renders the derived categories and `data.bridgeCatalog` without needing hardcoded verdict tables.
+2. `generate_data.py` reads the `corr/diverges` claims, the `via_` and `oos_` terms, and the `bridge_<kind>_` names, then writes each requirement's category and note, `bridgeCatalog`, `outOfScope`, and the oracle numbers from the `--json` reports into `data.json`.
+3. `ui/app.js` colors claims from those derived categories: sage for direct matches, amber for divergences, slate-blue for bridge-backed requirements.
 
 ## Structure
 

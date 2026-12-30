@@ -4,29 +4,19 @@
 ;; Shared correspondence vocabulary for grounding formalizations against
 ;; natural-language problem statements.
 ;;
-;; Categories inferred automatically by tooling/UI from proof structure:
-;;   - direct match: requirement certified on both sides with no direct waiver
-;;     assumption on its `certify` form and no explicit `diverges` / `out_of_scope`.
-;;   - bridge: requirement whose certification directly invokes a waiver
-;;     assumption (optionally tagged with one of the three bridge-kind senses).
+;; Only literal divergences are checked claims from this namespace:
 ;;
-;; Categories marked explicitly by brief authors (checked by autoground):
-;;   - diverges: the formalization literally differs from the ground-truth
-;;     wording, with an explanation supported by verified claims.
-;;   - out_of_scope: paper content deliberately omitted from the formalization.
+;;   (term req_<requirement> "<short label of the requirement>")
+;;   (claim (corr/diverges req_<requirement> "<reason>") <support>)
+;;
+;; All other correspondence metadata is carried by identifier names, which the
+;; oracle never evaluates (see the README, "Correspondence Vocabulary Convention"):
+;;
+;;   bridge_<kind>_<name>     kind of a waiver assumption: definition | classical | analytic
+;;   (term via_direct_<requirement> "<note>")   requirement shown as a direct match
+;;   (term via_bridge_<requirement> "<note>")   requirement shown as bridge-backed
+;;   (term oos_<item> "<note>")                 paper content the formalization does not cover
 ;; ============================================================================
 
 (sense diverges
   "On {target}, the formalization differs from the literal wording: {reason}")
-
-(sense out_of_scope
-  "Scope boundary on {target}: {reason}")
-
-(sense definition_bridge
-  "In this representation, {summary}")
-
-(sense classical_bridge
-  "By a background mathematical result, {summary}")
-
-(sense analytic_bridge
-  "Analytically, {summary}")

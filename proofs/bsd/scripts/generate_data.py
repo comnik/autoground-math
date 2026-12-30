@@ -117,11 +117,30 @@ def extract_support(node):
     raise ValueError(f"Unsupported support structure: {node}")
 
 
-BRIDGE_KIND_META = {
-    "definition_bridge": ("definition", "Definition equivalence"),
-    "classical_bridge": ("classical", "Classical background theorem"),
-    "analytic_bridge": ("analytic", "Analytic / factor equivalence"),
+# Naming convention for correspondence metadata (identifier names only; the
+# oracle never evaluates these declarations). See README.md.
+BRIDGE_NAME_RE = re.compile(r"^bridge_(definition|classical|analytic)_[a-z0-9]+(?:_[a-z0-9]+)*$")
+BRIDGE_KIND_LABELS = {
+    "definition": "Definition equivalence",
+    "classical": "Classical background theorem",
+    "analytic": "Analytic / factor equivalence",
 }
+VIA_TERM_RE = re.compile(r"^via_(direct|bridge)_(.+)$")
+OOS_TERM_RE = re.compile(r"^oos_([a-z0-9]+(?:_[a-z0-9]+)*)$")
+RESERVED_TERM_PREFIXES = ("via_", "oos_", "req_")
+REMOVED_CORR_SENSES = {"out_of_scope", "definition_bridge", "classical_bridge", "analytic_bridge"}
+
+
+class ConventionError(Exception):
+    pass
+
+
+def bridge_kind_from_name(bid: str):
+    """Return (class, label) encoded in a bridge_<kind>_<name> identifier, or None."""
+    m = BRIDGE_NAME_RE.match(bid)
+    if not m:
+        return None
+    return m.group(1), BRIDGE_KIND_LABELS[m.group(1)]
 
 
 def sense_local_name(sym: str) -> str:
@@ -136,8 +155,6 @@ def parse_certificate_brief(path: Path):
     assumes = set()
     certifies = {}
     divergences = {}
-    out_of_scope = {}
-    bridge_kinds = {}
 
     for form in forms:
         if form["kind"] != "list" or not form["items"]:
@@ -186,32 +203,11 @@ def parse_certificate_brief(path: Path):
                     "raw": form["raw"],
                     "lines": [form["startLine"], form["endLine"]],
                 }
-            elif local == "out_of_scope" and len(target["items"]) >= 3:
-                term_id = target["items"][1]["val"]
-                item_id = term_id[4:] if term_id.startswith("oos_") else term_id
-                reason = target["items"][2]["val"]
-                out_of_scope[item_id] = {
-                    "id": item_id,
-                    "term": term_id,
-                    "reason": reason,
-                    "support": sup,
-                    "raw": form["raw"],
-                    "lines": [form["startLine"], form["endLine"]],
-                }
-            elif local in BRIDGE_KIND_META and len(target["items"]) >= 2:
-                summary = target["items"][1]["val"]
-                bclass, blabel = BRIDGE_KIND_META[local]
-                if sup["type"] == "refs" and sup["refs"]:
-                    for bid in sup["refs"]:
-                        bridge_kinds[bid] = {
-                            "id": bid,
-                            "class": bclass,
-                            "label": blabel,
-                            "summary": summary,
-                            "sense": raw_head,
-                            "raw": form["raw"],
-                            "lines": [form["startLine"], form["endLine"]],
-                        }
+            elif local in REMOVED_CORR_SENSES:
+                raise ConventionError(
+                    f"{path.name}:{form['startLine']}: corr/{local} was removed; "
+                    "use the naming convention (bridge_<kind>_<name>, via_direct_/via_bridge_, oos_)"
+                )
             else:
                 claims[raw_head] = {
                     "id": raw_head,
@@ -238,8 +234,7 @@ def parse_certificate_brief(path: Path):
         "assumes": assumes,
         "certifies": certifies,
         "divergences": divergences,
-        "out_of_scope": out_of_scope,
-        "bridge_kinds": bridge_kinds,
+        "file": path.name,
     }
 
 
@@ -681,60 +676,96 @@ def format_sense_html(text: str) -> str:
 #    derived from .brief files and autoground check --json reports)
 # ---------------------------------------------------------------------------
 
-def derive_requirement_classification(rid, lcert, lean_data, lean_report):
-    """Derive (status, category, note, oracle, direct_bridges) from briefs + check report."""
-    div = lean_data["divergences"].get(rid)
-    oos = lean_data["out_of_scope"].get(rid)
+def collect_convention_metadata(briefs, requirement_ids):
+    """Parse naming-convention metadata and fail loudly on typos or dangling references."""
+    errors = []
+    via = {}
+    oos = {}
+    bridges = {}
+
+    for parsed in briefs:
+        fname = parsed["file"]
+        for sid in set(parsed["senses"]) | set(parsed["assumes"]):
+            if sid.startswith("bridge_"):
+                kind = bridge_kind_from_name(sid)
+                if kind is None:
+                    errors.append(f"{fname}: bridge identifier {sid!r} lacks a known kind (expected bridge_<definition|classical|analytic>_<name>)")
+                else:
+                    bridges[sid] = {"id": sid, "class": kind[0], "label": kind[1]}
+        for tid, tinfo in parsed["terms"].items():
+            m = VIA_TERM_RE.match(tid)
+            if m:
+                choice, rid = m.group(1), m.group(2)
+                if rid not in requirement_ids:
+                    errors.append(f"{fname}:{tinfo['startLine']}: {tid} refers to unknown requirement {rid!r}")
+                    continue
+                if rid in via:
+                    errors.append(f"{fname}:{tinfo['startLine']}: requirement {rid} has more than one via_ marker")
+                    continue
+                via[rid] = {"choice": choice, "note": tinfo["text"], "term": tid}
+                continue
+            m = OOS_TERM_RE.match(tid)
+            if m:
+                oos[m.group(1)] = {"id": m.group(1), "note": tinfo["text"], "file": fname,
+                                   "lines": [tinfo["startLine"], tinfo["endLine"]]}
+                continue
+            if tid.startswith("req_"):
+                if tid[4:] not in requirement_ids:
+                    errors.append(f"{fname}:{tinfo['startLine']}: {tid} refers to unknown requirement {tid[4:]!r}")
+                continue
+            if tid.startswith(RESERVED_TERM_PREFIXES):
+                errors.append(f"{fname}:{tinfo['startLine']}: malformed convention term {tid!r}")
+
+    divergences = {}
+    for parsed in briefs:
+        for rid, div in parsed["divergences"].items():
+            if not div["term"].startswith("req_"):
+                errors.append(f"{parsed['file']}: corr/diverges target {div['term']!r} must be a req_<requirement> term")
+            if rid not in requirement_ids:
+                errors.append(f"{parsed['file']}: corr/diverges refers to unknown requirement {rid!r}")
+            if rid in divergences:
+                errors.append(f"{parsed['file']}: duplicate corr/diverges for {rid}")
+            divergences[rid] = div
+
+    for rid in sorted(requirement_ids):
+        if rid in divergences and rid in via:
+            errors.append(f"requirement {rid} is marked both corr/diverges and {via[rid]['term']}")
+        elif rid not in divergences and rid not in via:
+            errors.append(f"requirement {rid} has no category marker (add (term via_direct_{rid} ...) or (term via_bridge_{rid} ...), or a corr/diverges claim)")
+
+    if errors:
+        raise ConventionError("correspondence naming convention errors:\n  - " + "\n  - ".join(errors))
+    return {"via": via, "oos": oos, "bridges": bridges, "divergences": divergences}
+
+
+def derive_requirement_classification(rid, lean_report, meta):
+    """Derive (status, category, note, oracle) from checked diverges claims and via_ markers."""
     cert_check = (lean_report or {}).get("byCertify", {}).get(rid)
     div_check = (lean_report or {}).get("byDivergence", {}).get(rid)
-
-    direct_bridges = [r for r in lcert["support"]["refs"] if r in lean_data["assumes"]]
-    bridge_kinds = lean_data["bridge_kinds"]
-
-    if oos:
-        return {
-            "status": "out_of_scope",
-            "category": "out_of_scope",
-            "note": oos["reason"],
-            "oracle": cert_check["oracle"] if cert_check else None,
-            "directBridges": direct_bridges,
-            "derivedFrom": "autoground.correspondence/out_of_scope",
-        }
-
+    div = meta["divergences"].get(rid)
     if div:
         return {
             "status": "flagged",
             "category": "divergence",
             "note": div["reason"],
             "oracle": (div_check or cert_check or {}).get("oracle"),
-            "directBridges": direct_bridges,
             "derivedFrom": "autoground.correspondence/diverges",
         }
-
-    if direct_bridges:
-        parts = []
-        for bid in direct_bridges:
-            bk = bridge_kinds.get(bid)
-            if bk:
-                parts.append(f"{bk['label']} (`{bid}`): {bk['summary']}")
-            else:
-                parts.append(f"Waiver bridge `{bid}` directly supports this certification.")
+    marker = meta["via"][rid]
+    if marker["choice"] == "bridge":
         return {
             "status": "flagged",
             "category": "background",
-            "note": " ".join(parts),
+            "note": marker["note"],
             "oracle": cert_check["oracle"] if cert_check else None,
-            "directBridges": direct_bridges,
-            "derivedFrom": "direct_waiver_assumption",
+            "derivedFrom": marker["term"],
         }
-
     return {
         "status": "certified",
         "category": "certified",
         "note": None,
         "oracle": cert_check["oracle"] if cert_check else None,
-        "directBridges": [],
-        "derivedFrom": "certified_without_direct_waiver",
+        "derivedFrom": marker["term"],
     }
 
 
@@ -756,6 +787,9 @@ def main():
     truth_data = parse_certificate_brief(ROOT / "truth.brief")
     lean_data = parse_certificate_brief(ROOT / "lean_statement.brief")
     corr_data = parse_certificate_brief(ROOT / "correspondence.brief")
+    convention = collect_convention_metadata(
+        [truth_data, lean_data, corr_data], set(contract_reqs)
+    )
     _, waivers_forms = parse_brief(ROOT / "waivers.brief")
 
     reports_dir = ROOT / "check_results"
@@ -779,11 +813,10 @@ def main():
             }
             if is_assumed:
                 node["status"] = "assumed"
-                bk = parsed["bridge_kinds"].get(sid)
+                bk = convention["bridges"].get(sid)
                 if bk:
                     node["bridgeClass"] = bk["class"]
                     node["bridgeLabel"] = bk["label"]
-                    node["bridgeSummary"] = bk["summary"]
             elif claim:
                 check_info = by_claim.get(sid)
                 node["status"] = "verified" if (not check_info or check_info["value"] == "true") else check_info["value"]
@@ -836,7 +869,7 @@ def main():
             creq = contract_reqs[rid]
             tcert = truth_data["certifies"][rid]
             lcert = lean_data["certifies"][rid]
-            derived = derive_requirement_classification(rid, lcert, lean_data, lean_report)
+            derived = derive_requirement_classification(rid, lean_report, convention)
             category_counts[derived["category"]] = category_counts.get(derived["category"], 0) + 1
 
             l_agg = {"bridges": set(), "witnesses": set(), "leaves": set(), "lemmas": set()}
@@ -885,8 +918,7 @@ def main():
                     "lines": [lcert["startLine"], lcert["endLine"]],
                     "witnesses": sorted(l_agg["witnesses"]),
                     "bridges": sorted(l_agg["bridges"]),
-                    "directBridges": derived["directBridges"],
-                    "leafCount": len(l_agg["leaves"]),
+                            "leafCount": len(l_agg["leaves"]),
                     "lemmaCount": len(l_agg["lemmas"]),
                     "assumptionCount": len(l_agg["bridges"]),
                 },
@@ -900,25 +932,16 @@ def main():
             "requirements": reqs_out,
         })
 
-    bridge_catalog = {}
-    for bid, bk in lean_data["bridge_kinds"].items():
-        bridge_catalog[bid] = {
-            "class": bk["class"],
-            "label": bk["label"],
-            "summary": bk["summary"],
-        }
+    bridge_catalog = {
+        bid: {"class": bk["class"], "label": bk["label"]}
+        for bid, bk in sorted(convention["bridges"].items())
+        if bid in lean_data["assumes"]
+    }
 
-    out_of_scope_items = []
-    for src_file, parsed in [("correspondence.brief", corr_data), ("lean_statement.brief", lean_data)]:
-        for item_id, oos in parsed["out_of_scope"].items():
-            term_info = parsed["terms"].get(oos["term"])
-            out_of_scope_items.append({
-                "id": item_id,
-                "target": term_info["text"] if term_info else item_id,
-                "reason": oos["reason"],
-                "file": src_file,
-                "lines": oos["lines"],
-            })
+    out_of_scope_items = [
+        {"id": o["id"], "note": o["note"], "file": o["file"], "lines": o["lines"]}
+        for o in convention["oos"].values()
+    ]
 
     waivers_by_text = {}
     for sid, n in lean_nodes.items():
@@ -932,7 +955,7 @@ def main():
             w_idx += 1
             txt = form["items"][1]["val"]
             sid = waivers_by_text.get(txt, f"waiver_{w_idx}")
-            bk = lean_data["bridge_kinds"].get(sid)
+            bk = convention["bridges"].get(sid)
             waivers_out.append({
                 "index": w_idx,
                 "id": sid,
@@ -972,7 +995,7 @@ def main():
                 {
                     "title": "Scope Matches Full BSD (Remark 1 In Scope, Remark 2 Out of Scope)",
                     "badge": "✓ Verified",
-                    "body": r"`WeierstrassCurve.Affine.Rat.strongBSD` covers both Wiles's main conjecture and Remark 1's refined leading-coefficient formula over $\mathbb{Q}$. Remark 2's generalizations to arbitrary number fields and abelian varieties are explicitly marked `out_of_scope` via `autoground.correspondence`.",
+                    "body": r"`WeierstrassCurve.Affine.Rat.strongBSD` covers both Wiles's main conjecture and Remark 1's refined leading-coefficient formula over $\mathbb{Q}$. Remark 2's generalizations to arbitrary number fields and abelian varieties are recorded as out of scope by the unused term `oos_remark2_generalizations`.",
                 },
                 {
                     "title": "Comparator & Kernel Boundary Note",
@@ -1030,7 +1053,7 @@ def main():
         ],
         "files": {
             "briefs": [
-                {"path": "../lib/autoground.correspondence.brief", "desc": "Shared correspondence vocabulary (diverges, out_of_scope, bridge kinds)"},
+                {"path": "../lib/autoground.correspondence.brief", "desc": "Shared correspondence vocabulary (checked corr/diverges claims)"},
                 {"path": "contract.brief", "desc": f"Blind {len(contract_reqs)}-clause contract (ground-truth requirements)"},
                 {"path": "truth.brief", "desc": f"CMI official statement → contract ({truth_passed}/{truth_total} ✓, 0 assumptions)"},
                 {"path": "lean_statement.brief", "desc": f"Lean + Mathlib → contract ({lean_passed}/{lean_total} ✓, {category_counts['certified']}/{len(contract_reqs)} direct)"},
@@ -1141,4 +1164,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except ConventionError as exc:
+        import sys
+        print(f"ERROR: {exc}", file=sys.stderr)
+        raise SystemExit(2)

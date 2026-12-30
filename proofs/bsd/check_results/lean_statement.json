@@ -26,67 +26,67 @@
   "claims": [
     {
       "assumed": true,
-      "source": "(assume (bridge_weierstrass_genus_one))",
+      "source": "(assume (bridge_definition_weierstrass_genus_one))",
       "text": "Over Q, every nonsingular affine Weierstrass curve y^2 + a1*x*y + a3*y = x^3 + a2*x^2 + a4*x + a6 (with discriminant Delta != 0) defines a non-singular projective curve C of genus 1 over Q whose set of rational points C(Q) consists of its unique rational point at infinity together with all affine rational solutions (x, y) in Q^2 of the Weierstrass equation, and conversely every non-singular projective genus-1 curve over Q with a rational point is isomorphic to such a Weierstrass curve.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_long_to_short_integral))",
+      "source": "(assume (bridge_definition_long_to_short_integral))",
       "text": "Over Q (a field of characteristic not 2 or 3), every nonsingular long Weierstrass equation y^2 + a1*x*y + a3*y = x^3 + a2*x^2 + a4*x + a6 is isomorphic by an admissible change of variables to an integral short Weierstrass equation y^2 = x^3 + a*x + b with a, b in Z, thus providing an affine model in Weierstrass form y^2 = x^3 + a*x + b with integer coefficients a, b in Z.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_short_discriminant))",
+      "source": "(assume (bridge_definition_short_discriminant))",
       "text": "For a short Weierstrass curve y^2 = x^3 + a*x + b (where a1 = a2 = a3 = 0, a4 = a, a6 = b), the general Weierstrass discriminant Delta equals -16*(4*a^3 + 27*b^2), which is 16 times the discriminant of the cubic polynomial x^3 + a*x + b.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_finrank_fg_abelian))",
+      "source": "(assume (bridge_definition_finrank_fg_abelian))",
       "text": "For a finitely generated abelian group M isomorphic to Z^r + T with T finite, the supremum of cardinalities of Z-linearly independent subsets of M is the finite cardinal r, so its natural-number cast equals r.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_mordell_background))",
+      "source": "(assume (bridge_classical_mordell_background))",
       "text": "For any elliptic curve C over Q, by Mordell's theorem C(Q) is a finitely generated abelian group isomorphic to Z^r + C(Q)^tors with finite torsion subgroup C(Q)^tors and non-negative integer r = rank(C(Q)).",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_rat_primes))",
+      "source": "(assume (bridge_definition_rat_primes))",
       "text": "For the number field Q, the ring of integers O_Q is isomorphic to Z, so each height-one prime ideal p of O_Q corresponds to a rational prime p whose p-adic completion is Q_p, whose completion ring of integers is the discrete valuation ring Z_p, and whose residue field is the finite field F_p of cardinality p.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_good_primes_minimal))",
+      "source": "(assume (bridge_definition_good_primes_minimal))",
       "text": "For an integral short Weierstrass model W : y^2 = x^3 + a*x + b of an elliptic curve over Q and any prime p not dividing 2*Delta, the base change W_p of W to Q_p is a minimal Weierstrass equation over the discrete valuation ring Z_p whose discriminant W_p.Delta has valuation equal to 1, its reduction W_p.reduction Z_p mod p agrees with y^2 = x^3 + a*x + b (mod p), and any isomorphic minimal model W' = W_p.minimal Z_p has the same good-reduction property and the same point count Nat.card (W'.reduction Z_p).toAffine.Point = Nat.card (W_p.reduction Z_p).toAffine.Point.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_dirichlet_euler_product))",
+      "source": "(assume (bridge_analytic_dirichlet_euler_product))",
       "text": "For a formal Dirichlet series obtained as the Euler product over primes of reciprocal local polynomials f_p(p^(-s))^(-1), the complex series sum_n c_n / n^s agrees on its half-plane of absolute convergence Re(s) > 3/2 with the analytic Euler product prod_p f_p(p^(-s))^(-1).",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_meromorphic_order_taylor))",
+      "source": "(assume (bridge_analytic_meromorphic_order_taylor))",
       "text": "If a function L : C -> C is meromorphic at s = 1 and satisfies L(s) = (s - 1)^r * g(s) on a punctured neighborhood of s = 1 for a non-negative integer r and a function g analytic at s = 1 with g(1) != 0, then after removing any removable singularity at s = 1, L is holomorphic near s = 1 and its Taylor expansion at s = 1 is L(s) = c*(s - 1)^r + higher order terms with leading coefficient c = g(1) != 0.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_bad_factors_nonzero))",
+      "source": "(assume (bridge_analytic_bad_factors_nonzero))",
       "text": "For any prime p dividing 2*Delta, every local Euler factor arising from Mathlib's localPolynomial over Z_p (namely (1 - p^(-s))^(-1) for split multiplicative reduction, (1 + p^(-s))^(-1) for nonsplit multiplicative reduction, 1 otherwise, or (1 - a_p*p^(-s) + p^(1 - 2*s))^(-1) for good reduction of W' = (E.baseChange Q_p).minimal Z_p where a_p = p + 1 - Nat.card (W'.reduction Z_p).toAffine.Point) is holomorphic and nonzero at s = 1 (since Nat.card >= 1 over F_p); hence multiplying or dividing by finitely many such factors preserves the order of vanishing at s = 1 and preserves nonvanishing of the leading Taylor coefficient.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_modularity_uniqueness))",
+      "source": "(assume (bridge_classical_modularity_uniqueness))",
       "text": "By the modularity theorem for elliptic curves over Q (Wiles, Taylor-Wiles, Breuil-Conrad-Diamond-Taylor), the complete and incomplete L-series of every elliptic curve over Q admit holomorphic continuations to all of C, and by the identity theorem any meromorphic function on C agreeing with the L-series on Re(s) > 3/2 coincides with that holomorphic continuation away from removable singularities and has the same order at s = 1.",
       "value": "true"
     },
@@ -96,10 +96,10 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 0.98,
+        "confidence": 0.97,
         "probabilities": {
-          "contradicted": 0.01,
-          "entailed": 0.99,
+          "contradicted": 0.02,
+          "entailed": 0.98,
           "neutral": 0.0
         }
       },
@@ -385,10 +385,10 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 0.96,
+        "confidence": 0.97,
         "probabilities": {
-          "contradicted": 0.03,
-          "entailed": 0.97,
+          "contradicted": 0.02,
+          "entailed": 0.98,
           "neutral": 0.0
         }
       },
@@ -436,10 +436,10 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 0.96,
+        "confidence": 0.94,
         "probabilities": {
-          "contradicted": 0.03,
-          "entailed": 0.97,
+          "contradicted": 0.04,
+          "entailed": 0.96,
           "neutral": 0.0
         }
       },
@@ -453,10 +453,10 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 0.98,
+        "confidence": 1.0,
         "probabilities": {
-          "contradicted": 0.01,
-          "entailed": 0.99,
+          "contradicted": 0.0,
+          "entailed": 1.0,
           "neutral": 0.0
         }
       },
@@ -492,11 +492,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.96,
+          "confidence": 0.97,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.97,
-            "neutral": 0.03
+            "entailed": 0.98,
+            "neutral": 0.02
           }
         },
         "text": "sentences entail this claim",
@@ -526,17 +526,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 1.0,
+          "confidence": 0.98,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 1.0,
-            "neutral": 0.0
+            "entailed": 0.99,
+            "neutral": 0.01
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_ec_model_over_q)\n  (and\n    (mid_ec_nonsing_weierstrass)\n    (bridge_weierstrass_genus_one)))",
+      "source": "(claim (mid_ec_model_over_q)\n  (and\n    (mid_ec_nonsing_weierstrass)\n    (bridge_definition_weierstrass_genus_one)))",
       "text": "Each E : Affine Q with [E.IsElliptic] in lean/BSD.lean defines a non-singular projective curve C of genus 1 defined over the rational numbers ℚ whose unique point at infinity is a rational point in C(ℚ).",
       "value": "true"
     },
@@ -598,11 +598,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.96,
+          "confidence": 0.94,
           "probabilities": {
-            "contradicted": 0.01,
-            "entailed": 0.97,
-            "neutral": 0.02
+            "contradicted": 0.0,
+            "entailed": 0.96,
+            "neutral": 0.04
           }
         },
         "text": "sentences entail this claim",
@@ -646,7 +646,7 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_epoint_elems)\n  (and\n    (mid_ec_nonsing_weierstrass)\n    (mid_epoint_set)\n    (bridge_weierstrass_genus_one)))",
+      "source": "(claim (mid_epoint_elems)\n  (and\n    (mid_ec_nonsing_weierstrass)\n    (mid_epoint_set)\n    (bridge_definition_weierstrass_genus_one)))",
       "text": "For an elliptic curve C over Q formalized as E : Affine Q with [E.IsElliptic], E.Point consists of Point.zero and all affine rational solutions (x, y) in Q^2 of the Weierstrass equation, matching the set of rational points C(Q).",
       "value": "true"
     },
@@ -708,17 +708,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.91,
+          "confidence": 0.96,
           "probabilities": {
-            "contradicted": 0.01,
-            "entailed": 0.94,
-            "neutral": 0.05
+            "contradicted": 0.0,
+            "entailed": 0.97,
+            "neutral": 0.03
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_short_weierstrass)\n  (and\n    (bridge_weierstrass_genus_one)\n    (bridge_long_to_short_integral)))",
+      "source": "(claim (mid_short_weierstrass)\n  (and\n    (bridge_definition_weierstrass_genus_one)\n    (bridge_definition_long_to_short_integral)))",
       "text": "Every non-singular projective genus-1 curve C over Q with a rational point admits an affine model in Weierstrass form y^2 = x^3 + a*x + b with integer coefficients a, b in Z.",
       "value": "true"
     },
@@ -746,17 +746,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.94,
+          "confidence": 0.98,
           "probabilities": {
-            "contradicted": 0.02,
-            "entailed": 0.96,
-            "neutral": 0.02
+            "contradicted": 0.0,
+            "entailed": 0.99,
+            "neutral": 0.01
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_good_has_good_reduction)\n  (and\n    (lean_reduction_has_good)\n    (bridge_rat_primes)\n    (bridge_good_primes_minimal)))",
+      "source": "(claim (mid_good_has_good_reduction)\n  (and\n    (lean_reduction_has_good)\n    (bridge_definition_rat_primes)\n    (bridge_definition_good_primes_minimal)))",
       "text": "For an integral short Weierstrass model W : y^2 = x^3 + a*x + b of an elliptic curve over Q and any prime p not dividing 2*Delta, letting W_p be the base change of W to Q_p, W_p is a minimal Weierstrass equation over the discrete valuation ring Z_p satisfying HasGoodReduction Z_p W_p.",
       "value": "true"
     },
@@ -780,11 +780,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.98,
+          "confidence": 1.0,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.99,
-            "neutral": 0.01
+            "entailed": 1.0,
+            "neutral": 0.0
           }
         },
         "text": "sentences entail this claim",
@@ -828,15 +828,15 @@
           "choice": "entailed",
           "confidence": 0.94,
           "probabilities": {
-            "contradicted": 0.01,
+            "contradicted": 0.0,
             "entailed": 0.96,
-            "neutral": 0.03
+            "neutral": 0.04
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_good_all_nonsing)\n  (and\n    (mid_good_reduced_elliptic)\n    (bridge_rat_primes)\n    (bridge_good_primes_minimal)\n    (lean_affine_abbrev)\n    (lean_affine_eq_iff_nonsingular)))",
+      "source": "(claim (mid_good_all_nonsing)\n  (and\n    (mid_good_reduced_elliptic)\n    (bridge_definition_rat_primes)\n    (bridge_definition_good_primes_minimal)\n    (lean_affine_abbrev)\n    (lean_affine_eq_iff_nonsingular)))",
       "text": "For an integral short Weierstrass model W : y^2 = x^3 + a*x + b of an elliptic curve over Q and any prime p not dividing 2*Delta, a pair (x, y) in F_p^2 satisfies Nonsingular x y on (W_p.reduction Z_p).toAffine if and only if (x, y) is a solution to y^2 = x^3 + a*x + b (mod p).",
       "value": "true"
     },
@@ -860,11 +860,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.94,
+          "confidence": 0.97,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.96,
-            "neutral": 0.04
+            "entailed": 0.98,
+            "neutral": 0.02
           }
         },
         "text": "sentences entail this claim",
@@ -890,11 +890,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.94,
+          "confidence": 0.91,
           "probabilities": {
             "contradicted": 0.01,
-            "entailed": 0.96,
-            "neutral": 0.03
+            "entailed": 0.94,
+            "neutral": 0.05
           }
         },
         "text": "sentences entail this claim",
@@ -938,7 +938,7 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_good_minimal_point_count)\n  (and\n    (mid_good_has_good_reduction)\n    (mid_good_point_count)\n    (bridge_good_primes_minimal)))",
+      "source": "(claim (mid_good_minimal_point_count)\n  (and\n    (mid_good_has_good_reduction)\n    (mid_good_point_count)\n    (bridge_definition_good_primes_minimal)))",
       "text": "For an integral short Weierstrass model W : y^2 = x^3 + a*x + b of an elliptic curve over Q and any prime p not dividing 2*Delta, letting W_p be the base change of W to Q_p and W' = W_p.minimal Z_p, W' satisfies HasGoodReduction Z_p W' and Nat.card (W'.reduction Z_p).toAffine.Point = 1 + N_p where N_p is the number of solutions in F_p^2 to y^2 = x^3 + a*x + b (mod p).",
       "value": "true"
     },
@@ -976,7 +976,7 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_good_ap_matches)\n  (and\n    (mid_good_minimal_point_count)\n    (bridge_rat_primes)\n    (lean_lfunc_local_poly)))",
+      "source": "(claim (mid_good_ap_matches)\n  (and\n    (mid_good_minimal_point_count)\n    (bridge_definition_rat_primes)\n    (lean_lfunc_local_poly)))",
       "text": "For an integral short Weierstrass model W : y^2 = x^3 + a*x + b of an elliptic curve over Q and any prime p not dividing 2*Delta, in localPolynomial of W_p over Z_p, the residue field cardinality is q = p, W' = W_p.minimal Z_p has good reduction, the local trace is a = q + 1 - Nat.card (W'.reduction Z_p).toAffine.Point = p + 1 - (1 + N_p) = p - N_p, and localPolynomial equals 1 - C (p - N_p) * X + C p * X^2.",
       "value": "true"
     },
@@ -1052,7 +1052,7 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_good_euler_factor_matches)\n  (and\n    (mid_good_local_series)\n    (bridge_rat_primes)\n    (lean_lfunc_euler_factor)\n    (lean_arith_of_power_series)))",
+      "source": "(claim (mid_good_euler_factor_matches)\n  (and\n    (mid_good_local_series)\n    (bridge_definition_rat_primes)\n    (lean_lfunc_euler_factor)\n    (lean_arith_of_power_series)))",
       "text": "For an integral short Weierstrass model W : y^2 = x^3 + a*x + b of an elliptic curve over Q and any prime p not dividing 2*Delta, localEulerFactor of W_p over Z_p applies ofPowerSeries p to localPowerSeries (1 - a_p * X + p * X^2)^(-1), yielding the formal Dirichlet series of (1 - a_p * p^(-s) + p^(1 - 2*s))^(-1) where a_p = p - N_p.",
       "value": "true"
     },
@@ -1124,7 +1124,7 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_epoint_mordell)\n  (and\n    (mid_epoint_elems)\n    (mid_epoint_is_cq)\n    (bridge_mordell_background)))",
+      "source": "(claim (mid_epoint_mordell)\n  (and\n    (mid_epoint_elems)\n    (mid_epoint_is_cq)\n    (bridge_classical_mordell_background)))",
       "text": "For every elliptic curve C over Q formalized as E : Affine Q with [E.IsElliptic], the abelian group E.Point (representing C(Q)) is a finitely generated abelian group isomorphic to Z^r + C(Q)^tors with finite torsion subgroup C(Q)^tors and non-negative integer r = rank(C(Q)).",
       "value": "true"
     },
@@ -1152,17 +1152,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.96,
+          "confidence": 0.97,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.97,
-            "neutral": 0.03
+            "entailed": 0.98,
+            "neutral": 0.02
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_finrank_equals_rank)\n  (and\n    (mid_epoint_mordell)\n    (mid_finrank_cast_sup)\n    (bridge_finrank_fg_abelian)))",
+      "source": "(claim (mid_finrank_equals_rank)\n  (and\n    (mid_epoint_mordell)\n    (mid_finrank_cast_sup)\n    (bridge_definition_finrank_fg_abelian)))",
       "text": "For every elliptic curve C over Q formalized as E : Affine Q with [E.IsElliptic], Module.finrank Z E.Point equals the non-negative integer r = rank(C(Q)) in C(Q) = Z^r + C(Q)^tors.",
       "value": "true"
     },
@@ -1202,17 +1202,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.97,
+          "confidence": 0.96,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.98,
-            "neutral": 0.02
+            "entailed": 0.97,
+            "neutral": 0.03
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_weakbsd_meromorphic_at_one)\n  (and\n    (lean_bsd_quantifies_elliptic_rat)\n    (lean_bsd_weakbsd_def)\n    (lean_bsd_meromorphic_cont_def)\n    (lean_meromorphic_def)\n    (lean_finrank_def)\n    (bridge_mordell_background)))",
+      "source": "(claim (mid_weakbsd_meromorphic_at_one)\n  (and\n    (lean_bsd_quantifies_elliptic_rat)\n    (lean_bsd_weakbsd_def)\n    (lean_bsd_meromorphic_cont_def)\n    (lean_meromorphic_def)\n    (lean_finrank_def)\n    (bridge_classical_mordell_background)))",
       "text": "In lean/BSD.lean, theorem WeierstrassCurve.Affine.Rat.strongBSD asserts for every E : Affine ℚ with [E.IsElliptic] and [Module.Finite ℤ E.Point] that there exists L : C -> C satisfying MeromorphicAt L 1, agreeing with E.LSeries on Re(s) > 3/2, with meromorphicOrderAt L 1 equal to the non-negative integer r = Module.finrank Z E.Point.",
       "value": "true"
     },
@@ -1236,11 +1236,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.98,
+          "confidence": 0.97,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.99,
-            "neutral": 0.01
+            "entailed": 0.98,
+            "neutral": 0.02
           }
         },
         "text": "sentences entail this claim",
@@ -1274,17 +1274,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.97,
+          "confidence": 0.98,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.98,
-            "neutral": 0.02
+            "entailed": 0.99,
+            "neutral": 0.01
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_weakbsd_gives_complete_taylor)\n  (and\n    (mid_weakbsd_meromorphic_factor)\n    (mid_finrank_equals_rank)\n    (bridge_meromorphic_order_taylor)))",
+      "source": "(claim (mid_weakbsd_gives_complete_taylor)\n  (and\n    (mid_weakbsd_meromorphic_factor)\n    (mid_finrank_equals_rank)\n    (bridge_analytic_meromorphic_order_taylor)))",
       "text": "For every elliptic curve C over Q formalized as E : Affine ℚ with [E.IsElliptic] (for which E.Point is a finitely generated abelian group, satisfying [Module.Finite ℤ E.Point]), theorem WeierstrassCurve.Affine.Rat.strongBSD gives a meromorphic continuation L of E.LSeries (agreeing on Re(s) > 3/2) whose Taylor expansion at s = 1 (after removing any removable singularity) has the form L(s) = c*(s - 1)^r + higher order terms with c != 0 and r = Module.finrank Z E.Point = rank(C(Q)).",
       "value": "true"
     },
@@ -1312,17 +1312,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.96,
+          "confidence": 0.92,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.97,
-            "neutral": 0.03
+            "entailed": 0.95,
+            "neutral": 0.05
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_any_prime_local_poly)\n  (and\n    (bridge_rat_primes)\n    (lean_lfunc_local_poly)\n    (lean_lfunc_global)))",
+      "source": "(claim (mid_any_prime_local_poly)\n  (and\n    (bridge_definition_rat_primes)\n    (lean_lfunc_local_poly)\n    (lean_lfunc_global)))",
       "text": "For any elliptic curve E over Q and any rational prime p, localPolynomial of E.baseChange Q_p over Z_p is 1 - C a * X + C p * X^2 (when W' = (E.baseChange Q_p).minimal Z_p has good reduction, with a = p + 1 - Nat.card (W'.reduction Z_p).toAffine.Point), 1 - X (split multiplicative reduction), 1 + X (nonsplit multiplicative reduction), or 1 otherwise.",
       "value": "true"
     },
@@ -1388,17 +1388,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.92,
+          "confidence": 0.91,
           "probabilities": {
             "contradicted": 0.02,
-            "entailed": 0.95,
-            "neutral": 0.03
+            "entailed": 0.94,
+            "neutral": 0.04
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_bad_euler_factors_form)\n  (and\n    (mid_any_prime_local_series)\n    (lean_lfunc_euler_factor)\n    (lean_arith_of_power_series)\n    (bridge_rat_primes)))",
+      "source": "(claim (mid_bad_euler_factors_form)\n  (and\n    (mid_any_prime_local_series)\n    (lean_lfunc_euler_factor)\n    (lean_arith_of_power_series)\n    (bridge_definition_rat_primes)))",
       "text": "For any elliptic curve E over Q and any rational prime p (in particular any prime p dividing 2*Delta), localEulerFactor of E.baseChange Q_p over Z_p is the formal Dirichlet series of (1 - p^(-s))^(-1) (split multiplicative reduction), (1 + p^(-s))^(-1) (nonsplit multiplicative reduction), 1 (otherwise), or (1 - a_p * p^(-s) + p^(1 - 2*s))^(-1) (good reduction of W' = (E.baseChange Q_p).minimal Z_p with a_p = p + 1 - Nat.card (W'.reduction Z_p).toAffine.Point, using p * (p^(-s))^2 = p^(1 - 2*s)).",
       "value": "true"
     },
@@ -1438,17 +1438,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.92,
+          "confidence": 0.94,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.95,
-            "neutral": 0.05
+            "entailed": 0.96,
+            "neutral": 0.04
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_complete_euler_product)\n  (and\n    (mid_good_euler_factor_matches)\n    (mid_bad_euler_factors_form)\n    (lean_lfunc_global)\n    (lean_lseries_def)\n    (bridge_rat_primes)\n    (bridge_dirichlet_euler_product)))",
+      "source": "(claim (mid_complete_euler_product)\n  (and\n    (mid_good_euler_factor_matches)\n    (mid_bad_euler_factors_form)\n    (lean_lfunc_global)\n    (lean_lseries_def)\n    (bridge_definition_rat_primes)\n    (bridge_analytic_dirichlet_euler_product)))",
       "text": "For every elliptic curve C over Q (given by an integral short Weierstrass model E), on the half-plane Re(s) > 3/2, E.LSeries s equals the analytic Euler product over all rational primes p whose local Euler factor at every prime p not dividing 2*Delta is (1 - a_p * p^(-s) + p^(1 - 2*s))^(-1) (with a_p = p - N_p), and whose local Euler factor at each prime p dividing 2*Delta is one of (1 - p^(-s))^(-1), (1 + p^(-s))^(-1), 1, or (1 - a_p * p^(-s) + p^(1 - 2*s))^(-1) (good reduction of W' = (E.baseChange Q_p).minimal Z_p with a_p = p + 1 - Nat.card (W'.reduction Z_p).toAffine.Point).",
       "value": "true"
     },
@@ -1486,7 +1486,7 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_complete_equals_bad_times_incomplete)\n  (and\n    (mid_complete_euler_product)\n    (mid_ec_nonsing_weierstrass)\n    (bridge_bad_factors_nonzero)))",
+      "source": "(claim (mid_complete_equals_bad_times_incomplete)\n  (and\n    (mid_complete_euler_product)\n    (mid_ec_nonsing_weierstrass)\n    (bridge_analytic_bad_factors_nonzero)))",
       "text": "For every elliptic curve C over Q (with integral short Weierstrass model E and nonzero discriminant Delta != 0), on Re(s) > 3/2, E.LSeries s equals the product of the incomplete Euler product L(C, s) = prod_(p not dividing 2*Delta) (1 - a_p * p^(-s) + p^(1 - 2*s))^(-1) times the finitely many local Euler factors at primes p dividing 2*Delta, each of which is holomorphic and nonzero at s = 1.",
       "value": "true"
     },
@@ -1514,17 +1514,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.92,
+          "confidence": 0.94,
           "probabilities": {
-            "contradicted": 0.01,
-            "entailed": 0.95,
+            "contradicted": 0.0,
+            "entailed": 0.96,
             "neutral": 0.04
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_complete_vs_incomplete_at_one)\n  (and\n    (mid_complete_equals_bad_times_incomplete)\n    (bridge_bad_factors_nonzero)\n    (bridge_modularity_uniqueness)))",
+      "source": "(claim (mid_complete_vs_incomplete_at_one)\n  (and\n    (mid_complete_equals_bad_times_incomplete)\n    (bridge_analytic_bad_factors_nonzero)\n    (bridge_classical_modularity_uniqueness)))",
       "text": "For every elliptic curve C over Q, any meromorphic continuation L of E.LSeries agreeing on Re(s) > 3/2 coincides away from removable singularities with the holomorphic continuation of E.LSeries, which differs from the holomorphic continuation of the incomplete L-series L(C, s) only by a finite product of factors holomorphic and nonzero at s = 1; hence if L has Taylor expansion c'*(s - 1)^r + higher order terms at s = 1 with c' != 0 (after removing any removable singularity), then the holomorphically continued incomplete L-series L(C, s) has Taylor expansion L(C, s) = c*(s - 1)^r + higher order terms at s = 1 with nonzero leading coefficient c != 0 and the same exponent r.",
       "value": "true"
     },
@@ -1566,7 +1566,7 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_weakbsd_implies_incomplete_taylor)\n  (and\n    (lean_bsd_quantifies_elliptic_rat)\n    (mid_weakbsd_gives_complete_taylor)\n    (bridge_mordell_background)\n    (mid_complete_vs_incomplete_at_one)))",
+      "source": "(claim (mid_weakbsd_implies_incomplete_taylor)\n  (and\n    (lean_bsd_quantifies_elliptic_rat)\n    (mid_weakbsd_gives_complete_taylor)\n    (bridge_classical_mordell_background)\n    (mid_complete_vs_incomplete_at_one)))",
       "text": "For every elliptic curve C over ℚ, theorem WeierstrassCurve.Affine.Rat.strongBSD (formalizing the Birch and Swinnerton-Dyer Conjecture) implies that the Taylor expansion at s = 1 of the holomorphically continued incomplete L-series L(C, s) has the form L(C, s) = c(s - 1)^r + higher order terms with nonzero leading coefficient c ≠ 0 and exponent r = rank(C(ℚ)).",
       "value": "true"
     },
@@ -1580,11 +1580,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.96,
+          "confidence": 0.94,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.97,
-            "neutral": 0.03
+            "entailed": 0.96,
+            "neutral": 0.04
           }
         },
         "text": "An elliptic curve C over ℚ is a non-singular projective curve defined over the rational numbers ℚ.",
@@ -1628,11 +1628,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 1.0,
+          "confidence": 0.98,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 1.0,
-            "neutral": 0.0
+            "entailed": 0.99,
+            "neutral": 0.01
           }
         },
         "text": "An elliptic curve C over ℚ has a rational point in C(ℚ).",
@@ -1714,11 +1714,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.96,
+          "confidence": 0.94,
           "probabilities": {
             "contradicted": 0.01,
-            "entailed": 0.97,
-            "neutral": 0.02
+            "entailed": 0.96,
+            "neutral": 0.03
           }
         },
         "text": "In the natural abelian group structure on C(ℚ) for an elliptic curve C over ℚ, the given rational point on C is the identity element.",
@@ -1762,7 +1762,7 @@
         "text": "For every elliptic curve C over ℚ, the abelian group of rational points C(ℚ) is finitely generated.",
         "value": "true"
       },
-      "source": "(certify (mordell_finitely_generated)\n  (and\n    (lean_bsd_quantifies_elliptic_rat)\n    (lean_point_addcommgroup)\n    (bridge_mordell_background)))",
+      "source": "(certify (mordell_finitely_generated)\n  (and\n    (lean_bsd_quantifies_elliptic_rat)\n    (lean_point_addcommgroup)\n    (bridge_classical_mordell_background)))",
       "text": "certify (mordell_finitely_generated)",
       "value": "true"
     },
@@ -1800,7 +1800,7 @@
         "text": "For every elliptic curve C over ℚ, the group C(ℚ) is isomorphic to ℤ^r ⊕ C(ℚ)^tors for some integer r >= 0.",
         "value": "true"
       },
-      "source": "(certify (mordell_decomposition)\n  (and\n    (lean_bsd_quantifies_elliptic_rat)\n    (lean_point_addcommgroup)\n    (bridge_mordell_background)))",
+      "source": "(certify (mordell_decomposition)\n  (and\n    (lean_bsd_quantifies_elliptic_rat)\n    (lean_point_addcommgroup)\n    (bridge_classical_mordell_background)))",
       "text": "certify (mordell_decomposition)",
       "value": "true"
     },
@@ -1838,7 +1838,7 @@
         "text": "For every elliptic curve C over ℚ, the subgroup C(ℚ)^tors in C(ℚ) ≃ ℤ^r ⊕ C(ℚ)^tors is a finite abelian group.",
         "value": "true"
       },
-      "source": "(certify (mordell_torsion_finite)\n  (and\n    (lean_bsd_quantifies_elliptic_rat)\n    (lean_point_addcommgroup)\n    (bridge_mordell_background)))",
+      "source": "(certify (mordell_torsion_finite)\n  (and\n    (lean_bsd_quantifies_elliptic_rat)\n    (lean_point_addcommgroup)\n    (bridge_classical_mordell_background)))",
       "text": "certify (mordell_torsion_finite)",
       "value": "true"
     },
@@ -1906,7 +1906,7 @@
         "text": "For an elliptic curve C over ℚ, the rank r of C is zero if and only if C(ℚ) is finite.",
         "value": "true"
       },
-      "source": "(certify (rank_zero_iff_finite)\n  (and\n    (bridge_mordell_background)\n    (bridge_rank_zero_vanishing)))",
+      "source": "(certify (rank_zero_iff_finite)\n  (and\n    (bridge_classical_mordell_background)\n    (bridge_classical_rank_zero_vanishing)))",
       "text": "certify (rank_zero_iff_finite)",
       "value": "true"
     },
@@ -2060,7 +2060,7 @@
         "text": "For an integral Weierstrass model y^2 = x^3 + ax + b of an elliptic curve C over ℚ, Δ denotes the discriminant of the cubic polynomial x^3 + ax + b.",
         "value": "true"
       },
-      "source": "(certify (cubic_discriminant)\n  (and\n    (lean_weierstrass_delta_def)\n    (bridge_cubic_discriminant_scaling)))",
+      "source": "(certify (cubic_discriminant)\n  (and\n    (lean_weierstrass_delta_def)\n    (bridge_definition_cubic_discriminant_scaling)))",
       "text": "certify (cubic_discriminant)",
       "value": "true"
     },
@@ -2094,7 +2094,7 @@
         "text": "For an integral Weierstrass model y^2 = x^3 + ax + b of an elliptic curve C over ℚ and a prime p, N_p is defined as the number of solutions to the congruence y^2 ≡ x^3 + ax + b (mod p).",
         "value": "true"
       },
-      "source": "(certify (local_point_count_def)\n  (and\n    (mid_good_point_count)\n    (bridge_local_np_ap_def)))",
+      "source": "(certify (local_point_count_def)\n  (and\n    (mid_good_point_count)\n    (bridge_definition_local_np_ap_def)))",
       "text": "certify (local_point_count_def)",
       "value": "true"
     },
@@ -2118,17 +2118,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.97,
+          "confidence": 0.98,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.98,
-            "neutral": 0.02
+            "entailed": 0.99,
+            "neutral": 0.01
           }
         },
         "text": "For an integral Weierstrass model of an elliptic curve C over ℚ and a prime p, a_p is defined as p - N_p.",
         "value": "true"
       },
-      "source": "(certify (local_trace_def)\n  (and\n    (mid_good_ap_matches)\n    (bridge_local_np_ap_def)))",
+      "source": "(certify (local_trace_def)\n  (and\n    (mid_good_ap_matches)\n    (bridge_definition_local_np_ap_def)))",
       "text": "certify (local_trace_def)",
       "value": "true"
     },
@@ -2170,7 +2170,7 @@
         "text": "The incomplete L-series L(C, s) of an elliptic curve C over ℚ is defined as an Euler product over all primes p not dividing 2Δ, omitting the Euler factors for primes p dividing 2Δ.",
         "value": "true"
       },
-      "source": "(certify (l_series_omitted_primes)\n  (and\n    (lean_lfunc_global)\n    (lean_lfunc_local_poly)\n    (bridge_rat_primes)\n    (bridge_complete_to_incomplete_holo)))",
+      "source": "(certify (l_series_omitted_primes)\n  (and\n    (lean_lfunc_global)\n    (lean_lfunc_local_poly)\n    (bridge_definition_rat_primes)\n    (bridge_analytic_complete_to_incomplete_holo)))",
       "text": "certify (l_series_omitted_primes)",
       "value": "true"
     },
@@ -2202,17 +2202,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.94,
+          "confidence": 0.97,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.96,
-            "neutral": 0.04
+            "entailed": 0.98,
+            "neutral": 0.02
           }
         },
         "text": "In the incomplete L-series L(C, s) of an elliptic curve C over ℚ, the Euler factor at each prime p not dividing 2Δ is (1 - a_p * p^(-s) + p^(1 - 2s))^(-1).",
         "value": "true"
       },
-      "source": "(certify (l_series_euler_factor)\n  (and\n    (mid_good_euler_factor_matches)\n    (lean_lfunc_global)\n    (lean_lseries_def)\n    (bridge_dirichlet_euler_product)))",
+      "source": "(certify (l_series_euler_factor)\n  (and\n    (mid_good_euler_factor_matches)\n    (lean_lfunc_global)\n    (lean_lseries_def)\n    (bridge_analytic_dirichlet_euler_product)))",
       "text": "certify (l_series_euler_factor)",
       "value": "true"
     },
@@ -2254,7 +2254,7 @@
         "text": "The incomplete L-series L(C, s) of an elliptic curve C over ℚ is viewed as a function of a complex variable s.",
         "value": "true"
       },
-      "source": "(certify (l_series_complex_variable)\n  (and\n    (lean_bsd_meromorphic_cont_def)\n    (lean_lfunc_global)\n    (lean_lseries_def)\n    (bridge_hasse_convergence)))",
+      "source": "(certify (l_series_complex_variable)\n  (and\n    (lean_bsd_meromorphic_cont_def)\n    (lean_lfunc_global)\n    (lean_lseries_def)\n    (bridge_analytic_hasse_convergence)))",
       "text": "certify (l_series_complex_variable)",
       "value": "true"
     },
@@ -2292,7 +2292,7 @@
         "text": "The Euler product defining the incomplete L-series L(C, s) converges for all complex numbers s with Re(s) > 3/2.",
         "value": "true"
       },
-      "source": "(certify (l_series_convergence_region)\n  (and\n    (lean_bsd_meromorphic_cont_def)\n    (lean_lseries_def)\n    (bridge_hasse_convergence)))",
+      "source": "(certify (l_series_convergence_region)\n  (and\n    (lean_bsd_meromorphic_cont_def)\n    (lean_lseries_def)\n    (bridge_analytic_hasse_convergence)))",
       "text": "certify (l_series_convergence_region)",
       "value": "true"
     },
@@ -2330,7 +2330,7 @@
         "text": "The incomplete L-series L(C, s) of an elliptic curve C over ℚ has a holomorphic continuation as a function of s to the whole complex plane.",
         "value": "true"
       },
-      "source": "(certify (l_series_holomorphic_continuation)\n  (and\n    (lean_bsd_meromorphic_cont_def)\n    (lean_meromorphic_def)\n    (bridge_complete_to_incomplete_holo)))",
+      "source": "(certify (l_series_holomorphic_continuation)\n  (and\n    (lean_bsd_meromorphic_cont_def)\n    (lean_meromorphic_def)\n    (bridge_analytic_complete_to_incomplete_holo)))",
       "text": "certify (l_series_holomorphic_continuation)",
       "value": "true"
     },
@@ -2422,11 +2422,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.97,
+          "confidence": 0.98,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.98,
-            "neutral": 0.02
+            "entailed": 0.99,
+            "neutral": 0.01
           }
         },
         "text": "In the Taylor expansion L(C, s) = c(s - 1)^r + higher order terms at s = 1 stated by the Birch and Swinnerton-Dyer Conjecture, the exponent r equals the rank of C(ℚ), namely r = rank(C(ℚ)).",
@@ -2466,73 +2466,73 @@
         "text": "As an immediate consequence of the Birch and Swinnerton-Dyer Conjecture, for every elliptic curve C over ℚ, L(C, 1) = 0 if and only if C(ℚ) is infinite.",
         "value": "true"
       },
-      "source": "(certify (bsd_vanishing_iff_infinite)\n  (and\n    (mid_weakbsd_implies_incomplete_taylor)\n    (bridge_rank_zero_vanishing)))",
+      "source": "(certify (bsd_vanishing_iff_infinite)\n  (and\n    (mid_weakbsd_implies_incomplete_taylor)\n    (bridge_classical_rank_zero_vanishing)))",
       "text": "certify (bsd_vanishing_iff_infinite)",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_cubic_discriminant_scaling))",
+      "source": "(assume (bridge_definition_cubic_discriminant_scaling))",
       "text": "For an integral Weierstrass model y^2 = x^3 + ax + b of an elliptic curve C over ℚ, Δ denotes the discriminant of the cubic polynomial x^3 + ax + b (while Mathlib's general Weierstrass discriminant equals 16Δ, differing only by the factor 16).",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_hasse_convergence))",
+      "source": "(assume (bridge_analytic_hasse_convergence))",
       "text": "By Hasse's bound |a_p| <= 2*sqrt(p) for elliptic curves over Q, the Euler product defining both the incomplete L-series L(C, s) (over primes p not dividing 2*Delta) and the complete L-series L*(C, s) (over all primes p) converges absolutely for all complex numbers s with Re(s) > 3/2, and views L(C, s) as a function of the complex variable s.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_complete_to_incomplete_holo))",
+      "source": "(assume (bridge_analytic_complete_to_incomplete_holo))",
       "text": "In the relation between Mathlib's complete L-series E.LSeries (over all primes p) and Wiles's incomplete L-series L(C, s) (omitting Euler factors for primes p dividing 2*Delta), L(C, s) is obtained by omitting the finitely many local Euler factors for primes p dividing 2*Delta, and both L(C, s) and L*(C, s) admit holomorphic continuations to the whole complex plane C by the modularity theorem.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_rank_zero_vanishing))",
+      "source": "(assume (bridge_classical_rank_zero_vanishing))",
       "text": "For any finitely generated abelian group C(Q) isomorphic to Z^r + C(Q)^tors with finite torsion subgroup C(Q)^tors, the rank r equals 0 if and only if C(Q) is finite; hence when L(C, s) = c*(s - 1)^r + higher order terms with c != 0 and r = rank(C(Q)), we have L(C, 1) = 0 if and only if r > 0, i.e., if and only if C(Q) is infinite.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_sha_wc_cohomology))",
+      "source": "(assume (bridge_classical_sha_wc_cohomology))",
       "text": "By the Weil-Chatelet isomorphism for an elliptic curve E over Q, the first continuous Galois cohomology group H^1(G_Q, E(Q_bar)) classifies equivalence classes of principal homogeneous spaces (torsors) of E over Q, and the subgroup of classes whose restrictions vanish at every infinite place and every finite place (E.tateShafarevich) corresponds to the Tate-Shafarevich group Ш_C counting equivalence classes of homogeneous spaces of C that have points in all local fields, with order |Ш_C| = Nat.card E.tateShafarevich.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_canonical_height_regulator))",
+      "source": "(assume (bridge_classical_canonical_height_regulator))",
       "text": "For an elliptic curve E over Q, Mathlib's naiveHeight on E.Point is the logarithmic x-coordinate height h_x(P), so canonicalHeight P = lim_(n -> inf) (2^n * P).naiveHeight / 4^n equals twice the Neron-Tate canonical height h_hat(P), its polarization neronTatePairing P Q = ((P + Q).canonicalHeight - P.canonicalHeight - Q.canonicalHeight) / 2 is the standard Neron-Tate height pairing, and the absolute determinant Point.regulator E = |det(neronTateMatrix (Quotient.out o Module.finBasis Z (E.Point / Submodule.torsion Z E.Point)))| is the r x r regulator determinant R_∞ on a system of generators of C(Q) / C(Q)^tors.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_real_period_minimal))",
+      "source": "(assume (bridge_analytic_real_period_minimal))",
       "text": "For an elliptic curve E over Q, NumberField.InfinitePlace Q has a single real place, the polynomial Psi_2^2(x) equals (2*y + a_1*x + a_3)^2 along E, so realPeriod = 2 * integral_R (sqrt(Psi_2^2(x)))^(-1) dx integrates the absolute invariant differential |omega| over both branches of the real locus E(R) (including the real component factor c_inf in (1 or 2)), and multiplying by (|E.Delta| / E.minimalDiscriminant.absNorm)^(1/12) scales to a global minimal model, so E.period yields the real period factor w_∞ (a simple multiple of the real period of C).",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_tamagawa_good_reduction))",
+      "source": "(assume (bridge_classical_tamagawa_good_reduction))",
       "text": "For an elliptic curve E over Q, at every finite prime p of good reduction (in particular every prime p not dividing 2*Delta for an integral short Weierstrass model), every Q_p-rational point of a minimal integral model has nonsingular reduction so tamagawaNumber = 1; hence the finite product E.toProjective.tamagawaProduct over all finite places equals the product over primes p dividing 2*Delta of the elementary local Tamagawa factors w_p.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_torsion_group_submod))",
+      "source": "(assume (bridge_definition_torsion_group_submod))",
       "text": "For the number field K = Q, the absolute discriminant satisfies NumberField.discr Q = 1 so |discr Q|.sqrt = 1, and AddCommGroup.torsion E.Point is the torsion subgroup C(Q)^tors of E.Point, so the denominator |(discr Q : R)|.sqrt * (Nat.card (AddCommGroup.torsion E.Point))^2 in bsdQuotient E equals |C(Q)^tors|^2.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_trailing_coeff_bsd))",
+      "source": "(assume (bridge_analytic_trailing_coeff_bsd))",
       "text": "If L : C -> C is meromorphic on C, agrees with E.LSeries (the completed L-series L*(C, s) including Euler factors at primes p dividing 2*Delta) on Re(s) > 3/2, has meromorphicOrderAt L 1 = r = rank(C(Q)) >= 0, and satisfies meromorphicTrailingCoeffAt L 1 = c*, then by modularity and the identity theorem L coincides away from removable singularities with the holomorphic continuation of L*(C, s) and satisfies L*(C, s) ~ c*(s - 1)^r as s approaches 1.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_local_np_ap_def))",
+      "source": "(assume (bridge_definition_local_np_ap_def))",
       "text": "For an integral Weierstrass model y^2 = x^3 + ax + b of an elliptic curve C over ℚ and any prime p, N_p is the number of solutions to y^2 ≡ x^3 + ax + b (mod p) and a_p is defined as p - N_p (matching Mathlib's local trace at every good prime p not dividing 2Δ).",
       "value": "true"
     },
@@ -2542,10 +2542,10 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 0.98,
+        "confidence": 0.97,
         "probabilities": {
-          "contradicted": 0.01,
-          "entailed": 0.99,
+          "contradicted": 0.02,
+          "entailed": 0.98,
           "neutral": 0.0
         }
       },
@@ -2764,17 +2764,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.94,
+          "confidence": 0.96,
           "probabilities": {
-            "contradicted": 0.02,
-            "entailed": 0.96,
+            "contradicted": 0.01,
+            "entailed": 0.97,
             "neutral": 0.02
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_strongbsd_completed_l_series)\n  (and\n    (lean_lfunc_global)\n    (bridge_complete_to_incomplete_holo)\n    (bridge_trailing_coeff_bsd)))",
+      "source": "(claim (mid_strongbsd_completed_l_series)\n  (and\n    (lean_lfunc_global)\n    (bridge_analytic_complete_to_incomplete_holo)\n    (bridge_analytic_trailing_coeff_bsd)))",
       "text": "Mathlib's complete L-series E.LSeries defines Euler factors at primes p dividing 2Δ to obtain the completed L-series L*(C, s).",
       "value": "true"
     },
@@ -2812,7 +2812,7 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_strongbsd_sha_finite_and_def)\n  (and\n    (lean_bsd_weakbsd_def)\n    (lean_bsd_sha_def)\n    (bridge_sha_wc_cohomology)))",
+      "source": "(claim (mid_strongbsd_sha_finite_and_def)\n  (and\n    (lean_bsd_weakbsd_def)\n    (lean_bsd_sha_def)\n    (bridge_classical_sha_wc_cohomology)))",
       "text": "For an elliptic curve E over Q, E.tateShafarevich corresponds to the Tate-Shafarevich group Ш_C (counting equivalence classes of homogeneous spaces of C that have points in all local fields, with order |Ш_C| = Nat.card E.tateShafarevich), and NumberField.StrongBSD E asserts Finite E.tateShafarevich.",
       "value": "true"
     },
@@ -2836,17 +2836,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.96,
+          "confidence": 0.94,
           "probabilities": {
             "contradicted": 0.02,
-            "entailed": 0.97,
-            "neutral": 0.01
+            "entailed": 0.96,
+            "neutral": 0.02
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_strongbsd_regulator)\n  (and\n    (lean_bsd_regulator_def)\n    (bridge_canonical_height_regulator)))",
+      "source": "(claim (mid_strongbsd_regulator)\n  (and\n    (lean_bsd_regulator_def)\n    (bridge_classical_canonical_height_regulator)))",
       "text": "For an elliptic curve E over Q, Point.regulator E equals the r x r regulator determinant R_∞ on a system of generators of C(Q) / C(Q)^tors, with matrix entries given by the Neron-Tate height pairing.",
       "value": "true"
     },
@@ -2870,17 +2870,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.98,
+          "confidence": 0.96,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.99,
-            "neutral": 0.01
+            "entailed": 0.97,
+            "neutral": 0.03
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_strongbsd_period)\n  (and\n    (lean_bsd_period_def)\n    (bridge_real_period_minimal)))",
+      "source": "(claim (mid_strongbsd_period)\n  (and\n    (lean_bsd_period_def)\n    (bridge_analytic_real_period_minimal)))",
       "text": "For an elliptic curve E over Q, E.period equals the real period factor w_∞ (a simple multiple of the real period of C).",
       "value": "true"
     },
@@ -2914,7 +2914,7 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_strongbsd_tamagawa)\n  (and\n    (lean_bsd_tamagawa_def)\n    (bridge_tamagawa_good_reduction)))",
+      "source": "(claim (mid_strongbsd_tamagawa)\n  (and\n    (lean_bsd_tamagawa_def)\n    (bridge_classical_tamagawa_good_reduction)))",
       "text": "For an elliptic curve E over Q, E.toProjective.tamagawaProduct equals the product over primes p dividing 2*Delta of the elementary local Tamagawa factors w_p.",
       "value": "true"
     },
@@ -2948,7 +2948,7 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_strongbsd_torsion_denom)\n  (and\n    (lean_bsd_quotient_def)\n    (bridge_torsion_group_submod)))",
+      "source": "(claim (mid_strongbsd_torsion_denom)\n  (and\n    (lean_bsd_quotient_def)\n    (bridge_definition_torsion_group_submod)))",
       "text": "For an elliptic curve E over Q, the denominator |(discr Q : ℝ)|.sqrt * (Nat.card (AddCommGroup.torsion E.Point)) ^ 2 of bsdQuotient E equals |C(ℚ)^tors|^2, the squared order of the torsion subgroup of C(ℚ).",
       "value": "true"
     },
@@ -2980,11 +2980,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.98,
+          "confidence": 0.96,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.99,
-            "neutral": 0.01
+            "entailed": 0.97,
+            "neutral": 0.03
           }
         },
         "text": "sentences entail this claim",
@@ -3042,11 +3042,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.97,
+          "confidence": 0.94,
           "probabilities": {
             "contradicted": 0.01,
-            "entailed": 0.98,
-            "neutral": 0.01
+            "entailed": 0.96,
+            "neutral": 0.03
           }
         },
         "text": "sentences entail this claim",
@@ -3080,11 +3080,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.94,
+          "confidence": 0.97,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.96,
-            "neutral": 0.04
+            "entailed": 0.98,
+            "neutral": 0.02
           }
         },
         "text": "sentences entail this claim",
@@ -3132,7 +3132,7 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_strongbsd_meromorphic_trailing)\n  (and\n    (mid_strongbsd_gives_trailing_bsdquotient)\n    (mid_finrank_equals_rank)\n    (mid_bsd_quotient_matches_c_star)\n    (bridge_mordell_background)))",
+      "source": "(claim (mid_strongbsd_meromorphic_trailing)\n  (and\n    (mid_strongbsd_gives_trailing_bsdquotient)\n    (mid_finrank_equals_rank)\n    (mid_bsd_quotient_matches_c_star)\n    (bridge_classical_mordell_background)))",
       "text": "For every elliptic curve C over Q (formalized as E : Affine ℚ with [E.IsElliptic], where E.Point is finitely generated by Mordell's theorem), theorem WeierstrassCurve.Affine.Rat.strongBSD gives L : C -> C satisfying Meromorphic L, L s = E.LSeries s for Re(s) > 3/2, meromorphicOrderAt L 1 = r = rank(C(Q)) >= 0, and meromorphicTrailingCoeffAt L 1 = |Ш_C| * R_∞ * w_∞ * (product over p dividing 2Δ of w_p) / |C(ℚ)^tors|^2.",
       "value": "true"
     },
@@ -3166,7 +3166,7 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (mid_strongbsd_leading_coeff_formula)\n  (and\n    (mid_strongbsd_meromorphic_trailing)\n    (bridge_trailing_coeff_bsd)))",
+      "source": "(claim (mid_strongbsd_leading_coeff_formula)\n  (and\n    (mid_strongbsd_meromorphic_trailing)\n    (bridge_analytic_trailing_coeff_bsd)))",
       "text": "For every elliptic curve C over Q, theorem WeierstrassCurve.Affine.Rat.strongBSD predicts the leading coefficient c* of the completed L-series L*(C, s) at s = 1 in terms of the order of the Tate-Shafarevich group, the regulator determinant, the real period factor, local factors w_p at primes p dividing 2*Delta, and the squared order of the torsion subgroup.",
       "value": "true"
     },
@@ -3194,11 +3194,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.97,
+          "confidence": 0.96,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.98,
-            "neutral": 0.02
+            "entailed": 0.97,
+            "neutral": 0.03
           }
         },
         "text": "In the refined Birch and Swinnerton-Dyer Conjecture, Euler factors are defined at primes p dividing 2Δ to obtain the completed L-series L*(C, s).",
@@ -3296,11 +3296,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.94,
+          "confidence": 0.96,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.96,
-            "neutral": 0.04
+            "entailed": 0.97,
+            "neutral": 0.03
           }
         },
         "text": "The Tate-Shafarevich group Ш_C of an elliptic curve C over ℚ is conjectured to be finite.",
@@ -3364,11 +3364,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.94,
+          "confidence": 0.97,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.96,
-            "neutral": 0.04
+            "entailed": 0.98,
+            "neutral": 0.02
           }
         },
         "text": "In the refined Birch and Swinnerton-Dyer Conjecture, w_∞ is a simple multiple of the real period of the elliptic curve C.",
@@ -3398,11 +3398,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.92,
+          "confidence": 0.94,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.95,
-            "neutral": 0.05
+            "entailed": 0.96,
+            "neutral": 0.04
           }
         },
         "text": "In the refined Birch and Swinnerton-Dyer Conjecture, the w_p for primes p dividing 2Δ are elementary local factors.",
@@ -3440,11 +3440,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.96,
+          "confidence": 0.91,
           "probabilities": {
-            "contradicted": 0.0,
-            "entailed": 0.97,
-            "neutral": 0.03
+            "contradicted": 0.01,
+            "entailed": 0.94,
+            "neutral": 0.05
           }
         },
         "text": "In the refined Birch and Swinnerton-Dyer Conjecture, the leading coefficient c* has denominator |C(ℚ)^tors|^2, the squared order of the torsion subgroup of C(ℚ).",
@@ -3485,7 +3485,7 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (corr/diverges req_cubic_discriminant\n         \"Mathlib's general Weierstrass discriminant equals 16 times the discriminant Delta of the cubic polynomial x^3 + ax + b, differing by the factor 16.\")\n  (and\n    (lean_weierstrass_delta_def)\n    (bridge_cubic_discriminant_scaling)))",
+      "source": "(claim (corr/diverges req_cubic_discriminant\n         \"Mathlib's general Weierstrass discriminant equals 16 times the discriminant Delta of the cubic polynomial x^3 + ax + b, differing by the factor 16.\")\n  (and\n    (lean_weierstrass_delta_def)\n    (bridge_definition_cubic_discriminant_scaling)))",
       "text": "On req_cubic_discriminant, the formalization differs from the literal wording: Mathlib's general Weierstrass discriminant equals 16 times the discriminant Delta of the cubic polynomial x^3 + ax + b, differing by the factor 16.",
       "value": "true"
     },
@@ -3524,7 +3524,7 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (corr/diverges req_l_series_omitted_primes\n         \"Wiles defines the incomplete L-series L(C, s) omitting Euler factors for primes p dividing 2*Delta, whereas Mathlib's WeierstrassCurve.LFunction takes the Euler product over all primes p.\")\n  (and\n    (lean_lfunc_global)\n    (bridge_rat_primes)\n    (bridge_complete_to_incomplete_holo)))",
+      "source": "(claim (corr/diverges req_l_series_omitted_primes\n         \"Wiles defines the incomplete L-series L(C, s) omitting Euler factors for primes p dividing 2*Delta, whereas Mathlib's WeierstrassCurve.LFunction takes the Euler product over all primes p.\")\n  (and\n    (lean_lfunc_global)\n    (bridge_definition_rat_primes)\n    (bridge_analytic_complete_to_incomplete_holo)))",
       "text": "On req_l_series_omitted_primes, the formalization differs from the literal wording: Wiles defines the incomplete L-series L(C, s) omitting Euler factors for primes p dividing 2*Delta, whereas Mathlib's WeierstrassCurve.LFunction takes the Euler product over all primes p.",
       "value": "true"
     },
@@ -3563,550 +3563,22 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (corr/diverges req_l_series_holomorphic_continuation\n         \"L(C, s) admits a holomorphic continuation to the whole complex plane C, whereas lean/BSD.lean defines HasMeromorphicContinuation E L using Meromorphic L (meromorphic at every point).\")\n  (and\n    (lean_bsd_meromorphic_cont_def)\n    (lean_meromorphic_def)\n    (bridge_complete_to_incomplete_holo)))",
+      "source": "(claim (corr/diverges req_l_series_holomorphic_continuation\n         \"L(C, s) admits a holomorphic continuation to the whole complex plane C, whereas lean/BSD.lean defines HasMeromorphicContinuation E L using Meromorphic L (meromorphic at every point).\")\n  (and\n    (lean_bsd_meromorphic_cont_def)\n    (lean_meromorphic_def)\n    (bridge_analytic_complete_to_incomplete_holo)))",
       "text": "On req_l_series_holomorphic_continuation, the formalization differs from the literal wording: L(C, s) admits a holomorphic continuation to the whole complex plane C, whereas lean/BSD.lean defines HasMeromorphicContinuation E L using Meromorphic L (meromorphic at every point).",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "Over Q, every nonsingular affine Weierstrass curve y^2 + a1*x*y + a3*y = x^3 + a2*x^2 + a4*x + a6 (with discriminant Delta != 0) defines a non-singular projective curve C of genus 1 over Q whose set of rational points C(Q) consists of its unique rational point at infinity together with all affine rational solutions (x, y) in Q^2 of the Weierstrass equation, and conversely every non-singular projective genus-1 curve over Q with a rational point is isomorphic to such a Weierstrass curve.",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 1.0,
-          "probabilities": {
-            "contradicted": 0.0,
-            "entailed": 1.0,
-            "neutral": 0.0
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/definition_bridge\n         \"over Q, every nonsingular affine Weierstrass curve defines a non-singular projective curve C of genus 1 over Q whose rational points C(Q) are its point at infinity and affine rational solutions.\")\n  (bridge_weierstrass_genus_one))",
-      "text": "In this representation, over Q, every nonsingular affine Weierstrass curve defines a non-singular projective curve C of genus 1 over Q whose rational points C(Q) are its point at infinity and affine rational solutions.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "Over Q (a field of characteristic not 2 or 3), every nonsingular long Weierstrass equation y^2 + a1*x*y + a3*y = x^3 + a2*x^2 + a4*x + a6 is isomorphic by an admissible change of variables to an integral short Weierstrass equation y^2 = x^3 + a*x + b with a, b in Z, thus providing an affine model in Weierstrass form y^2 = x^3 + a*x + b with integer coefficients a, b in Z.",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 0.96,
-          "probabilities": {
-            "contradicted": 0.0,
-            "entailed": 0.97,
-            "neutral": 0.03
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/definition_bridge\n         \"every nonsingular long Weierstrass equation over Q is isomorphic to an integral short Weierstrass model y^2 = x^3 + a*x + b with a, b in Z.\")\n  (bridge_long_to_short_integral))",
-      "text": "In this representation, every nonsingular long Weierstrass equation over Q is isomorphic to an integral short Weierstrass model y^2 = x^3 + a*x + b with a, b in Z.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "For a short Weierstrass curve y^2 = x^3 + a*x + b (where a1 = a2 = a3 = 0, a4 = a, a6 = b), the general Weierstrass discriminant Delta equals -16*(4*a^3 + 27*b^2), which is 16 times the discriminant of the cubic polynomial x^3 + a*x + b.",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 0.98,
-          "probabilities": {
-            "contradicted": 0.01,
-            "entailed": 0.99,
-            "neutral": 0.0
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/definition_bridge\n         \"for a short Weierstrass curve y^2 = x^3 + a*x + b, the Weierstrass discriminant Delta equals -16*(4*a^3 + 27*b^2), 16 times the cubic discriminant.\")\n  (bridge_short_discriminant))",
-      "text": "In this representation, for a short Weierstrass curve y^2 = x^3 + a*x + b, the Weierstrass discriminant Delta equals -16*(4*a^3 + 27*b^2), 16 times the cubic discriminant.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "For a finitely generated abelian group M isomorphic to Z^r + T with T finite, the supremum of cardinalities of Z-linearly independent subsets of M is the finite cardinal r, so its natural-number cast equals r.",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 0.98,
-          "probabilities": {
-            "contradicted": 0.0,
-            "entailed": 0.99,
-            "neutral": 0.01
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/definition_bridge\n         \"for a finitely generated abelian group M isomorphic to Z^r + T with T finite, the natural-number cast of its Z-rank equals r.\")\n  (bridge_finrank_fg_abelian))",
-      "text": "In this representation, for a finitely generated abelian group M isomorphic to Z^r + T with T finite, the natural-number cast of its Z-rank equals r.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "For any elliptic curve C over Q, by Mordell's theorem C(Q) is a finitely generated abelian group isomorphic to Z^r + C(Q)^tors with finite torsion subgroup C(Q)^tors and non-negative integer r = rank(C(Q)).",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 1.0,
-          "probabilities": {
-            "contradicted": 0.0,
-            "entailed": 1.0,
-            "neutral": 0.0
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/classical_bridge\n         \"Mordell's theorem gives that C(Q) is finitely generated and isomorphic to Z^r + C(Q)^tors with finite torsion subgroup.\")\n  (bridge_mordell_background))",
-      "text": "By a background mathematical result, Mordell's theorem gives that C(Q) is finitely generated and isomorphic to Z^r + C(Q)^tors with finite torsion subgroup.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "For the number field Q, the ring of integers O_Q is isomorphic to Z, so each height-one prime ideal p of O_Q corresponds to a rational prime p whose p-adic completion is Q_p, whose completion ring of integers is the discrete valuation ring Z_p, and whose residue field is the finite field F_p of cardinality p.",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 1.0,
-          "probabilities": {
-            "contradicted": 0.0,
-            "entailed": 1.0,
-            "neutral": 0.0
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/definition_bridge\n         \"height-one primes of O_Q correspond to rational primes p with p-adic completion Q_p, valuation ring Z_p, and residue field F_p.\")\n  (bridge_rat_primes))",
-      "text": "In this representation, height-one primes of O_Q correspond to rational primes p with p-adic completion Q_p, valuation ring Z_p, and residue field F_p.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "For an integral short Weierstrass model W : y^2 = x^3 + a*x + b of an elliptic curve over Q and any prime p not dividing 2*Delta, the base change W_p of W to Q_p is a minimal Weierstrass equation over the discrete valuation ring Z_p whose discriminant W_p.Delta has valuation equal to 1, its reduction W_p.reduction Z_p mod p agrees with y^2 = x^3 + a*x + b (mod p), and any isomorphic minimal model W' = W_p.minimal Z_p has the same good-reduction property and the same point count Nat.card (W'.reduction Z_p).toAffine.Point = Nat.card (W_p.reduction Z_p).toAffine.Point.",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 0.91,
-          "probabilities": {
-            "contradicted": 0.05,
-            "entailed": 0.94,
-            "neutral": 0.01
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/definition_bridge\n         \"for an integral short Weierstrass model W and any prime p not dividing 2*Delta, W_p is minimal over Z_p with discriminant valuation 1 and any isomorphic minimal model W' has the same good-reduction property and point count.\")\n  (bridge_good_primes_minimal))",
-      "text": "In this representation, for an integral short Weierstrass model W and any prime p not dividing 2*Delta, W_p is minimal over Z_p with discriminant valuation 1 and any isomorphic minimal model W' has the same good-reduction property and point count.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "For a formal Dirichlet series obtained as the Euler product over primes of reciprocal local polynomials f_p(p^(-s))^(-1), the complex series sum_n c_n / n^s agrees on its half-plane of absolute convergence Re(s) > 3/2 with the analytic Euler product prod_p f_p(p^(-s))^(-1).",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 1.0,
-          "probabilities": {
-            "contradicted": 0.0,
-            "entailed": 1.0,
-            "neutral": 0.0
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/analytic_bridge\n         \"the formal Dirichlet series agrees with the analytic Euler product on the half-plane of absolute convergence Re(s) > 3/2.\")\n  (bridge_dirichlet_euler_product))",
-      "text": "Analytically, the formal Dirichlet series agrees with the analytic Euler product on the half-plane of absolute convergence Re(s) > 3/2.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "If a function L : C -> C is meromorphic at s = 1 and satisfies L(s) = (s - 1)^r * g(s) on a punctured neighborhood of s = 1 for a non-negative integer r and a function g analytic at s = 1 with g(1) != 0, then after removing any removable singularity at s = 1, L is holomorphic near s = 1 and its Taylor expansion at s = 1 is L(s) = c*(s - 1)^r + higher order terms with leading coefficient c = g(1) != 0.",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 0.98,
-          "probabilities": {
-            "contradicted": 0.0,
-            "entailed": 0.99,
-            "neutral": 0.01
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/analytic_bridge\n         \"a function meromorphic at s = 1 with L(s) = (s - 1)^r * g(s) and g(1) != 0 has Taylor expansion c*(s - 1)^r + higher order terms with c = g(1) != 0.\")\n  (bridge_meromorphic_order_taylor))",
-      "text": "Analytically, a function meromorphic at s = 1 with L(s) = (s - 1)^r * g(s) and g(1) != 0 has Taylor expansion c*(s - 1)^r + higher order terms with c = g(1) != 0.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "For any prime p dividing 2*Delta, every local Euler factor arising from Mathlib's localPolynomial over Z_p (namely (1 - p^(-s))^(-1) for split multiplicative reduction, (1 + p^(-s))^(-1) for nonsplit multiplicative reduction, 1 otherwise, or (1 - a_p*p^(-s) + p^(1 - 2*s))^(-1) for good reduction of W' = (E.baseChange Q_p).minimal Z_p where a_p = p + 1 - Nat.card (W'.reduction Z_p).toAffine.Point) is holomorphic and nonzero at s = 1 (since Nat.card >= 1 over F_p); hence multiplying or dividing by finitely many such factors preserves the order of vanishing at s = 1 and preserves nonvanishing of the leading Taylor coefficient.",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 0.97,
-          "probabilities": {
-            "contradicted": 0.01,
-            "entailed": 0.98,
-            "neutral": 0.01
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/analytic_bridge\n         \"every local Euler factor at primes p dividing 2*Delta is holomorphic and nonzero at s = 1, preserving the order of vanishing and nonvanishing leading coefficient.\")\n  (bridge_bad_factors_nonzero))",
-      "text": "Analytically, every local Euler factor at primes p dividing 2*Delta is holomorphic and nonzero at s = 1, preserving the order of vanishing and nonvanishing leading coefficient.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "By the modularity theorem for elliptic curves over Q (Wiles, Taylor-Wiles, Breuil-Conrad-Diamond-Taylor), the complete and incomplete L-series of every elliptic curve over Q admit holomorphic continuations to all of C, and by the identity theorem any meromorphic function on C agreeing with the L-series on Re(s) > 3/2 coincides with that holomorphic continuation away from removable singularities and has the same order at s = 1.",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 0.98,
-          "probabilities": {
-            "contradicted": 0.0,
-            "entailed": 0.99,
-            "neutral": 0.01
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/classical_bridge\n         \"modularity and the identity theorem ensure that the L-series admits a holomorphic continuation to C and any meromorphic continuation agreeing on Re(s) > 3/2 has the same order at s = 1.\")\n  (bridge_modularity_uniqueness))",
-      "text": "By a background mathematical result, modularity and the identity theorem ensure that the L-series admits a holomorphic continuation to C and any meromorphic continuation agreeing on Re(s) > 3/2 has the same order at s = 1.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "For an integral Weierstrass model y^2 = x^3 + ax + b of an elliptic curve C over ℚ, Δ denotes the discriminant of the cubic polynomial x^3 + ax + b (while Mathlib's general Weierstrass discriminant equals 16Δ, differing only by the factor 16).",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 1.0,
-          "probabilities": {
-            "contradicted": 0.0,
-            "entailed": 1.0,
-            "neutral": 0.0
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/definition_bridge\n         \"for an integral Weierstrass model y^2 = x^3 + ax + b, Delta is the cubic discriminant and Mathlib's Weierstrass discriminant equals 16*Delta.\")\n  (bridge_cubic_discriminant_scaling))",
-      "text": "In this representation, for an integral Weierstrass model y^2 = x^3 + ax + b, Delta is the cubic discriminant and Mathlib's Weierstrass discriminant equals 16*Delta.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "By Hasse's bound |a_p| <= 2*sqrt(p) for elliptic curves over Q, the Euler product defining both the incomplete L-series L(C, s) (over primes p not dividing 2*Delta) and the complete L-series L*(C, s) (over all primes p) converges absolutely for all complex numbers s with Re(s) > 3/2, and views L(C, s) as a function of the complex variable s.",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 1.0,
-          "probabilities": {
-            "contradicted": 0.0,
-            "entailed": 1.0,
-            "neutral": 0.0
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/analytic_bridge\n         \"by Hasse's bound |a_p| <= 2*sqrt(p), the Euler products for L(C, s) and L*(C, s) converge absolutely for Re(s) > 3/2.\")\n  (bridge_hasse_convergence))",
-      "text": "Analytically, by Hasse's bound |a_p| <= 2*sqrt(p), the Euler products for L(C, s) and L*(C, s) converge absolutely for Re(s) > 3/2.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "In the relation between Mathlib's complete L-series E.LSeries (over all primes p) and Wiles's incomplete L-series L(C, s) (omitting Euler factors for primes p dividing 2*Delta), L(C, s) is obtained by omitting the finitely many local Euler factors for primes p dividing 2*Delta, and both L(C, s) and L*(C, s) admit holomorphic continuations to the whole complex plane C by the modularity theorem.",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 1.0,
-          "probabilities": {
-            "contradicted": 0.0,
-            "entailed": 1.0,
-            "neutral": 0.0
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/analytic_bridge\n         \"L(C, s) is obtained from Mathlib's complete L-series E.LSeries by omitting the finitely many local Euler factors for primes p dividing 2*Delta, and both L(C, s) and L*(C, s) admit holomorphic continuations to C.\")\n  (bridge_complete_to_incomplete_holo))",
-      "text": "Analytically, L(C, s) is obtained from Mathlib's complete L-series E.LSeries by omitting the finitely many local Euler factors for primes p dividing 2*Delta, and both L(C, s) and L*(C, s) admit holomorphic continuations to C.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "For any finitely generated abelian group C(Q) isomorphic to Z^r + C(Q)^tors with finite torsion subgroup C(Q)^tors, the rank r equals 0 if and only if C(Q) is finite; hence when L(C, s) = c*(s - 1)^r + higher order terms with c != 0 and r = rank(C(Q)), we have L(C, 1) = 0 if and only if r > 0, i.e., if and only if C(Q) is infinite.",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 0.98,
-          "probabilities": {
-            "contradicted": 0.0,
-            "entailed": 0.99,
-            "neutral": 0.01
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/classical_bridge\n         \"for a finitely generated abelian group C(Q) isomorphic to Z^r + C(Q)^tors, rank r equals 0 if and only if C(Q) is finite, so L(C, 1) = 0 iff C(Q) is infinite.\")\n  (bridge_rank_zero_vanishing))",
-      "text": "By a background mathematical result, for a finitely generated abelian group C(Q) isomorphic to Z^r + C(Q)^tors, rank r equals 0 if and only if C(Q) is finite, so L(C, 1) = 0 iff C(Q) is infinite.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "By the Weil-Chatelet isomorphism for an elliptic curve E over Q, the first continuous Galois cohomology group H^1(G_Q, E(Q_bar)) classifies equivalence classes of principal homogeneous spaces (torsors) of E over Q, and the subgroup of classes whose restrictions vanish at every infinite place and every finite place (E.tateShafarevich) corresponds to the Tate-Shafarevich group Ш_C counting equivalence classes of homogeneous spaces of C that have points in all local fields, with order |Ш_C| = Nat.card E.tateShafarevich.",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 0.98,
-          "probabilities": {
-            "contradicted": 0.0,
-            "entailed": 0.99,
-            "neutral": 0.01
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/classical_bridge\n         \"by the Weil-Chatelet isomorphism, E.tateShafarevich corresponds to the Tate-Shafarevich group Ш_C counting equivalence classes of homogeneous spaces of C with points in all local fields.\")\n  (bridge_sha_wc_cohomology))",
-      "text": "By a background mathematical result, by the Weil-Chatelet isomorphism, E.tateShafarevich corresponds to the Tate-Shafarevich group Ш_C counting equivalence classes of homogeneous spaces of C with points in all local fields.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "For an elliptic curve E over Q, Mathlib's naiveHeight on E.Point is the logarithmic x-coordinate height h_x(P), so canonicalHeight P = lim_(n -> inf) (2^n * P).naiveHeight / 4^n equals twice the Neron-Tate canonical height h_hat(P), its polarization neronTatePairing P Q = ((P + Q).canonicalHeight - P.canonicalHeight - Q.canonicalHeight) / 2 is the standard Neron-Tate height pairing, and the absolute determinant Point.regulator E = |det(neronTateMatrix (Quotient.out o Module.finBasis Z (E.Point / Submodule.torsion Z E.Point)))| is the r x r regulator determinant R_∞ on a system of generators of C(Q) / C(Q)^tors.",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 0.92,
-          "probabilities": {
-            "contradicted": 0.03,
-            "entailed": 0.95,
-            "neutral": 0.02
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/classical_bridge\n         \"Mathlib's canonicalHeight, neronTatePairing, and Point.regulator yield the r x r Neron-Tate regulator determinant R_∞ on C(Q) / C(Q)^tors.\")\n  (bridge_canonical_height_regulator))",
-      "text": "By a background mathematical result, Mathlib's canonicalHeight, neronTatePairing, and Point.regulator yield the r x r Neron-Tate regulator determinant R_∞ on C(Q) / C(Q)^tors.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "For an elliptic curve E over Q, NumberField.InfinitePlace Q has a single real place, the polynomial Psi_2^2(x) equals (2*y + a_1*x + a_3)^2 along E, so realPeriod = 2 * integral_R (sqrt(Psi_2^2(x)))^(-1) dx integrates the absolute invariant differential |omega| over both branches of the real locus E(R) (including the real component factor c_inf in (1 or 2)), and multiplying by (|E.Delta| / E.minimalDiscriminant.absNorm)^(1/12) scales to a global minimal model, so E.period yields the real period factor w_∞ (a simple multiple of the real period of C).",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 0.98,
-          "probabilities": {
-            "contradicted": 0.0,
-            "entailed": 0.99,
-            "neutral": 0.01
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/analytic_bridge\n         \"E.period integrates the invariant differential over E(R) and scales to a global minimal model, yielding the real period factor w_∞.\")\n  (bridge_real_period_minimal))",
-      "text": "Analytically, E.period integrates the invariant differential over E(R) and scales to a global minimal model, yielding the real period factor w_∞.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "For an elliptic curve E over Q, at every finite prime p of good reduction (in particular every prime p not dividing 2*Delta for an integral short Weierstrass model), every Q_p-rational point of a minimal integral model has nonsingular reduction so tamagawaNumber = 1; hence the finite product E.toProjective.tamagawaProduct over all finite places equals the product over primes p dividing 2*Delta of the elementary local Tamagawa factors w_p.",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 1.0,
-          "probabilities": {
-            "contradicted": 0.0,
-            "entailed": 1.0,
-            "neutral": 0.0
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/classical_bridge\n         \"at every prime of good reduction tamagawaNumber equals 1, so tamagawaProduct equals the product over primes p dividing 2*Delta of the local factors w_p.\")\n  (bridge_tamagawa_good_reduction))",
-      "text": "By a background mathematical result, at every prime of good reduction tamagawaNumber equals 1, so tamagawaProduct equals the product over primes p dividing 2*Delta of the local factors w_p.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "For the number field K = Q, the absolute discriminant satisfies NumberField.discr Q = 1 so |discr Q|.sqrt = 1, and AddCommGroup.torsion E.Point is the torsion subgroup C(Q)^tors of E.Point, so the denominator |(discr Q : R)|.sqrt * (Nat.card (AddCommGroup.torsion E.Point))^2 in bsdQuotient E equals |C(Q)^tors|^2.",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 1.0,
-          "probabilities": {
-            "contradicted": 0.0,
-            "entailed": 1.0,
-            "neutral": 0.0
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/definition_bridge\n         \"discr Q = 1 and AddCommGroup.torsion E.Point is C(Q)^tors, so the denominator in bsdQuotient E equals |C(Q)^tors|^2.\")\n  (bridge_torsion_group_submod))",
-      "text": "In this representation, discr Q = 1 and AddCommGroup.torsion E.Point is C(Q)^tors, so the denominator in bsdQuotient E equals |C(Q)^tors|^2.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "If L : C -> C is meromorphic on C, agrees with E.LSeries (the completed L-series L*(C, s) including Euler factors at primes p dividing 2*Delta) on Re(s) > 3/2, has meromorphicOrderAt L 1 = r = rank(C(Q)) >= 0, and satisfies meromorphicTrailingCoeffAt L 1 = c*, then by modularity and the identity theorem L coincides away from removable singularities with the holomorphic continuation of L*(C, s) and satisfies L*(C, s) ~ c*(s - 1)^r as s approaches 1.",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 0.94,
-          "probabilities": {
-            "contradicted": 0.0,
-            "entailed": 0.96,
-            "neutral": 0.04
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/analytic_bridge\n         \"if L : C -> C is meromorphic on C, agrees with E.LSeries on Re(s) > 3/2, has meromorphicOrderAt L 1 = r = rank(C(Q)) >= 0, and has meromorphicTrailingCoeffAt L 1 = c*, then L*(C, s) ~ c*(s - 1)^r as s approaches 1.\")\n  (bridge_trailing_coeff_bsd))",
-      "text": "Analytically, if L : C -> C is meromorphic on C, agrees with E.LSeries on Re(s) > 3/2, has meromorphicOrderAt L 1 = r = rank(C(Q)) >= 0, and has meromorphicTrailingCoeffAt L 1 = c*, then L*(C, s) ~ c*(s - 1)^r as s approaches 1.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "text": "For an integral Weierstrass model y^2 = x^3 + ax + b of an elliptic curve C over ℚ and any prime p, N_p is the number of solutions to y^2 ≡ x^3 + ax + b (mod p) and a_p is defined as p - N_p (matching Mathlib's local trace at every good prime p not dividing 2Δ).",
-          "value": "true"
-        }
-      ],
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
-          "confidence": 1.0,
-          "probabilities": {
-            "contradicted": 0.0,
-            "entailed": 1.0,
-            "neutral": 0.0
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (corr/definition_bridge\n         \"N_p counts solutions to y^2 ≡ x^3 + ax + b (mod p) and a_p = p - N_p matches Mathlib's local trace at every good prime p not dividing 2*Delta.\")\n  (bridge_local_np_ap_def))",
-      "text": "In this representation, N_p counts solutions to y^2 ≡ x^3 + ax + b (mod p) and a_p = p - N_p matches Mathlib's local trace at every good prime p not dividing 2*Delta.",
       "value": "true"
     }
   ],
-  "duration_ms": 915,
-  "trace": "/tmp/autoground/1798565451260215351-230586-0/trace.jsonl",
+  "duration_ms": 753,
+  "trace": "/tmp/autoground/1798648754670418951-274135-0/trace.jsonl",
   "usage": {
-    "batch_size": 0.012272727272727272,
-    "fill_factor": 0.05814857954545455,
-    "input_tokens": 204683,
-    "latency_p50_ms": 116,
-    "latency_p95_ms": 167,
-    "latency_p99_ms": 218,
-    "requests": 110,
-    "spend_usd": 0.008596686000000001
+    "batch_size": 0.01284090909090909,
+    "fill_factor": 0.06851136363636363,
+    "input_tokens": 192928,
+    "latency_p50_ms": 117,
+    "latency_p95_ms": 188,
+    "latency_p99_ms": 236,
+    "requests": 88,
+    "spend_usd": 0.008102976
   },
   "verdict": "true"
 }

@@ -344,7 +344,7 @@
       "file": "lean/BSD.lean",
       "startLine": 218,
       "endLine": 226,
-      "label": "Rat.weakBSD context"
+      "label": "Rat.strongBSD context"
     },
     "period": {
       "file": "lean/BSD.lean",
@@ -465,9 +465,9 @@
         "Affine"
       ],
       "bridges": [
-        "bridge_weierstrass_genus_one"
+        "bridge_definition_weierstrass_genus_one"
       ],
-      "bridgeNote": "bridge_weierstrass_genus_one identifies a nonsingular Weierstrass curve over ℚ with a non-singular projective curve."
+      "bridgeNote": "bridge_definition_weierstrass_genus_one identifies a nonsingular Weierstrass curve over ℚ with a non-singular projective curve."
     },
     {
       "id": "p1_ec_genus_one",
@@ -499,9 +499,9 @@
         "IsElliptic"
       ],
       "bridges": [
-        "bridge_weierstrass_genus_one"
+        "bridge_definition_weierstrass_genus_one"
       ],
-      "bridgeNote": "bridge_weierstrass_genus_one supplies the classical fact that a nonsingular Weierstrass curve over ℚ is a projective genus-1 curve."
+      "bridgeNote": "bridge_definition_weierstrass_genus_one supplies the classical fact that a nonsingular Weierstrass curve over ℚ is a projective genus-1 curve."
     },
     {
       "id": "p1_ec_has_rat_pt",
@@ -529,16 +529,16 @@
           "Point",
           "Affine"
         ],
-        "note": "A rational point is present because Affine.Point always includes the point at infinity, which appears in WeakBSD as E.Point."
+        "note": "A rational point is present because Affine.Point always includes the point at infinity, which appears in StrongBSD as E.Point."
       },
       "definedBy": [
         "Point",
         "PointZero"
       ],
       "bridges": [
-        "bridge_weierstrass_genus_one"
+        "bridge_definition_weierstrass_genus_one"
       ],
-      "bridgeNote": "bridge_weierstrass_genus_one identifies E.Point with C(ℚ), including the rational point at infinity."
+      "bridgeNote": "bridge_definition_weierstrass_genus_one identifies E.Point with C(ℚ), including the rational point at infinity."
     },
     {
       "id": "p1_cq_abelian_group",
@@ -564,14 +564,14 @@
         "highlight": [
           "Point"
         ],
-        "note": "The group of rational points enters WeakBSD as E.Point, whose Mathlib instance is an additive abelian group."
+        "note": "The group of rational points enters StrongBSD as E.Point, whose Mathlib instance is an additive abelian group."
       },
       "definedBy": [
         "AddCommGroup",
         "Point"
       ],
       "bridges": [
-        "bridge_weierstrass_genus_one"
+        "bridge_definition_weierstrass_genus_one"
       ],
       "bridgeNote": "The AddCommGroup instance on Affine.Point is the natural abelian group structure on C(ℚ)."
     },
@@ -605,7 +605,7 @@
         "AddCommGroup"
       ],
       "bridges": [
-        "bridge_weierstrass_genus_one"
+        "bridge_definition_weierstrass_genus_one"
       ],
       "bridgeNote": "Point.zero is the given rational point used as the identity of C(ℚ)."
     },
@@ -632,14 +632,14 @@
           "finrank",
           "Point"
         ],
-        "note": "Finite generation is not stated in BSD.lean. WeakBSD uses Module.finrank ℤ E.Point, which needs Mordell as background so the rank is the genuine Mordell–Weil rank."
+        "note": "Finite generation is not stated in BSD.lean. StrongBSD uses Module.finrank ℤ E.Point, which needs Mordell as background so the rank is the genuine Mordell–Weil rank."
       },
       "definedBy": [
         "AddCommGroup",
         "finrank"
       ],
       "bridges": [
-        "bridge_mordell_background"
+        "bridge_classical_mordell_background"
       ],
       "bridgeNote": "Mordell's theorem is unstated background: BSD.lean does not prove that E.Point is finitely generated."
     },
@@ -678,8 +678,8 @@
         "rank"
       ],
       "bridges": [
-        "bridge_mordell_background",
-        "bridge_finrank_fg_abelian"
+        "bridge_classical_mordell_background",
+        "bridge_definition_finrank_fg_abelian"
       ],
       "bridgeNote": "The structure theorem and Mordell identify finrank with the free rank r in the paper's decomposition."
     },
@@ -713,7 +713,7 @@
         "finrank"
       ],
       "bridges": [
-        "bridge_mordell_background"
+        "bridge_classical_mordell_background"
       ],
       "bridgeNote": "Finite torsion is part of the unstated Mordell background behind Module.finrank."
     },
@@ -739,17 +739,17 @@
         "highlight": [
           "finrank"
         ],
-        "note": "The paper's rank r is the symbol Module.finrank ℤ E.Point in the WeakBSD statement."
+        "note": "The paper's rank r is the symbol Module.finrank ℤ E.Point in the StrongBSD statement."
       },
       "definedBy": [
         "finrank",
         "rank"
       ],
       "bridges": [
-        "bridge_finrank_fg_abelian",
-        "bridge_mordell_background"
+        "bridge_definition_finrank_fg_abelian",
+        "bridge_classical_mordell_background"
       ],
-      "bridgeNote": "bridge_finrank_fg_abelian identifies Mathlib finrank with the free rank r of a finitely generated abelian group."
+      "bridgeNote": "bridge_definition_finrank_fg_abelian identifies Mathlib finrank with the free rank r of a finitely generated abelian group."
     },
     {
       "id": "p1_rank_zero_iff_finite",
@@ -781,8 +781,8 @@
         "rank"
       ],
       "bridges": [
-        "bridge_finrank_fg_abelian",
-        "bridge_mordell_background"
+        "bridge_definition_finrank_fg_abelian",
+        "bridge_classical_mordell_background"
       ],
       "bridgeNote": "With finite generation, finrank vanishes exactly when the group is finite."
     },
@@ -817,8 +817,8 @@
         "Equation"
       ],
       "bridges": [
-        "bridge_weierstrass_genus_one",
-        "bridge_long_to_short_integral"
+        "bridge_definition_weierstrass_genus_one",
+        "bridge_definition_long_to_short_integral"
       ],
       "bridgeNote": "Every elliptic curve over ℚ is isomorphic to a short Weierstrass model; Lean starts from that model."
     },
@@ -854,9 +854,9 @@
         "WeierstrassCurve"
       ],
       "bridges": [
-        "bridge_long_to_short_integral"
+        "bridge_definition_long_to_short_integral"
       ],
-      "bridgeNote": "bridge_long_to_short_integral produces an integral short model y² = x³ + ax + b with a, b ∈ ℤ."
+      "bridgeNote": "bridge_definition_long_to_short_integral produces an integral short model y² = x³ + ax + b with a, b ∈ ℤ."
     },
     {
       "id": "p1_discriminant",
@@ -888,9 +888,9 @@
         "IsElliptic"
       ],
       "bridges": [
-        "bridge_short_discriminant"
+        "bridge_definition_short_discriminant"
       ],
-      "bridgeNote": "bridge_short_discriminant relates Mathlib's Δ to the cubic discriminant of x³ + ax + b, up to the factor 16."
+      "bridgeNote": "bridge_definition_short_discriminant relates Mathlib's Δ to the cubic discriminant of x³ + ax + b, up to the factor 16."
     },
     {
       "id": "p1_np_def",
@@ -924,8 +924,8 @@
         "Point"
       ],
       "bridges": [
-        "bridge_good_primes_minimal",
-        "bridge_rat_primes"
+        "bridge_definition_good_primes_minimal",
+        "bridge_definition_rat_primes"
       ],
       "bridgeNote": "At good primes, Nat.card of the reduced point group is 1 + N_p, matching the paper's solution count."
     },
@@ -959,8 +959,8 @@
         "localPolynomial"
       ],
       "bridges": [
-        "bridge_good_primes_minimal",
-        "bridge_rat_primes"
+        "bridge_definition_good_primes_minimal",
+        "bridge_definition_rat_primes"
       ],
       "bridgeNote": "Mathlib sets a = q + 1 − |W(κ)|. At good primes over ℚ this equals p − N_p."
     },
@@ -999,8 +999,8 @@
         "eulerProduct"
       ],
       "bridges": [
-        "bridge_rat_primes",
-        "bridge_bad_factors_nonzero"
+        "bridge_definition_rat_primes",
+        "bridge_analytic_bad_factors_nonzero"
       ],
       "bridgeNote": "The complete and incomplete series differ by finitely many local factors that are holomorphic and nonzero at s = 1."
     },
@@ -1034,8 +1034,8 @@
         "ofPowerSeries"
       ],
       "bridges": [
-        "bridge_dirichlet_euler_product",
-        "bridge_good_primes_minimal"
+        "bridge_analytic_dirichlet_euler_product",
+        "bridge_definition_good_primes_minimal"
       ],
       "bridgeNote": "At good primes, localPolynomial is 1 − a_p T + p T², matching the paper's Euler factor after substituting T = p^(−s)."
     },
@@ -1130,7 +1130,7 @@
         "Meromorphic"
       ],
       "bridges": [
-        "bridge_modularity_uniqueness"
+        "bridge_classical_modularity_uniqueness"
       ],
       "bridgeNote": "Modularity supplies the holomorphic continuation; a meromorphic function agreeing with it on a half-plane has the same order at s = 1."
     },
@@ -1162,16 +1162,16 @@
           "WeakBSD",
           "meromorphicOrderAt"
         ],
-        "note": "The conjecture is the theorem Rat.weakBSD: the order of the continuation at s = 1 equals the rank."
+        "note": "The conjecture is the theorem Rat.strongBSD: the order of the continuation at s = 1 equals the rank."
       },
       "definedBy": [
         "meromorphicOrderAt",
         "finrank"
       ],
       "bridges": [
-        "bridge_meromorphic_order_taylor"
+        "bridge_analytic_meromorphic_order_taylor"
       ],
-      "bridgeNote": "bridge_meromorphic_order_taylor turns meromorphic order r into the Taylor expansion c(s − 1)^r + higher terms."
+      "bridgeNote": "bridge_analytic_meromorphic_order_taylor turns meromorphic order r into the Taylor expansion c(s − 1)^r + higher terms."
     },
     {
       "id": "p2_bsd_c_nonzero",
@@ -1204,7 +1204,7 @@
         "meromorphicOrderAt"
       ],
       "bridges": [
-        "bridge_meromorphic_order_taylor"
+        "bridge_analytic_meromorphic_order_taylor"
       ],
       "bridgeNote": "meromorphicOrderAt_eq_int_iff produces g analytic at 1 with g(1) ≠ 0, so the leading coefficient c is nonzero."
     },
@@ -1234,15 +1234,15 @@
           "finrank",
           "meromorphicOrderAt"
         ],
-        "note": "WeakBSD equates meromorphicOrderAt L 1 with Module.finrank ℤ E.Point, the formal rank."
+        "note": "StrongBSD equates meromorphicOrderAt L 1 with Module.finrank ℤ E.Point, the formal rank."
       },
       "definedBy": [
         "finrank",
         "meromorphicOrderAt"
       ],
       "bridges": [
-        "bridge_finrank_fg_abelian",
-        "bridge_mordell_background"
+        "bridge_definition_finrank_fg_abelian",
+        "bridge_classical_mordell_background"
       ],
       "bridgeNote": "Under Mordell, finrank is exactly the paper's rank r = rank(C(ℚ))."
     },
@@ -1270,15 +1270,15 @@
           "weakBSD",
           "finrank"
         ],
-        "note": "The vanishing criterion is a corollary of weakBSD plus rank zero if and only if C(ℚ) is finite. BSD.lean does not state the corollary separately."
+        "note": "The vanishing criterion is a corollary of strongBSD plus rank zero if and only if C(ℚ) is finite. BSD.lean does not state the corollary separately."
       },
       "definedBy": [
         "finrank",
         "meromorphicOrderAt"
       ],
       "bridges": [
-        "bridge_meromorphic_order_taylor",
-        "bridge_mordell_background"
+        "bridge_analytic_meromorphic_order_taylor",
+        "bridge_classical_mordell_background"
       ],
       "bridgeNote": "Order at least 1 means L vanishes at 1; under the conjecture that is equivalent to positive rank, hence infinitely many rational points."
     },
@@ -1314,8 +1314,8 @@
         "localPolynomial"
       ],
       "bridges": [
-        "bridge_complete_to_incomplete_holo",
-        "bridge_trailing_coeff_bsd"
+        "bridge_analytic_complete_to_incomplete_holo",
+        "bridge_analytic_trailing_coeff_bsd"
       ],
       "bridgeNote": "Mathlib's E.LSeries is already the completed L-series L*(C, s) over all primes p."
     },
@@ -1353,10 +1353,10 @@
         "meromorphicTrailingCoeffAt"
       ],
       "bridges": [
-        "bridge_trailing_coeff_bsd",
-        "bridge_mordell_background"
+        "bridge_analytic_trailing_coeff_bsd",
+        "bridge_classical_mordell_background"
       ],
-      "bridgeNote": "bridge_trailing_coeff_bsd identifies meromorphicTrailingCoeffAt L 1 with the leading Taylor coefficient c* of L*(C, s)."
+      "bridgeNote": "bridge_analytic_trailing_coeff_bsd identifies meromorphicTrailingCoeffAt L 1 with the leading Taylor coefficient c* of L*(C, s)."
     },
     {
       "id": "p2_rem1_torsion_denom",
@@ -1388,9 +1388,9 @@
         "numberFieldDiscr"
       ],
       "bridges": [
-        "bridge_torsion_group_submod"
+        "bridge_definition_torsion_group_submod"
       ],
-      "bridgeNote": "bridge_torsion_group_submod notes discr ℚ = 1 and identifies AddCommGroup.torsion E.Point with C(ℚ)^tors."
+      "bridgeNote": "bridge_definition_torsion_group_submod notes discr ℚ = 1 and identifies AddCommGroup.torsion E.Point with C(ℚ)^tors."
     },
     {
       "id": "p2_rem1_sha_hom_spaces",
@@ -1422,9 +1422,9 @@
         "continuousCohomology"
       ],
       "bridges": [
-        "bridge_sha_wc_cohomology"
+        "bridge_classical_sha_wc_cohomology"
       ],
-      "bridgeNote": "bridge_sha_wc_cohomology applies the Weil–Châtelet isomorphism identifying locally trivial H¹ classes with homogeneous spaces having local points everywhere."
+      "bridgeNote": "bridge_classical_sha_wc_cohomology applies the Weil–Châtelet isomorphism identifying locally trivial H¹ classes with homogeneous spaces having local points everywhere."
     },
     {
       "id": "p2_rem1_sha_finiteness",
@@ -1456,9 +1456,9 @@
         "continuousCohomology"
       ],
       "bridges": [
-        "bridge_sha_wc_cohomology"
+        "bridge_classical_sha_wc_cohomology"
       ],
-      "bridgeNote": "bridge_sha_wc_cohomology identifies E.tateShafarevich with Ш_C, so Finite E.tateShafarevich directly formalizes finiteness of Ш_C."
+      "bridgeNote": "bridge_classical_sha_wc_cohomology identifies E.tateShafarevich with Ш_C, so Finite E.tateShafarevich directly formalizes finiteness of Ш_C."
     },
     {
       "id": "p2_rem1_regulator_det",
@@ -1491,9 +1491,9 @@
         "gramMatrix"
       ],
       "bridges": [
-        "bridge_canonical_height_regulator"
+        "bridge_classical_canonical_height_regulator"
       ],
-      "bridgeNote": "bridge_canonical_height_regulator verifies the Néron–Tate height pairing normalization from Mathlib's x-coordinate naiveHeight."
+      "bridgeNote": "bridge_classical_canonical_height_regulator verifies the Néron–Tate height pairing normalization from Mathlib's x-coordinate naiveHeight."
     },
     {
       "id": "p2_rem1_local_factors_wp",
@@ -1525,9 +1525,9 @@
         "minimal"
       ],
       "bridges": [
-        "bridge_tamagawa_good_reduction"
+        "bridge_classical_tamagawa_good_reduction"
       ],
-      "bridgeNote": "bridge_tamagawa_good_reduction notes that c_p = 1 at every prime of good reduction, reducing the finprod to ∏_{p | 2Δ} w_p."
+      "bridgeNote": "bridge_classical_tamagawa_good_reduction notes that c_p = 1 at every prime of good reduction, reducing the finprod to ∏_{p | 2Δ} w_p."
     },
     {
       "id": "p2_rem1_real_period_w_inf",
@@ -1560,9 +1560,9 @@
         "minimal"
       ],
       "bridges": [
-        "bridge_real_period_minimal"
+        "bridge_analytic_real_period_minimal"
       ],
-      "bridgeNote": "bridge_real_period_minimal identifies E.period with Wiles's real period factor w_∞ (automatically incorporating c_∞ ∈ {1, 2})."
+      "bridgeNote": "bridge_analytic_real_period_minimal identifies E.period with Wiles's real period factor w_∞ (automatically incorporating c_∞ ∈ {1, 2})."
     }
   ],
   "requirements": [
@@ -1586,9 +1586,9 @@
         "Affine"
       ],
       "bridges": [
-        "bridge_weierstrass_genus_one"
+        "bridge_definition_weierstrass_genus_one"
       ],
-      "bridgeNote": "bridge_weierstrass_genus_one identifies a nonsingular Weierstrass curve over ℚ with a non-singular projective curve."
+      "bridgeNote": "bridge_definition_weierstrass_genus_one identifies a nonsingular Weierstrass curve over ℚ with a non-singular projective curve."
     },
     {
       "id": "elliptic_curve_genus_one",
@@ -1609,9 +1609,9 @@
         "IsElliptic"
       ],
       "bridges": [
-        "bridge_weierstrass_genus_one"
+        "bridge_definition_weierstrass_genus_one"
       ],
-      "bridgeNote": "bridge_weierstrass_genus_one supplies the classical fact that a nonsingular Weierstrass curve over ℚ is a projective genus-1 curve."
+      "bridgeNote": "bridge_definition_weierstrass_genus_one supplies the classical fact that a nonsingular Weierstrass curve over ℚ is a projective genus-1 curve."
     },
     {
       "id": "elliptic_curve_has_rational_point",
@@ -1636,9 +1636,9 @@
         "AddCommGroup"
       ],
       "bridges": [
-        "bridge_weierstrass_genus_one"
+        "bridge_definition_weierstrass_genus_one"
       ],
-      "bridgeNote": "bridge_weierstrass_genus_one identifies E.Point with C(ℚ), including the rational point at infinity."
+      "bridgeNote": "bridge_definition_weierstrass_genus_one identifies E.Point with C(ℚ), including the rational point at infinity."
     },
     {
       "id": "rational_points_abelian_group",
@@ -1662,9 +1662,9 @@
         "AddCommGroup"
       ],
       "bridges": [
-        "bridge_weierstrass_genus_one"
+        "bridge_definition_weierstrass_genus_one"
       ],
-      "bridgeNote": "bridge_weierstrass_genus_one identifies E.Point with C(ℚ), including the rational point at infinity."
+      "bridgeNote": "bridge_definition_weierstrass_genus_one identifies E.Point with C(ℚ), including the rational point at infinity."
     },
     {
       "id": "rational_points_group_identity",
@@ -1689,9 +1689,9 @@
         "AddCommGroup"
       ],
       "bridges": [
-        "bridge_weierstrass_genus_one"
+        "bridge_definition_weierstrass_genus_one"
       ],
-      "bridgeNote": "bridge_weierstrass_genus_one identifies E.Point with C(ℚ), including the rational point at infinity."
+      "bridgeNote": "bridge_definition_weierstrass_genus_one identifies E.Point with C(ℚ), including the rational point at infinity."
     },
     {
       "id": "mordell_finitely_generated",
@@ -1712,7 +1712,7 @@
         "finrank"
       ],
       "bridges": [
-        "bridge_mordell_background"
+        "bridge_classical_mordell_background"
       ],
       "bridgeNote": "Mordell's theorem is unstated background: BSD.lean does not prove that E.Point is finitely generated."
     },
@@ -1736,8 +1736,8 @@
         "rank"
       ],
       "bridges": [
-        "bridge_mordell_background",
-        "bridge_finrank_fg_abelian"
+        "bridge_classical_mordell_background",
+        "bridge_definition_finrank_fg_abelian"
       ],
       "bridgeNote": "The structure theorem and Mordell identify finrank with the free rank r in the paper's decomposition."
     },
@@ -1762,8 +1762,8 @@
         "rank"
       ],
       "bridges": [
-        "bridge_mordell_background",
-        "bridge_finrank_fg_abelian"
+        "bridge_classical_mordell_background",
+        "bridge_definition_finrank_fg_abelian"
       ],
       "bridgeNote": "The structure theorem and Mordell identify finrank with the free rank r in the paper's decomposition."
     },
@@ -1792,8 +1792,8 @@
         "meromorphicOrderAt"
       ],
       "bridges": [
-        "bridge_mordell_background",
-        "bridge_finrank_fg_abelian"
+        "bridge_classical_mordell_background",
+        "bridge_definition_finrank_fg_abelian"
       ],
       "bridgeNote": "The structure theorem and Mordell identify finrank with the free rank r in the paper's decomposition."
     },
@@ -1815,8 +1815,8 @@
         "rank"
       ],
       "bridges": [
-        "bridge_finrank_fg_abelian",
-        "bridge_mordell_background"
+        "bridge_definition_finrank_fg_abelian",
+        "bridge_classical_mordell_background"
       ],
       "bridgeNote": "With finite generation, finrank vanishes exactly when the group is finite."
     },
@@ -1839,8 +1839,8 @@
         "Equation"
       ],
       "bridges": [
-        "bridge_weierstrass_genus_one",
-        "bridge_long_to_short_integral"
+        "bridge_definition_weierstrass_genus_one",
+        "bridge_definition_long_to_short_integral"
       ],
       "bridgeNote": "Every elliptic curve over ℚ is isomorphic to a short Weierstrass model; Lean starts from that model."
     },
@@ -1864,8 +1864,8 @@
         "Equation"
       ],
       "bridges": [
-        "bridge_weierstrass_genus_one",
-        "bridge_long_to_short_integral"
+        "bridge_definition_weierstrass_genus_one",
+        "bridge_definition_long_to_short_integral"
       ],
       "bridgeNote": "Every elliptic curve over ℚ is isomorphic to a short Weierstrass model; Lean starts from that model."
     },
@@ -1890,10 +1890,10 @@
         "IsElliptic"
       ],
       "bridges": [
-        "bridge_long_to_short_integral",
-        "bridge_short_discriminant"
+        "bridge_definition_long_to_short_integral",
+        "bridge_definition_short_discriminant"
       ],
-      "bridgeNote": "bridge_long_to_short_integral produces an integral short model y² = x³ + ax + b with a, b ∈ ℤ."
+      "bridgeNote": "bridge_definition_long_to_short_integral produces an integral short model y² = x³ + ax + b with a, b ∈ ℤ."
     },
     {
       "id": "local_point_count_def",
@@ -1920,11 +1920,11 @@
         "Point"
       ],
       "bridges": [
-        "bridge_long_to_short_integral",
-        "bridge_good_primes_minimal",
-        "bridge_rat_primes"
+        "bridge_definition_long_to_short_integral",
+        "bridge_definition_good_primes_minimal",
+        "bridge_definition_rat_primes"
       ],
-      "bridgeNote": "bridge_long_to_short_integral produces an integral short model y² = x³ + ax + b with a, b ∈ ℤ."
+      "bridgeNote": "bridge_definition_long_to_short_integral produces an integral short model y² = x³ + ax + b with a, b ∈ ℤ."
     },
     {
       "id": "local_trace_def",
@@ -1948,11 +1948,11 @@
         "localPolynomial"
       ],
       "bridges": [
-        "bridge_long_to_short_integral",
-        "bridge_good_primes_minimal",
-        "bridge_rat_primes"
+        "bridge_definition_long_to_short_integral",
+        "bridge_definition_good_primes_minimal",
+        "bridge_definition_rat_primes"
       ],
-      "bridgeNote": "bridge_long_to_short_integral produces an integral short model y² = x³ + ax + b with a, b ∈ ℤ."
+      "bridgeNote": "bridge_definition_long_to_short_integral produces an integral short model y² = x³ + ax + b with a, b ∈ ℤ."
     },
     {
       "id": "l_series_omitted_primes",
@@ -1982,12 +1982,12 @@
         "eulerProduct"
       ],
       "bridges": [
-        "bridge_long_to_short_integral",
-        "bridge_short_discriminant",
-        "bridge_rat_primes",
-        "bridge_bad_factors_nonzero"
+        "bridge_definition_long_to_short_integral",
+        "bridge_definition_short_discriminant",
+        "bridge_definition_rat_primes",
+        "bridge_analytic_bad_factors_nonzero"
       ],
-      "bridgeNote": "bridge_long_to_short_integral produces an integral short model y² = x³ + ax + b with a, b ∈ ℤ."
+      "bridgeNote": "bridge_definition_long_to_short_integral produces an integral short model y² = x³ + ax + b with a, b ∈ ℤ."
     },
     {
       "id": "l_series_euler_factor",
@@ -2014,10 +2014,10 @@
         "ofPowerSeries"
       ],
       "bridges": [
-        "bridge_good_primes_minimal",
-        "bridge_rat_primes",
-        "bridge_bad_factors_nonzero",
-        "bridge_dirichlet_euler_product"
+        "bridge_definition_good_primes_minimal",
+        "bridge_definition_rat_primes",
+        "bridge_analytic_bad_factors_nonzero",
+        "bridge_analytic_dirichlet_euler_product"
       ],
       "bridgeNote": "Mathlib sets a = q + 1 − |W(κ)|. At good primes over ℚ this equals p − N_p."
     },
@@ -2051,11 +2051,11 @@
         "LSeries"
       ],
       "bridges": [
-        "bridge_weierstrass_genus_one",
-        "bridge_rat_primes",
-        "bridge_bad_factors_nonzero"
+        "bridge_definition_weierstrass_genus_one",
+        "bridge_definition_rat_primes",
+        "bridge_analytic_bad_factors_nonzero"
       ],
-      "bridgeNote": "bridge_weierstrass_genus_one identifies a nonsingular Weierstrass curve over ℚ with a non-singular projective curve."
+      "bridgeNote": "bridge_definition_weierstrass_genus_one identifies a nonsingular Weierstrass curve over ℚ with a non-singular projective curve."
     },
     {
       "id": "l_series_convergence_region",
@@ -2109,12 +2109,12 @@
         "Meromorphic"
       ],
       "bridges": [
-        "bridge_weierstrass_genus_one",
-        "bridge_rat_primes",
-        "bridge_bad_factors_nonzero",
-        "bridge_modularity_uniqueness"
+        "bridge_definition_weierstrass_genus_one",
+        "bridge_definition_rat_primes",
+        "bridge_analytic_bad_factors_nonzero",
+        "bridge_classical_modularity_uniqueness"
       ],
-      "bridgeNote": "bridge_weierstrass_genus_one identifies a nonsingular Weierstrass curve over ℚ with a non-singular projective curve."
+      "bridgeNote": "bridge_definition_weierstrass_genus_one identifies a nonsingular Weierstrass curve over ℚ with a non-singular projective curve."
     },
     {
       "id": "bsd_taylor_expansion_at_one",
@@ -2151,12 +2151,12 @@
         "meromorphicOrderAt"
       ],
       "bridges": [
-        "bridge_mordell_background",
-        "bridge_finrank_fg_abelian",
-        "bridge_rat_primes",
-        "bridge_bad_factors_nonzero",
-        "bridge_modularity_uniqueness",
-        "bridge_meromorphic_order_taylor"
+        "bridge_classical_mordell_background",
+        "bridge_definition_finrank_fg_abelian",
+        "bridge_definition_rat_primes",
+        "bridge_analytic_bad_factors_nonzero",
+        "bridge_classical_modularity_uniqueness",
+        "bridge_analytic_meromorphic_order_taylor"
       ],
       "bridgeNote": "The structure theorem and Mordell identify finrank with the free rank r in the paper's decomposition."
     },
@@ -2183,9 +2183,9 @@
         "meromorphicOrderAt_eq_int_iff"
       ],
       "bridges": [
-        "bridge_meromorphic_order_taylor"
+        "bridge_analytic_meromorphic_order_taylor"
       ],
-      "bridgeNote": "bridge_meromorphic_order_taylor turns meromorphic order r into the Taylor expansion c(s − 1)^r + higher terms."
+      "bridgeNote": "bridge_analytic_meromorphic_order_taylor turns meromorphic order r into the Taylor expansion c(s − 1)^r + higher terms."
     },
     {
       "id": "bsd_order_equals_rank",
@@ -2210,11 +2210,11 @@
         "finrank"
       ],
       "bridges": [
-        "bridge_meromorphic_order_taylor",
-        "bridge_finrank_fg_abelian",
-        "bridge_mordell_background"
+        "bridge_analytic_meromorphic_order_taylor",
+        "bridge_definition_finrank_fg_abelian",
+        "bridge_classical_mordell_background"
       ],
-      "bridgeNote": "bridge_meromorphic_order_taylor turns meromorphic order r into the Taylor expansion c(s − 1)^r + higher terms."
+      "bridgeNote": "bridge_analytic_meromorphic_order_taylor turns meromorphic order r into the Taylor expansion c(s − 1)^r + higher terms."
     },
     {
       "id": "bsd_vanishing_iff_infinite",
@@ -2247,9 +2247,9 @@
         "meromorphicOrderAt_eq_int_iff"
       ],
       "bridges": [
-        "bridge_mordell_background",
-        "bridge_finrank_fg_abelian",
-        "bridge_meromorphic_order_taylor"
+        "bridge_classical_mordell_background",
+        "bridge_definition_finrank_fg_abelian",
+        "bridge_analytic_meromorphic_order_taylor"
       ],
       "bridgeNote": "The structure theorem and Mordell identify finrank with the free rank r in the paper's decomposition."
     },
@@ -2272,8 +2272,8 @@
         "LFunction"
       ],
       "bridges": [
-        "bridge_complete_to_incomplete_holo",
-        "bridge_trailing_coeff_bsd"
+        "bridge_analytic_complete_to_incomplete_holo",
+        "bridge_analytic_trailing_coeff_bsd"
       ]
     },
     {
@@ -2296,8 +2296,8 @@
         "meromorphicTrailingCoeffAt"
       ],
       "bridges": [
-        "bridge_trailing_coeff_bsd",
-        "bridge_mordell_background"
+        "bridge_analytic_trailing_coeff_bsd",
+        "bridge_classical_mordell_background"
       ]
     },
     {
@@ -2318,7 +2318,7 @@
         "continuousCohomology"
       ],
       "bridges": [
-        "bridge_sha_wc_cohomology"
+        "bridge_classical_sha_wc_cohomology"
       ]
     },
     {
@@ -2339,7 +2339,7 @@
         "continuousCohomology"
       ],
       "bridges": [
-        "bridge_sha_wc_cohomology"
+        "bridge_classical_sha_wc_cohomology"
       ]
     },
     {
@@ -2361,7 +2361,7 @@
         "gramMatrix"
       ],
       "bridges": [
-        "bridge_canonical_height_regulator"
+        "bridge_classical_canonical_height_regulator"
       ]
     },
     {
@@ -2383,7 +2383,7 @@
         "minimal"
       ],
       "bridges": [
-        "bridge_real_period_minimal"
+        "bridge_analytic_real_period_minimal"
       ]
     },
     {
@@ -2405,7 +2405,7 @@
         "minimal"
       ],
       "bridges": [
-        "bridge_tamagawa_good_reduction"
+        "bridge_classical_tamagawa_good_reduction"
       ]
     },
     {
@@ -2427,7 +2427,7 @@
         "numberFieldDiscr"
       ],
       "bridges": [
-        "bridge_torsion_group_submod"
+        "bridge_definition_torsion_group_submod"
       ]
     }
   ],
@@ -2449,96 +2449,6 @@
       "correspondence.brief ext_comparator_verified: running Comparator verifies the solution proves Rat.strongBSD with the exact declared type using only the three permitted axioms, without sorryAx (external tool boundary, not executed locally).",
       "enable_nanoda remains false, disabling Comparator's independent Rust kernel checker. Pinned Mathlib commit: d13f23b7."
     ]
-  },
-  "bridgeCatalog": {
-    "bridge_weierstrass_genus_one": {
-      "class": "definition",
-      "label": "Definition equivalence"
-    },
-    "bridge_long_to_short_integral": {
-      "class": "definition",
-      "label": "Definition equivalence"
-    },
-    "bridge_short_discriminant": {
-      "class": "definition",
-      "label": "Definition equivalence"
-    },
-    "bridge_rat_primes": {
-      "class": "definition",
-      "label": "Definition equivalence"
-    },
-    "bridge_good_primes_minimal": {
-      "class": "definition",
-      "label": "Definition equivalence"
-    },
-    "bridge_finrank_fg_abelian": {
-      "class": "definition",
-      "label": "Definition equivalence"
-    },
-    "bridge_mordell_background": {
-      "class": "classical",
-      "label": "Classical background theorem"
-    },
-    "bridge_modularity_uniqueness": {
-      "class": "classical",
-      "label": "Classical background theorem"
-    },
-    "bridge_dirichlet_euler_product": {
-      "class": "analytic",
-      "label": "Analytic / factor equivalence"
-    },
-    "bridge_meromorphic_order_taylor": {
-      "class": "analytic",
-      "label": "Analytic / factor equivalence"
-    },
-    "bridge_bad_factors_nonzero": {
-      "class": "analytic",
-      "label": "Analytic / factor equivalence"
-    },
-    "bridge_cubic_discriminant_scaling": {
-      "class": "definition",
-      "label": "Weierstrass Δ = 16 Δ_cubic"
-    },
-    "bridge_hasse_convergence": {
-      "class": "analytic",
-      "label": "Hasse bound convergence on Re(s) > 3/2"
-    },
-    "bridge_complete_to_incomplete_holo": {
-      "class": "analytic",
-      "label": "Complete vs incomplete L-series holomorphy"
-    },
-    "bridge_rank_zero_vanishing": {
-      "class": "classical",
-      "label": "Rank 0 iff finite rational points"
-    },
-    "bridge_local_np_ap_def": {
-      "class": "definition",
-      "label": "Mod-p point count N_p & trace a_p"
-    },
-    "bridge_sha_wc_cohomology": {
-      "class": "classical",
-      "label": "Weil–Châtelet H¹ ≃ homogeneous spaces"
-    },
-    "bridge_canonical_height_regulator": {
-      "class": "classical",
-      "label": "Néron–Tate canonical height & regulator R_∞"
-    },
-    "bridge_real_period_minimal": {
-      "class": "analytic",
-      "label": "Minimal real period integral w_∞"
-    },
-    "bridge_tamagawa_good_reduction": {
-      "class": "classical",
-      "label": "Tamagawa c_p = 1 at good primes"
-    },
-    "bridge_torsion_group_submod": {
-      "class": "definition",
-      "label": "discr ℚ = 1 & torsion subgroup"
-    },
-    "bridge_trailing_coeff_bsd": {
-      "class": "analytic",
-      "label": "Trailing coefficient = leading Taylor coeff c*"
-    }
   },
   "reverseAudit": {
     "source": "correspondence.brief audit_bsd_statement_exact",
@@ -2568,7 +2478,7 @@
           "p1_ec_non_singular_proj",
           "p1_discriminant"
         ],
-        "note": "The only typeclass hypothesis on Rat.weakBSD is [E.IsElliptic], i.e. IsUnit E.Δ. There is no extra typeclass restriction in the rational statement."
+        "note": "Rat.strongBSD assumes [E.IsElliptic], i.e. IsUnit E.Δ, and [Module.Finite ℤ E.Point]; the latter holds for every elliptic curve over ℚ by Mordell's theorem."
       },
       {
         "id": "exists_continuation",
@@ -2578,7 +2488,7 @@
           "p2_l_series_complex_var",
           "p2_l_series_holomorphic"
         ],
-        "note": "WeakBSD asserts existence of a complex function L, matching the paper's view of the L-series as a function of the complex variable s."
+        "note": "StrongBSD asserts existence of a complex function L, matching the paper's view of the L-series as a function of the complex variable s."
       },
       {
         "id": "meromorphic_l",

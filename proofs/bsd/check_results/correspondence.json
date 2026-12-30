@@ -15,55 +15,55 @@
   "claims": [
     {
       "assumed": true,
-      "source": "(assume (bridge_weierstrass_genus_one))",
+      "source": "(assume (bridge_definition_weierstrass_genus_one))",
       "text": "Over Q, every nonsingular affine Weierstrass curve y^2 + a1*x*y + a3*y = x^3 + a2*x^2 + a4*x + a6 (with discriminant Delta != 0) defines a non-singular projective curve C of genus 1 over Q whose set of rational points C(Q) consists of its unique rational point at infinity together with all affine rational solutions (x, y) in Q^2 of the Weierstrass equation, and conversely every non-singular projective genus-1 curve over Q with a rational point is isomorphic to such a Weierstrass curve.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_short_discriminant))",
+      "source": "(assume (bridge_definition_short_discriminant))",
       "text": "For a short Weierstrass curve y^2 = x^3 + a*x + b (where a1 = a2 = a3 = 0, a4 = a, a6 = b), the general Weierstrass discriminant Delta equals -16*(4*a^3 + 27*b^2), which is 16 times the discriminant of the cubic polynomial x^3 + a*x + b.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_mordell_finrank))",
+      "source": "(assume (bridge_classical_mordell_finrank))",
       "text": "By Mordell's theorem, for every elliptic curve C over Q, C(Q) is a finitely generated abelian group isomorphic to Z^r + C(Q)^tors with finite torsion subgroup and r = rank(C(Q)) in N; for such a finitely generated abelian group, the supremum of cardinalities of Z-linearly independent subsets equals the finite cardinal r, so its natural-number cast Cardinal.toNat equals r.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_rat_primes))",
+      "source": "(assume (bridge_definition_rat_primes))",
       "text": "For the number field Q, the ring of integers O_Q is isomorphic to Z, so each height-one prime ideal p of O_Q corresponds to a rational prime p whose p-adic completion is Q_p, whose completion ring of integers is the discrete valuation ring Z_p, and whose residue field is the finite field F_p of cardinality p.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_good_primes_minimal))",
+      "source": "(assume (bridge_definition_good_primes_minimal))",
       "text": "For an integral short Weierstrass model W : y^2 = x^3 + a*x + b of an elliptic curve over Q and any prime p not dividing 2*Delta, the base change W_p of W to Q_p is a minimal Weierstrass equation over the discrete valuation ring Z_p whose discriminant W_p.Delta has valuation equal to 1, its reduction W_p.reduction Z_p mod p agrees with y^2 = x^3 + a*x + b (mod p), and any isomorphic minimal model W' = W_p.minimal Z_p has the same good-reduction property and the same point count Nat.card (W'.reduction Z_p).toAffine.Point = Nat.card (W_p.reduction Z_p).toAffine.Point.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_dirichlet_euler_product))",
+      "source": "(assume (bridge_analytic_dirichlet_euler_product))",
       "text": "For a formal Dirichlet series obtained as the Euler product over primes of reciprocal local polynomials f_p(p^(-s))^(-1), the complex series sum_n c_n / n^s agrees on its half-plane of absolute convergence Re(s) > 3/2 with the analytic Euler product prod_p f_p(p^(-s))^(-1).",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_meromorphic_order_taylor))",
+      "source": "(assume (bridge_analytic_meromorphic_order_taylor))",
       "text": "If a function L : C -> C is meromorphic at s = 1 and satisfies L(s) = (s - 1)^r * g(s) on a punctured neighborhood of s = 1 for a non-negative integer r and a function g analytic at s = 1 with g(1) != 0, then after removing any removable singularity at s = 1, L is holomorphic near s = 1 and its Taylor expansion at s = 1 is L(s) = c*(s - 1)^r + higher order terms with leading coefficient c = g(1) != 0.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_bad_factors_nonzero))",
+      "source": "(assume (bridge_analytic_bad_factors_nonzero))",
       "text": "For any prime p dividing 2*Delta, every local Euler factor arising from Mathlib's localPolynomial over Z_p (namely (1 - p^(-s))^(-1) for split multiplicative reduction, (1 + p^(-s))^(-1) for nonsplit multiplicative reduction, 1 otherwise, or (1 - a_p*p^(-s) + p^(1 - 2*s))^(-1) for good reduction of W' = (E.baseChange Q_p).minimal Z_p where a_p = p + 1 - Nat.card (W'.reduction Z_p).toAffine.Point) is holomorphic and nonzero at s = 1 (since Nat.card >= 1 over F_p); hence multiplying or dividing by finitely many such factors preserves the order of vanishing at s = 1 and preserves nonvanishing of the leading Taylor coefficient.",
       "value": "true"
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_modularity_uniqueness))",
+      "source": "(assume (bridge_classical_modularity_uniqueness))",
       "text": "By the modularity theorem for elliptic curves over Q (Wiles, Taylor-Wiles, Breuil-Conrad-Diamond-Taylor), the complete and incomplete L-series of every elliptic curve over Q admit holomorphic continuations to all of C, and by the identity theorem any meromorphic function on C agreeing with the L-series on Re(s) > 3/2 coincides with that holomorphic continuation away from removable singularities and has the same order at s = 1.",
       "value": "true"
     },
@@ -96,10 +96,10 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 0.97,
+        "confidence": 0.98,
         "probabilities": {
-          "contradicted": 0.01,
-          "entailed": 0.98,
+          "contradicted": 0.0,
+          "entailed": 0.99,
           "neutral": 0.01
         }
       },
@@ -130,10 +130,10 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 1.0,
+        "confidence": 0.98,
         "probabilities": {
-          "contradicted": 0.0,
-          "entailed": 1.0,
+          "contradicted": 0.01,
+          "entailed": 0.99,
           "neutral": 0.0
         }
       },
@@ -287,10 +287,10 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 1.0,
+        "confidence": 0.98,
         "probabilities": {
-          "contradicted": 0.0,
-          "entailed": 1.0,
+          "contradicted": 0.01,
+          "entailed": 0.99,
           "neutral": 0.0
         }
       },
@@ -389,11 +389,11 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 1.0,
+        "confidence": 0.98,
         "probabilities": {
           "contradicted": 0.0,
-          "entailed": 1.0,
-          "neutral": 0.0
+          "entailed": 0.99,
+          "neutral": 0.01
         }
       },
       "source": "(claim (audit_mathlib_meromorphic_order)\n  (witness \"lean/mathlib/Meromorphic_Order.lean\"))",
@@ -457,10 +457,10 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 1.0,
+        "confidence": 0.98,
         "probabilities": {
-          "contradicted": 0.0,
-          "entailed": 1.0,
+          "contradicted": 0.01,
+          "entailed": 0.99,
           "neutral": 0.0
         }
       },
@@ -474,11 +474,11 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 0.96,
+        "confidence": 0.92,
         "probabilities": {
-          "contradicted": 0.02,
-          "entailed": 0.97,
-          "neutral": 0.01
+          "contradicted": 0.03,
+          "entailed": 0.95,
+          "neutral": 0.02
         }
       },
       "source": "(claim (audit_cmi_remark1)\n  (witness \"ground_truth/birchswin-page-2.png\"))",
@@ -513,11 +513,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.97,
+          "confidence": 0.98,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.98,
-            "neutral": 0.02
+            "entailed": 0.99,
+            "neutral": 0.01
           }
         },
         "text": "sentences entail this claim",
@@ -561,7 +561,7 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (rev_good_reduced_elliptic)\n  (and\n    (audit_mathlib_reduction)\n    (bridge_rat_primes)\n    (bridge_good_primes_minimal)))",
+      "source": "(claim (rev_good_reduced_elliptic)\n  (and\n    (audit_mathlib_reduction)\n    (bridge_definition_rat_primes)\n    (bridge_definition_good_primes_minimal)))",
       "text": "For an integral short Weierstrass model W : y^2 = x^3 + a*x + b over Q and any prime p not dividing 2*Delta, its base change W_p to Q_p satisfies HasGoodReduction Z_p W_p and (W_p.reduction Z_p).IsElliptic over the finite field F_p (a nontrivial commutative ring).",
       "value": "true"
     },
@@ -585,11 +585,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.92,
+          "confidence": 0.94,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.95,
-            "neutral": 0.05
+            "entailed": 0.96,
+            "neutral": 0.04
           }
         },
         "text": "sentences entail this claim",
@@ -623,17 +623,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.94,
+          "confidence": 0.91,
           "probabilities": {
-            "contradicted": 0.01,
-            "entailed": 0.96,
-            "neutral": 0.03
+            "contradicted": 0.02,
+            "entailed": 0.94,
+            "neutral": 0.04
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (rev_good_all_nonsing)\n  (and\n    (rev_good_eq_iff_nonsing)\n    (audit_mathlib_affine_basic)\n    (bridge_good_primes_minimal)))",
+      "source": "(claim (rev_good_all_nonsing)\n  (and\n    (rev_good_eq_iff_nonsing)\n    (audit_mathlib_affine_basic)\n    (bridge_definition_good_primes_minimal)))",
       "text": "For an integral short Weierstrass model W : y^2 = x^3 + a*x + b over Q and any prime p not dividing 2*Delta, a pair (x, y) in F_p^2 satisfies Nonsingular x y on (W_p.reduction Z_p).toAffine if and only if (x, y) is a solution to y^2 = x^3 + a*x + b (mod p).",
       "value": "true"
     },
@@ -725,17 +725,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.94,
+          "confidence": 0.96,
           "probabilities": {
-            "contradicted": 0.01,
-            "entailed": 0.96,
+            "contradicted": 0.0,
+            "entailed": 0.97,
             "neutral": 0.03
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (rev_good_minimal_count)\n  (and\n    (rev_good_reduced_elliptic)\n    (rev_good_point_count)\n    (bridge_good_primes_minimal)))",
+      "source": "(claim (rev_good_minimal_count)\n  (and\n    (rev_good_reduced_elliptic)\n    (rev_good_point_count)\n    (bridge_definition_good_primes_minimal)))",
       "text": "For an integral short Weierstrass model W : y^2 = x^3 + ax + b over Q and any prime p not dividing 2*Delta, W' = W_p.minimal Z_p satisfies HasGoodReduction Z_p W' and Nat.card (W'.reduction Z_p).toAffine.Point = 1 + N_p.",
       "value": "true"
     },
@@ -777,7 +777,7 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (finding_no_off_by_one_in_ap)\n  (and\n    (rev_good_minimal_count)\n    (audit_mathlib_local_poly)\n    (audit_cmi_np_ap)\n    (bridge_rat_primes)))",
+      "source": "(claim (finding_no_off_by_one_in_ap)\n  (and\n    (rev_good_minimal_count)\n    (audit_mathlib_local_poly)\n    (audit_cmi_np_ap)\n    (bridge_definition_rat_primes)))",
       "text": "For an integral short Weierstrass model W : y^2 = x^3 + ax + b over Q and any prime p not dividing 2*Delta, in localPolynomial of W_p over the discrete valuation ring Z_p, the residue field cardinality is q = p, W' = W_p.minimal Z_p has good reduction, the local trace is a = q + 1 - Nat.card (W'.reduction Z_p).toAffine.Point = p + 1 - (1 + N_p) = p - N_p = a_p, and localPolynomial equals 1 - C a_p * X + C p * X^2.",
       "value": "true"
     },
@@ -805,17 +805,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.96,
+          "confidence": 0.94,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.97,
-            "neutral": 0.03
+            "entailed": 0.96,
+            "neutral": 0.04
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (finding_divergence_complete_vs_incomplete)\n  (and\n    (audit_mathlib_lfunction)\n    (audit_cmi_incomplete_lseries)\n    (bridge_rat_primes)))",
+      "source": "(claim (finding_divergence_complete_vs_incomplete)\n  (and\n    (audit_mathlib_lfunction)\n    (audit_cmi_incomplete_lseries)\n    (bridge_definition_rat_primes)))",
       "text": "Divergence 1 (complete vs incomplete L-series): for an elliptic curve over Q, Mathlib's WeierstrassCurve.LFunction takes the eulerProduct over all height-one prime ideals of O_Q, which correspond to all rational primes p (including primes dividing 2*Delta), whereas Wiles's statement defines the incomplete L-series L(C, s) omitting primes p dividing 2*Delta.",
       "value": "true"
     },
@@ -881,17 +881,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.92,
+          "confidence": 0.96,
           "probabilities": {
-            "contradicted": 0.04,
-            "entailed": 0.95,
+            "contradicted": 0.02,
+            "entailed": 0.97,
             "neutral": 0.01
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (finding_divergence_discriminant_factor_16)\n  (and\n    (audit_mathlib_weierstrass_def)\n    (audit_cmi_weierstrass_disc)\n    (bridge_short_discriminant)))",
+      "source": "(claim (finding_divergence_discriminant_factor_16)\n  (and\n    (audit_mathlib_weierstrass_def)\n    (audit_cmi_weierstrass_disc)\n    (bridge_definition_short_discriminant)))",
       "text": "Divergence 3 (discriminant factor of 16): whereas the affine Weierstrass model defines the cubic discriminant of x^3 + a*x + b, Mathlib's general WeierstrassCurve.Delta for a short Weierstrass curve y^2 = x^3 + a*x + b equals -16*(4*a^3 + 27*b^2), which is 16 times the discriminant of the cubic polynomial x^3 + a*x + b.",
       "value": "true"
     },
@@ -987,11 +987,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.98,
+          "confidence": 0.96,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.99,
-            "neutral": 0.01
+            "entailed": 0.97,
+            "neutral": 0.03
           }
         },
         "text": "sentences entail this claim",
@@ -1021,11 +1021,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.96,
+          "confidence": 0.94,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.97,
-            "neutral": 0.03
+            "entailed": 0.96,
+            "neutral": 0.04
           }
         },
         "text": "sentences entail this claim",
@@ -1073,7 +1073,7 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (rev_epoint_is_cq)\n  (and\n    (rev_ec_over_q)\n    (rev_epoint_set)\n    (audit_mathlib_point_group)\n    (bridge_weierstrass_genus_one)))",
+      "source": "(claim (rev_epoint_is_cq)\n  (and\n    (rev_ec_over_q)\n    (rev_epoint_set)\n    (audit_mathlib_point_group)\n    (bridge_definition_weierstrass_genus_one)))",
       "text": "For every elliptic curve C over Q formalized as E : Affine Q with [E.IsElliptic], E.Point consists of Point.zero and all affine rational solutions in Q^2, matching C(Q) and giving C(Q) an abelian group structure via AddCommGroup E.Point.",
       "value": "true"
     },
@@ -1105,17 +1105,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.94,
+          "confidence": 0.96,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.96,
-            "neutral": 0.04
+            "entailed": 0.97,
+            "neutral": 0.03
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (rev_epoint_rank)\n  (and\n    (rev_epoint_is_cq)\n    (audit_mathlib_finrank_def)\n    (audit_mathlib_rank_def)\n    (bridge_mordell_finrank)))",
+      "source": "(claim (rev_epoint_rank)\n  (and\n    (rev_epoint_is_cq)\n    (audit_mathlib_finrank_def)\n    (audit_mathlib_rank_def)\n    (bridge_classical_mordell_finrank)))",
       "text": "For every elliptic curve C over Q formalized as E : Affine Q with [E.IsElliptic], by Mordell's theorem for C(Q) modeled by E.Point, Module.finrank Z E.Point = Cardinal.toNat (Module.rank Z E.Point) equals the non-negative integer r = rank(C(Q)).",
       "value": "true"
     },
@@ -1189,17 +1189,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.94,
+          "confidence": 0.97,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.96,
-            "neutral": 0.04
+            "entailed": 0.98,
+            "neutral": 0.02
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (rev_weakbsd_complete_taylor)\n  (and\n    (rev_weakbsd_factor)\n    (bridge_meromorphic_order_taylor)))",
+      "source": "(claim (rev_weakbsd_complete_taylor)\n  (and\n    (rev_weakbsd_factor)\n    (bridge_analytic_meromorphic_order_taylor)))",
       "text": "Assuming external Comparator verification of OAI.NumberTheory.EllipticCurve.BSD.FormalConjectures against lean/BSD.lean, for every elliptic curve C over Q (formalized as E : Affine Q with [E.IsElliptic]), there exists a meromorphic continuation L of E.LSeries agreeing on Re(s) > 3/2 whose Taylor expansion at s = 1 (after removing any removable singularity) has the form L(s) = c'*(s - 1)^r + higher order terms with c' != 0 and r = rank(C(Q)).",
       "value": "true"
     },
@@ -1231,17 +1231,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.98,
+          "confidence": 0.97,
           "probabilities": {
-            "contradicted": 0.0,
-            "entailed": 0.99,
+            "contradicted": 0.01,
+            "entailed": 0.98,
             "neutral": 0.01
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (rev_good_euler_factor)\n  (and\n    (finding_no_off_by_one_in_ap)\n    (audit_mathlib_lfunction)\n    (audit_mathlib_arith_func)\n    (bridge_rat_primes)))",
+      "source": "(claim (rev_good_euler_factor)\n  (and\n    (finding_no_off_by_one_in_ap)\n    (audit_mathlib_lfunction)\n    (audit_mathlib_arith_func)\n    (bridge_definition_rat_primes)))",
       "text": "For an integral short Weierstrass model E : y^2 = x^3 + ax + b over Q and any prime p not dividing 2*Delta, localEulerFactor of E.baseChange Q_p over Z_p is the formal Dirichlet series of (1 - a_p * p^(-s) + p^(1 - 2s))^(-1) (since p * (p^(-s))^2 = p^(1 - 2s)).",
       "value": "true"
     },
@@ -1269,17 +1269,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.96,
+          "confidence": 0.94,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.97,
-            "neutral": 0.03
+            "entailed": 0.96,
+            "neutral": 0.04
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (rev_any_prime_local_poly)\n  (and\n    (audit_mathlib_local_poly)\n    (audit_mathlib_lfunction)\n    (bridge_rat_primes)))",
+      "source": "(claim (rev_any_prime_local_poly)\n  (and\n    (audit_mathlib_local_poly)\n    (audit_mathlib_lfunction)\n    (bridge_definition_rat_primes)))",
       "text": "For any elliptic curve E over Q and any rational prime p, applying localPolynomial to W = E.baseChange Q_p over the discrete valuation ring R = Z_p (whose residue field is F_p of cardinality q = p) yields 1 - C a * X + C p * X^2 (when W' = (E.baseChange Q_p).minimal Z_p has good reduction, with a = p + 1 - Nat.card (W'.reduction Z_p).toAffine.Point), 1 - X (split multiplicative reduction), 1 + X (remaining multiplicative reduction), or 1 otherwise.",
       "value": "true"
     },
@@ -1303,11 +1303,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.96,
+          "confidence": 0.97,
           "probabilities": {
             "contradicted": 0.01,
-            "entailed": 0.97,
-            "neutral": 0.02
+            "entailed": 0.98,
+            "neutral": 0.01
           }
         },
         "text": "sentences entail this claim",
@@ -1355,7 +1355,7 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (rev_bad_euler_forms)\n  (and\n    (rev_any_prime_local_series)\n    (audit_mathlib_lfunction)\n    (audit_mathlib_arith_func)\n    (bridge_rat_primes)))",
+      "source": "(claim (rev_bad_euler_forms)\n  (and\n    (rev_any_prime_local_series)\n    (audit_mathlib_lfunction)\n    (audit_mathlib_arith_func)\n    (bridge_definition_rat_primes)))",
       "text": "For any elliptic curve E over Q and any rational prime p (in particular any prime p dividing 2*Delta), localEulerFactor of E.baseChange Q_p over Z_p applies ofPowerSeries p to localPowerSeries, yielding the formal Dirichlet series of (1 - p^(-s))^(-1) (split multiplicative reduction), (1 + p^(-s))^(-1) (remaining multiplicative reduction), 1 (otherwise), or (1 - a_p * p^(-s) + p^(1 - 2s))^(-1) (good reduction of W' = (E.baseChange Q_p).minimal Z_p with a_p = p + 1 - Nat.card (W'.reduction Z_p).toAffine.Point).",
       "value": "true"
     },
@@ -1389,7 +1389,7 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (rev_bad_euler_factors)\n  (and\n    (rev_bad_euler_forms)\n    (bridge_bad_factors_nonzero)))",
+      "source": "(claim (rev_bad_euler_factors)\n  (and\n    (rev_bad_euler_forms)\n    (bridge_analytic_bad_factors_nonzero)))",
       "text": "For an integral short Weierstrass model E over Q and any prime p dividing 2*Delta, localEulerFactor of E.baseChange Q_p over Z_p is the formal Dirichlet series of (1 - p^(-s))^(-1), (1 + p^(-s))^(-1), 1, or (1 - a_p * p^(-s) + p^(1 - 2s))^(-1) (good reduction of W' = (E.baseChange Q_p).minimal Z_p with a_p = p + 1 - Nat.card (W'.reduction Z_p).toAffine.Point), and every such local Euler factor is holomorphic and nonzero at s = 1.",
       "value": "true"
     },
@@ -1425,17 +1425,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.94,
+          "confidence": 0.91,
           "probabilities": {
             "contradicted": 0.01,
-            "entailed": 0.96,
-            "neutral": 0.03
+            "entailed": 0.94,
+            "neutral": 0.05
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (rev_all_primes_euler_form)\n  (and\n    (rev_good_euler_factor)\n    (rev_bad_euler_factors)\n    (audit_mathlib_lfunction)\n    (audit_mathlib_arith_func)\n    (bridge_rat_primes)))",
+      "source": "(claim (rev_all_primes_euler_form)\n  (and\n    (rev_good_euler_factor)\n    (rev_bad_euler_factors)\n    (audit_mathlib_lfunction)\n    (audit_mathlib_arith_func)\n    (bridge_definition_rat_primes)))",
       "text": "For every elliptic curve C over Q given by an integral short Weierstrass model E with Delta != 0, E.LFunction is the formal Dirichlet series Euler product over all rational primes p of reciprocal local polynomials f_p(p^(-s))^(-1), where at every prime p not dividing 2*Delta the factor is (1 - a_p * p^(-s) + p^(1 - 2s))^(-1) and at every prime p dividing 2*Delta the factor is holomorphic and nonzero at s = 1.",
       "value": "true"
     },
@@ -1467,17 +1467,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.97,
+          "confidence": 0.91,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.98,
-            "neutral": 0.02
+            "entailed": 0.94,
+            "neutral": 0.06
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (rev_complete_euler_product)\n  (and\n    (rev_all_primes_euler_form)\n    (audit_mathlib_lfunction)\n    (audit_mathlib_lseries_def)\n    (bridge_dirichlet_euler_product)))",
+      "source": "(claim (rev_complete_euler_product)\n  (and\n    (rev_all_primes_euler_form)\n    (audit_mathlib_lfunction)\n    (audit_mathlib_lseries_def)\n    (bridge_analytic_dirichlet_euler_product)))",
       "text": "For every elliptic curve C over Q (given by an integral short Weierstrass model E with Delta != 0), on Re(s) > 3/2, E.LSeries s equals the analytic Euler product over all rational primes p whose local Euler factor at every prime p not dividing 2*Delta is (1 - a_p * p^(-s) + p^(1 - 2s))^(-1) and whose local Euler factor at each prime p dividing 2*Delta is holomorphic and nonzero at s = 1.",
       "value": "true"
     },
@@ -1523,7 +1523,7 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (rev_euler_product_relation)\n  (and\n    (rev_complete_euler_product)\n    (rev_ec_over_q)\n    (audit_cmi_weierstrass_disc)\n    (audit_cmi_incomplete_lseries)\n    (bridge_bad_factors_nonzero)))",
+      "source": "(claim (rev_euler_product_relation)\n  (and\n    (rev_complete_euler_product)\n    (rev_ec_over_q)\n    (audit_cmi_weierstrass_disc)\n    (audit_cmi_incomplete_lseries)\n    (bridge_analytic_bad_factors_nonzero)))",
       "text": "For every elliptic curve C over Q (with integral short Weierstrass model E and nonzero discriminant Delta != 0), on Re(s) > 3/2, E.LSeries s equals the product of the incomplete L-series L(C, s) = prod_(p not dividing 2*Delta) (1 - a_p * p^(-s) + p^(1 - 2s))^(-1) times the finitely many local Euler factors at primes p dividing 2*Delta, each of which is holomorphic and nonzero at s = 1.",
       "value": "true"
     },
@@ -1561,7 +1561,7 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (rev_complete_vs_incomplete_taylor)\n  (and\n    (rev_euler_product_relation)\n    (bridge_bad_factors_nonzero)\n    (bridge_modularity_uniqueness)))",
+      "source": "(claim (rev_complete_vs_incomplete_taylor)\n  (and\n    (rev_euler_product_relation)\n    (bridge_analytic_bad_factors_nonzero)\n    (bridge_classical_modularity_uniqueness)))",
       "text": "For every elliptic curve C over Q, any meromorphic continuation L of E.LSeries agreeing on Re(s) > 3/2 coincides away from removable singularities with the holomorphic continuation of E.LSeries, which differs from the holomorphic continuation of the incomplete L-series L(C, s) only by a finite product of factors holomorphic and nonzero at s = 1; hence if L has Taylor expansion c'*(s - 1)^r + higher order terms at s = 1 with c' != 0 (after removing any removable singularity), then the holomorphically continued incomplete L-series L(C, s) has Taylor expansion L(C, s) = c*(s - 1)^r + higher order terms at s = 1 with nonzero leading coefficient c != 0 and the same exponent r.",
       "value": "true"
     },
@@ -1597,11 +1597,11 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.97,
+          "confidence": 0.96,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 0.98,
-            "neutral": 0.02
+            "entailed": 0.97,
+            "neutral": 0.03
           }
         },
         "text": "sentences entail this claim",
@@ -1613,7 +1613,7 @@
     },
     {
       "assumed": true,
-      "source": "(assume (bridge_full_bsd_invariants))",
+      "source": "(assume (bridge_classical_full_bsd_invariants))",
       "text": "For an elliptic curve C over Q formalized as E : Affine Q with [E.IsElliptic]: (1) by the Weil-Chatelet isomorphism, E.tateShafarevich corresponds to the Tate-Shafarevich group Ш_C with order |Ш_C| = Nat.card E.tateShafarevich; (2) Point.regulator E is the r x r Neron-Tate height pairing regulator determinant R_∞ on a basis of C(Q)/C(Q)^tors; (3) E.period is the minimal real period factor w_∞ (integrating |omega| over the whole real locus E(R) scaled by (|E.Delta|/minimalDiscriminant)^(1/12)); (4) E.toProjective.tamagawaProduct equals the product over primes p dividing 2*Delta of the local Tamagawa factors w_p (since c_p = 1 at all good primes); (5) over K = Q, discr Q = 1 so the denominator of bsdQuotient E equals |C(Q)^tors|^2; and (6) when L is meromorphic on C agreeing with E.LSeries on Re(s) > 3/2 with meromorphicOrderAt L 1 = r and meromorphicTrailingCoeffAt L 1 = c*, modularity and the identity theorem imply L*(C, s) ~ c*(s - 1)^r.",
       "value": "true"
     },
@@ -1640,10 +1640,10 @@
       ],
       "oracle": {
         "choice": "entailed",
-        "confidence": 1.0,
+        "confidence": 0.98,
         "probabilities": {
-          "contradicted": 0.0,
-          "entailed": 1.0,
+          "contradicted": 0.01,
+          "entailed": 0.99,
           "neutral": 0.0
         }
       },
@@ -1760,17 +1760,17 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 1.0,
+          "confidence": 0.98,
           "probabilities": {
             "contradicted": 0.0,
-            "entailed": 1.0,
-            "neutral": 0.0
+            "entailed": 0.99,
+            "neutral": 0.01
           }
         },
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (finding_mordell_typeclass_hypothesis)\n  (and\n    (audit_bsd_rat_thm)\n    (rev_epoint_rank)\n    (bridge_mordell_finrank)))",
+      "source": "(claim (finding_mordell_typeclass_hypothesis)\n  (and\n    (audit_bsd_rat_thm)\n    (rev_epoint_rank)\n    (bridge_classical_mordell_finrank)))",
       "text": "In lean/BSD.lean, theorem strongBSD takes [Module.Finite ℤ E.Point] as a typeclass hypothesis; by Mordell's theorem, C(Q) (formalized as E.Point) is a finitely generated abelian group for every elliptic curve C over Q.",
       "value": "true"
     },
@@ -1810,58 +1810,6 @@
       "implication": {
         "oracle": {
           "choice": "entailed",
-          "confidence": 0.96,
-          "probabilities": {
-            "contradicted": 0.01,
-            "entailed": 0.97,
-            "neutral": 0.02
-          }
-        },
-        "text": "sentences entail this claim",
-        "value": "true"
-      },
-      "source": "(claim (end_to_end_strongbsd_implies_cmi_full)\n  (and\n    (end_to_end_weakbsd_implies_cmi)\n    (audit_bsd_statement_exact)\n    (audit_bsd_full_defs)\n    (audit_cmi_remark1)\n    (finding_mordell_typeclass_hypothesis)\n    (bridge_full_bsd_invariants)))",
-      "text": "Under the explicitly stated classical mathematical bridges and external Comparator verification of OAI.NumberTheory.EllipticCurve.BSD.FormalConjectures against lean/BSD.lean, the formalized theorem WeierstrassCurve.Affine.Rat.strongBSD implies both the base Birch and Swinnerton-Dyer Conjecture and Remark 1's refined leading-coefficient formula (L*(C, s) ~ c*(s - 1)^r with c* = |Ш_C| * R_∞ * w_∞ * (product over p dividing 2*Delta of w_p) / |C(Q)^tors|^2 and finiteness of Ш_C) on page 2 of Wiles's Clay Millennium Prize problem statement.",
-      "value": "true"
-    },
-    {
-      "cites": [
-        "ground_truth/birchswin-page-2.png"
-      ],
-      "oracle": {
-        "choice": "entailed",
-        "confidence": 0.92,
-        "probabilities": {
-          "contradicted": 0.01,
-          "entailed": 0.95,
-          "neutral": 0.04
-        }
-      },
-      "source": "(claim (audit_cmi_remark2)\n  (witness \"ground_truth/birchswin-page-2.png\"))",
-      "text": "On page 2 of the Clay Millennium Prize Problem statement, Remark 2 notes that the Birch and Swinnerton-Dyer conjecture can also be stated over any number field as well as for abelian varieties.",
-      "value": "true"
-    },
-    {
-      "children": [
-        {
-          "children": [
-            {
-              "text": "On page 2 of the Clay Millennium Prize Problem statement, Remark 2 notes that the Birch and Swinnerton-Dyer conjecture can also be stated over any number field as well as for abelian varieties.",
-              "value": "true"
-            },
-            {
-              "text": "In lean/BSD.lean, under namespace WeierstrassCurve.Affine.Rat with variable (E : Affine ℚ) [E.IsElliptic], theorem strongBSD [Module.Finite ℤ E.Point] asserts NumberField.StrongBSD E.",
-              "value": "true"
-            }
-          ],
-          "text": "and",
-          "value": "true"
-        }
-      ],
-      "expanded": "Scope boundary on Remark 2's generalizations to arbitrary number fields and abelian varieties: Remark 2 mentions number fields and abelian varieties, whereas WeierstrassCurve.Affine.Rat.strongBSD in lean/BSD.lean quantifies over elliptic curves E : WeierstrassCurve.Affine Q over Q.",
-      "implication": {
-        "oracle": {
-          "choice": "entailed",
           "confidence": 0.97,
           "probabilities": {
             "contradicted": 0.0,
@@ -1872,22 +1820,22 @@
         "text": "sentences entail this claim",
         "value": "true"
       },
-      "source": "(claim (corr/out_of_scope oos_remark2_generalizations\n         \"Remark 2 mentions number fields and abelian varieties, whereas WeierstrassCurve.Affine.Rat.strongBSD in lean/BSD.lean quantifies over elliptic curves E : WeierstrassCurve.Affine Q over Q.\")\n  (and\n    (audit_cmi_remark2)\n    (audit_bsd_rat_thm)))",
-      "text": "Scope boundary on oos_remark2_generalizations: Remark 2 mentions number fields and abelian varieties, whereas WeierstrassCurve.Affine.Rat.strongBSD in lean/BSD.lean quantifies over elliptic curves E : WeierstrassCurve.Affine Q over Q.",
+      "source": "(claim (end_to_end_strongbsd_implies_cmi_full)\n  (and\n    (end_to_end_weakbsd_implies_cmi)\n    (audit_bsd_statement_exact)\n    (audit_bsd_full_defs)\n    (audit_cmi_remark1)\n    (finding_mordell_typeclass_hypothesis)\n    (bridge_classical_full_bsd_invariants)))",
+      "text": "Under the explicitly stated classical mathematical bridges and external Comparator verification of OAI.NumberTheory.EllipticCurve.BSD.FormalConjectures against lean/BSD.lean, the formalized theorem WeierstrassCurve.Affine.Rat.strongBSD implies both the base Birch and Swinnerton-Dyer Conjecture and Remark 1's refined leading-coefficient formula (L*(C, s) ~ c*(s - 1)^r with c* = |Ш_C| * R_∞ * w_∞ * (product over p dividing 2*Delta of w_p) / |C(Q)^tors|^2 and finiteness of Ш_C) on page 2 of Wiles's Clay Millennium Prize problem statement.",
       "value": "true"
     }
   ],
-  "duration_ms": 1563,
-  "trace": "/tmp/autoground/1798565408636554539-229702-0/trace.jsonl",
+  "duration_ms": 1634,
+  "trace": "/tmp/autoground/1798648764243661929-274352-0/trace.jsonl",
   "usage": {
-    "batch_size": 0.011666666666666667,
-    "fill_factor": 0.10320081018518519,
-    "input_tokens": 178331,
-    "latency_p50_ms": 122,
-    "latency_p95_ms": 191,
-    "latency_p99_ms": 274,
-    "requests": 54,
-    "spend_usd": 0.007489901999999999
+    "batch_size": 0.011509433962264152,
+    "fill_factor": 0.10473290094339623,
+    "input_tokens": 177627,
+    "latency_p50_ms": 132,
+    "latency_p95_ms": 235,
+    "latency_p99_ms": 257,
+    "requests": 53,
+    "spend_usd": 0.007460334
   },
   "verdict": "true"
 }
