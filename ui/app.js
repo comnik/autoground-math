@@ -765,12 +765,10 @@
     const informal = statementHeading(entry, documentMeta);
     const upstream = upstreamLabel(entry);
     const pdfHref = documentMeta.pdf ? resolveAssetPath(documentMeta.pdf) : "#";
-    const formalizationPhrase = `
-      <button type="button" class="heading-link" id="lean-link" title="${escapeHtml(entry.formalization || leanLabel)}">${escapeHtml(leanLabel)}</button>${
-        upstream && entry.formalizationUrl
-          ? ` from <a class="heading-link" id="upstream-link" href="${escapeHtml(entry.formalizationUrl)}" target="_blank" rel="noopener">${escapeHtml(upstream)}</a>`
-          : ""
-      }`;
+    const formalizationText = upstream ? `${leanLabel} from ${upstream}` : leanLabel;
+    const formalizationPhrase = entry.formalizationUrl
+      ? `<a class="heading-link" id="upstream-link" href="${escapeHtml(entry.formalizationUrl)}" target="_blank" rel="noopener" title="${escapeHtml(entry.formalization || formalizationText)}">${escapeHtml(formalizationText)}</a>`
+      : `<button type="button" class="heading-link" id="lean-link" title="${escapeHtml(entry.formalization || leanLabel)}">${escapeHtml(leanLabel)}</button>`;
     const statementPhrase = `<a class="heading-link" id="pdf-link" href="${escapeHtml(pdfHref)}" target="_blank" rel="noopener" title="${escapeHtml(entry.informalGroundTruth || informal)}">${escapeHtml(informal)}</a>`;
 
     topbar.classList.toggle("is-invalid", !verdict.valid);
