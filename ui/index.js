@@ -43,7 +43,7 @@
     if (!counts) return "";
     const bits = [];
     if (counts.groundedLabel) bits.push(`<span class="catalog-grounded">${escapeHtml(counts.groundedLabel)}</span>`);
-    if (counts.direct != null) bits.push(`<span>${counts.direct} direct</span>`);
+    if (counts.direct != null) bits.push(`<span>${counts.direct} correspondences</span>`);
     if (counts.divergences != null) bits.push(`<span>${counts.divergences} divergences</span>`);
     if (counts.bridges != null) bits.push(`<span>${counts.bridges} bridges</span>`);
     return bits.length ? `<p class="catalog-counts">${bits.join("")}</p>` : "";

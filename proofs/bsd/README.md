@@ -8,8 +8,8 @@ Static GitHub Pages site presenting the two-sided [`autoground`](https://github.
 through a blind, artifact-agnostic 32-clause mathematical contract (`contract.brief`, covering both weak BSD and Remark 1's full/strong BSD).
 
 The interactive page is a paper-first split view:
-- **Left:** HTML rendering of Wiles's official statement, with the 32 extracted `truth.brief` claims (24 base clauses + 8 Remark 1 full-BSD clauses) overlaid on the sentences they come from. A scan view shows the same claims as boxes on the page images.
-- **Right:** Lean 4 / Mathlib sources. Selecting a paper claim highlights the matching contract clause and the Lean declarations that formalize it; selecting a highlighted Lean declaration jumps back to the paper claim.
+- **Left:** HTML rendering of Wiles's official statement, with the 32 extracted `truth.brief` claims (24 base clauses + 8 Remark 1 full-BSD clauses) overlaid on the sentences they come from.
+- **Right:** Lean 4 / Mathlib sources. Selecting a paper claim highlights the matching contract clause and the Lean declarations that formalize it; selecting a highlighted Lean declaration jumps back to the paper claim. The swap control puts Lean on the left so declarations and reverse-audit clauses can drive the paper.
 
 Region boxes are stored in [`paper_regions.json`](paper_regions.json) (`autoground.paper-claim-regions.v3`). Validate the mappings with:
 

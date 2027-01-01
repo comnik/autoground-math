@@ -15,15 +15,15 @@
     data: null,
     regions: null,
     paperHtml: "",
-    view: "html",
     selectedClaimId: null,
     selectedReqId: null,
     hoverClaimId: null,
     activeFile: "",
     fullFileOpen: false,
     filter: "all",
-    reverseOpen: false,
+    swapped: false,
     trustOpen: false,
+    checkReports: {},
     leanCache: new Map(),
     reqById: new Map(),
     claimById: new Map(),
@@ -31,21 +31,19 @@
   };
 
   const pageTitle = document.getElementById("page-title");
-  const statusCert = document.getElementById("status-cert");
   const paperHtmlRoot = document.getElementById("paper-html-root");
-  const paperScanRoot = document.getElementById("paper-scan-root");
   const paperScroll = document.getElementById("paper-scroll");
   const inspector = document.getElementById("inspector");
   const fileTabs = document.getElementById("file-tabs");
   const leanCode = document.getElementById("lean-code");
   const leanScroll = document.getElementById("lean-scroll");
   const fullFile = document.getElementById("full-file");
-  const pdfLink = document.getElementById("pdf-link");
   const trustPill = document.getElementById("trust-pill");
   const trustDrawer = document.getElementById("trust-drawer");
-  const triage = document.getElementById("triage");
-  const reverseToggle = document.getElementById("reverse-toggle");
-  const reverseAudit = document.getElementById("reverse-audit");
+  const swapToggle = document.getElementById("swap-toggle");
+  const leanNav = document.getElementById("lean-nav");
+  const workbench = document.getElementById("workbench");
+  const topbar = document.getElementById("topbar");
 
   function requestedProofId() {
     const fromDom = document.documentElement.getAttribute("data-proof-id");
@@ -129,6 +127,8 @@
   function updateUrl(claimId, push) {
     try {
       const url = new URL(window.location.href);
+      if (state.swapped) url.searchParams.set("swap", "1");
+      else url.searchParams.delete("swap");
       url.hash = claimId ? `#${encodeURIComponent(claimId)}` : "";
       if (push) history.pushState(null, "", url.toString());
       else history.replaceState(null, "", url.toString());
@@ -138,6 +138,14 @@
   function getUrlClaimId() {
     const raw = window.location.hash.replace(/^#/, "");
     return raw ? decodeURIComponent(raw) : "";
+  }
+
+  function getUrlSwapped() {
+    try {
+      return new URL(window.location.href).searchParams.get("swap") === "1";
+    } catch (_e) {
+      return false;
+    }
   }
 
   function indexData() {
@@ -298,34 +306,6 @@
     typesetMath(paperHtmlRoot);
   }
 
-  function renderScanView() {
-    const pages = (state.regions.document && state.regions.document.pages) || [];
-    const claims = state.regions.claims || [];
-    paperScanRoot.innerHTML = `<div class="scan-stack">${pages
-      .map((page) => {
-        const boxes = [];
-        for (const claim of claims) {
-          for (const box of claim.boxes || []) {
-            if (box.page !== page.page) continue;
-            boxes.push(`
-              <button type="button" class="scan-box" data-claim="${escapeHtml(claim.id)}"
-                style="left:${box.x * 100}%;top:${box.y * 100}%;width:${box.w * 100}%;height:${box.h * 100}%"
-                aria-label="Claim ${escapeHtml(claim.id)}">
-                <span class="scan-box-label">${escapeHtml(claim.id.replace(/^p[12]_/, ""))}</span>
-              </button>
-            `);
-          }
-        }
-        return `
-          <figure class="scan-page" data-page="${page.page}">
-            <img src="${escapeHtml(resolveAssetPath(page.image))}" alt="Official paper, page ${page.page}" />
-            ${boxes.join("")}
-          </figure>
-        `;
-      })
-      .join("")}</div>`;
-  }
-
   function applyClaimClasses() {
     const related = relatedClaimIds();
     const selected = state.selectedClaimId;
@@ -341,7 +321,6 @@
     };
 
     paperHtmlRoot.querySelectorAll(".claim[data-claim]").forEach((el) => paint(el, el.dataset.claim));
-    paperScanRoot.querySelectorAll(".scan-box[data-claim]").forEach((el) => paint(el, el.dataset.claim));
   }
 
   async function ensureLeanFile(path) {
@@ -388,17 +367,110 @@
     `;
   }
 
-  function renderTrustBar() {
-    const trust = (state.regions && state.regions.trustBoundary) || {};
-    trustPill.setAttribute("aria-expanded", state.trustOpen ? "true" : "false");
-    trustPill.classList.toggle("is-active", state.trustOpen);
-    trustDrawer.hidden = !state.trustOpen;
-    if (state.trustOpen) {
-      trustDrawer.innerHTML = `
-        <strong>Verified boundary.</strong> ${escapeHtml(trust.summary || "")}
-        <ul>${(trust.details || []).map((d) => `<li>${escapeHtml(d)}</li>`).join("")}</ul>
-      `;
+  function requirementList() {
+    const reqs = [];
+    for (const sec of (state.data && state.data.sections) || []) {
+      for (const req of sec.requirements || []) reqs.push(req);
     }
+    return reqs;
+  }
+
+  function reportPassed(report) {
+    if (!report) return null;
+    if (report.verdict && report.verdict !== "true") return false;
+    const claims = report.claims || [];
+    if (!claims.length) return report.verdict === "true";
+    return claims.every((claim) => claim.value === "true");
+  }
+
+  function certificateVerdict() {
+    const summary = (state.data && state.data.summary) || {};
+    const reqs = requirementList();
+    const grounded = Number(summary.truthCertified) || 0;
+    const total = Number(summary.totalRequirements) || reqs.length;
+    const ungrounded = reqs.filter((req) => !req.truth || req.truth.status !== "certified");
+    const corrPassed = Number(summary.correspondencePassed);
+    const corrTotal = Number(summary.correspondenceTotal);
+    const reasons = [];
+
+    const checkNames = [
+      ["truth", "truth.brief"],
+      ["lean_statement", "lean_statement.brief"],
+      ["correspondence", "correspondence.brief"],
+    ];
+    for (const [key, label] of checkNames) {
+      const passed = reportPassed(state.checkReports[key]);
+      if (passed === false) reasons.push(`${label} check failed`);
+    }
+    if (!total || grounded < total || ungrounded.length) {
+      reasons.push(`${grounded}/${total || "?"} claims grounded`);
+    }
+    if (corrTotal && corrPassed < corrTotal) {
+      reasons.push(`correspondence ${corrPassed}/${corrTotal}`);
+    }
+
+    const valid = reasons.length === 0 && grounded === total && total > 0;
+    return {
+      valid,
+      grounded,
+      total,
+      reasons,
+      detail: valid ? `${grounded}/${total} claims grounded` : reasons.join(", ") || "certificate checks did not pass",
+    };
+  }
+
+  function stripLeadingArticle(title) {
+    return String(title || "").replace(/^(the|a|an)\s+/i, (article) => article.toLowerCase());
+  }
+
+  function upstreamLabel(entry) {
+    if (entry && entry.upstreamLabel) return entry.upstreamLabel;
+    const url = entry && entry.formalizationUrl;
+    if (!url) return "";
+    try {
+      const parsed = new URL(url);
+      const parts = parsed.pathname.split("/").filter(Boolean);
+      if (parsed.hostname === "github.com" && parts.length >= 2) return `${parts[0]}/${parts[1]}`;
+      return parsed.hostname.replace(/^www\./, "");
+    } catch (_err) {
+      return "";
+    }
+  }
+
+  function statementHeading(entry, documentMeta) {
+    if (entry && entry.statementHeading) return entry.statementHeading;
+    const author = documentMeta.author || "";
+    const title = stripLeadingArticle(documentMeta.title || (entry && entry.title) || "");
+    if (author && title) return `${author} statement of ${title}`;
+    return (entry && (entry.informalGroundTruth || entry.title)) || "informal statement";
+  }
+
+  function headingFilterChip(key, count, label, tone) {
+    return `<button type="button" class="triage-chip tone-${tone}${state.filter === key ? " is-active" : ""}" data-filter="${key}"><span class="swatch" aria-hidden="true"></span>${count} ${label}</button>`;
+  }
+
+  function renderHeader() {
+    const verdict = certificateVerdict();
+    const entry = state.proofEntry || {};
+    const documentMeta = (state.regions && state.regions.document) || {};
+    const leanFile = defaultLeanFile();
+    const leanLabel =
+      ((state.regions && state.regions.leanFiles) || []).find((file) => file.path === leanFile)?.label ||
+      leanFile.split("/").pop() ||
+      "Lean formalization";
+    const informal = statementHeading(entry, documentMeta);
+    const upstream = upstreamLabel(entry);
+    const pdfHref = documentMeta.pdf ? resolveAssetPath(documentMeta.pdf) : "#";
+    const formalizationPhrase = `
+      <button type="button" class="heading-link" id="lean-link" title="${escapeHtml(entry.formalization || leanLabel)}">${escapeHtml(leanLabel)}</button>${
+        upstream && entry.formalizationUrl
+          ? ` from <a class="heading-link" id="upstream-link" href="${escapeHtml(entry.formalizationUrl)}" target="_blank" rel="noopener">${escapeHtml(upstream)}</a>`
+          : ""
+      }`;
+    const statementPhrase = `<a class="heading-link" id="pdf-link" href="${escapeHtml(pdfHref)}" target="_blank" rel="noopener" title="${escapeHtml(entry.informalGroundTruth || informal)}">${escapeHtml(informal)}</a>`;
+
+    topbar.classList.toggle("is-invalid", !verdict.valid);
+    topbar.dataset.verdict = verdict.valid ? "valid" : "invalid";
 
     const claims = (state.regions && state.regions.claims) || [];
     const counts = { all: claims.length, direct: 0, divergence: 0, background: 0 };
@@ -408,47 +480,84 @@
       else if (cat === "divergence") counts.divergence += 1;
       else counts.background += 1;
     }
-    if (statusCert) {
-      const summary = (state.data && state.data.summary) || {};
-      statusCert.textContent = `✓ ${summary.truthCertified || counts.all}/${summary.totalRequirements || counts.all} grounded`;
-    }
-    const chips = [
-      ["direct", counts.direct, "direct", "direct"],
-      ["divergence", counts.divergence, "divergences", "divergence"],
-      ["background", counts.background, "bridges", "bridge"],
-    ];
-    triage.innerHTML = chips
-      .map(
-        ([key, count, label, tone]) =>
-          `<button type="button" class="triage-chip tone-${tone}${state.filter === key ? " is-active" : ""}" data-filter="${key}"><span class="swatch" aria-hidden="true"></span>${count} ${label}</button>`
-      )
-      .join("");
 
-    reverseToggle.setAttribute("aria-pressed", state.reverseOpen ? "true" : "false");
-    reverseToggle.classList.toggle("is-active", state.reverseOpen);
+    const filters = `
+      <span class="heading-filters" id="triage" role="toolbar" aria-label="Claim triage">
+        ${headingFilterChip("divergence", counts.divergence, "divergences", "divergence")}
+        <span class="heading-sep" aria-hidden="true">|</span>
+        ${headingFilterChip("background", counts.background, "bridges", "bridge")}
+        <span class="heading-sep" aria-hidden="true">|</span>
+        ${headingFilterChip("direct", counts.direct, "correspondences", "direct")}
+      </span>`;
+
+    if (verdict.valid) {
+      pageTitle.innerHTML = `
+        <span class="heading-verdict is-valid"><span class="heading-check" aria-hidden="true">✓</span> Verified</span>
+        ${formalizationPhrase}
+        against
+        ${statementPhrase},
+        <span class="heading-tail">highlighting ${filters}.</span>`;
+    } else {
+      pageTitle.innerHTML = `
+        <span class="heading-verdict is-invalid">Could not verify</span>
+        ${formalizationPhrase}
+        against
+        ${statementPhrase}:
+        <span class="heading-failure">${escapeHtml(verdict.detail)}.</span>
+        <span class="heading-tail">Highlighting ${filters}.</span>`;
+    }
+
+    const trust = (state.regions && state.regions.trustBoundary) || {};
+    trustPill.setAttribute("aria-expanded", state.trustOpen ? "true" : "false");
+    trustPill.classList.toggle("is-active", state.trustOpen);
+    trustDrawer.hidden = !state.trustOpen;
+    if (state.trustOpen) {
+      trustDrawer.innerHTML = `
+        <strong>Verified boundary.</strong> ${escapeHtml(trust.summary || "")}
+        <p class="trust-grounded">${escapeHtml(verdict.grounded)}/${escapeHtml(verdict.total)} claims grounded.</p>
+        <ul>${(trust.details || []).map((d) => `<li>${escapeHtml(d)}</li>`).join("")}</ul>
+      `;
+    }
+
+    swapToggle.setAttribute("aria-pressed", state.swapped ? "true" : "false");
+    swapToggle.classList.toggle("is-active", state.swapped);
   }
 
-  function renderReverseAudit() {
-    reverseAudit.hidden = !state.reverseOpen;
-    inspector.hidden = state.reverseOpen;
-    if (!state.reverseOpen) return;
-    const rhs = document.getElementById("rhs-stack");
-    if (rhs) rhs.scrollTop = 0;
+  function renderLeanNav() {
+    leanNav.hidden = !state.swapped;
+    if (!state.swapped) {
+      leanNav.innerHTML = "";
+      return;
+    }
     const audit = (state.regions && state.regions.reverseAudit) || {};
     const coverage = audit.paperCoverage || {};
-    reverseAudit.innerHTML = `
-      <h3>Reverse audit (Lean → Paper)</h3>
+    const statementFile = defaultLeanFile();
+    const decls = Object.entries((state.regions && state.regions.leanDeclarations) || {}).filter(
+      ([, decl]) => decl.file === statementFile
+    );
+    leanNav.innerHTML = `
+      <h3>Lean → paper</h3>
       <p class="rhs-note">${escapeHtml(audit.statement || "")}</p>
       <p class="rhs-note">Paper coverage: ${coverage.mappedClaims || 0}/${coverage.totalClaims || 0} extracted claims mapped. ${escapeHtml(coverage.note || "")}</p>
+      <div class="lean-decl-list">
+        ${decls
+          .map(([key, decl]) => {
+            const linked = claimsForDecl(key);
+            const active = linked.some((claim) => claim.id === state.selectedClaimId) ? " is-active" : "";
+            return `<button type="button" class="lean-decl${active}" data-decl="${escapeHtml(key)}">${escapeHtml(decl.label || key)}</button>`;
+          })
+          .join("")}
+      </div>
       ${(audit.clauses || [])
         .map((clause) => {
           const links = (clause.claimIds || [])
             .map((cid) => `<button type="button" class="claim-link" data-claim="${escapeHtml(cid)}" title="${escapeHtml(cid)}">${escapeHtml(claimLabel(cid))}</button>`)
             .join("");
+          const active = (clause.claimIds || []).includes(state.selectedClaimId) ? " is-active" : "";
           return `
-            <div class="reverse-clause">
+            <div class="reverse-clause${active}">
               <div class="reverse-kind">${escapeHtml(clause.kind)}</div>
-              <div class="reverse-lean">${escapeHtml(clause.lean)}</div>
+              <button type="button" class="reverse-lean" data-clause-claim="${escapeHtml((clause.claimIds || [])[0] || "")}">${escapeHtml(clause.lean)}</button>
               <p class="rhs-note">${escapeHtml(clause.note || "")}</p>
               <div class="lean-pills">${links}</div>
             </div>
@@ -632,15 +741,12 @@
 
   function scrollPaperToClaim(claimId) {
     const htmlEl = paperHtmlRoot.querySelector(`#claim-${CSS.escape(claimId)}`);
-    const scanEl = paperScanRoot.querySelector(`.scan-box[data-claim="${CSS.escape(claimId)}"]`);
-    const el = state.view === "scan" ? scanEl : htmlEl;
-    if (el) scrollChildInto(paperScroll, el);
+    if (htmlEl) scrollChildInto(paperScroll, htmlEl);
   }
 
   async function selectClaim(claimId, opts = {}) {
     if (!state.claimById.has(claimId)) return;
     state.selectedClaimId = claimId;
-    if (!opts.keepReverse) state.reverseOpen = false;
     if (opts.reqId && (state.reqByClaim.get(claimId) || []).includes(opts.reqId)) {
       state.selectedReqId = opts.reqId;
     } else if (!opts.keepReq) {
@@ -648,8 +754,8 @@
     }
 
     applyClaimClasses();
-    renderTrustBar();
-    renderReverseAudit();
+    renderHeader();
+    renderLeanNav();
     await renderInspector();
     await renderLean();
 
@@ -659,17 +765,22 @@
     if (!opts.skipUrl) updateUrl(claimId, Boolean(opts.push));
   }
 
-  function setView(view) {
-    state.view = view;
-    const html = view === "html";
-    paperHtmlRoot.hidden = !html;
-    paperScanRoot.hidden = html;
-    document.querySelectorAll(".view-btn").forEach((btn) => {
-      const active = btn.dataset.view === view;
-      btn.classList.toggle("is-active", active);
-      btn.setAttribute("aria-selected", active ? "true" : "false");
-    });
-    if (state.selectedClaimId) scrollPaperToClaim(state.selectedClaimId);
+  async function setSwapped(swapped, opts = {}) {
+    state.swapped = Boolean(swapped);
+    workbench.classList.add("is-swapping");
+    workbench.classList.toggle("is-swapped", state.swapped);
+    renderHeader();
+    renderLeanNav();
+    if (state.swapped) {
+      state.fullFileOpen = true;
+      if (!state.activeFile) state.activeFile = defaultLeanFile();
+      await renderLean();
+    }
+    if (state.selectedClaimId) {
+      requestAnimationFrame(() => scrollPaperToClaim(state.selectedClaimId));
+    }
+    window.setTimeout(() => workbench.classList.remove("is-swapping"), 180);
+    if (!opts.skipUrl) updateUrl(state.selectedClaimId, Boolean(opts.push));
   }
 
   function bindPaperEvents(root) {
@@ -756,15 +867,14 @@
     const meta = state.data.meta || {};
     document.title = meta.documentTitle || "autoground math";
     pageTitle.textContent = meta.title || entry.title;
-    if (state.regions.document && state.regions.document.pdf) {
-      pdfLink.href = resolveAssetPath(state.regions.document.pdf);
-    }
+    await loadCheckReports(base);
 
     renderPaperHtml();
-    renderScanView();
     applyClaimClasses();
-    renderTrustBar();
-    renderReverseAudit();
+    renderHeader();
+    state.swapped = getUrlSwapped();
+    workbench.classList.toggle("is-swapped", state.swapped);
+    renderLeanNav();
     await renderInspector();
 
     const requested = getUrlClaimId();
@@ -772,9 +882,29 @@
       requested && state.claimById.has(requested)
         ? requested
         : defaultClaimId();
+    if (state.swapped) {
+      state.fullFileOpen = true;
+      await renderLean();
+    }
     if (initial) {
       await selectClaim(initial, { scrollPaper: Boolean(requested), skipUrl: !requested });
     }
+    updateUrl(requested && state.claimById.has(requested) ? requested : "", false);
+  }
+
+  async function loadCheckReports(base) {
+    const names = ["truth", "lean_statement", "correspondence"];
+    const reports = {};
+    await Promise.all(
+      names.map(async (name) => {
+        try {
+          const resp = await fetch(siteUrl(`${base}/check_results/${name}.json`));
+          if (!resp.ok) return;
+          reports[name] = await resp.json();
+        } catch (_err) {}
+      })
+    );
+    state.checkReports = reports;
   }
 
   function showLoadError(err) {
@@ -790,14 +920,14 @@
 
   trustPill.addEventListener("click", () => {
     state.trustOpen = !state.trustOpen;
-    renderTrustBar();
+    renderHeader();
   });
 
-  triage.addEventListener("click", (e) => {
+  pageTitle.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-filter]");
     if (!btn) return;
     state.filter = state.filter === btn.dataset.filter ? "all" : btn.dataset.filter;
-    renderTrustBar();
+    renderHeader();
     applyClaimClasses();
     const first = ((state.regions && state.regions.claims) || []).find((c) => matchesFilter(c.id));
     if (first && state.filter !== "all" && (!state.selectedClaimId || !matchesFilter(state.selectedClaimId))) {
@@ -805,23 +935,30 @@
     }
   });
 
-  reverseToggle.addEventListener("click", () => {
-    state.reverseOpen = !state.reverseOpen;
-    renderTrustBar();
-    renderReverseAudit();
+  swapToggle.addEventListener("click", () => {
+    setSwapped(!state.swapped, { push: true });
   });
 
-  reverseAudit.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-claim]");
-    if (!btn) return;
-    state.reverseOpen = false;
-    selectClaim(btn.dataset.claim, { scrollPaper: true, push: true });
+  pageTitle.addEventListener("click", async (e) => {
+    if (e.target.closest("#lean-link")) {
+      await openFullFile(defaultLeanFile());
+    }
   });
 
-  document.querySelector(".paper-tools").addEventListener("click", (e) => {
-    const btn = e.target.closest(".view-btn");
-    if (!btn) return;
-    setView(btn.dataset.view);
+  leanNav.addEventListener("click", (e) => {
+    const declBtn = e.target.closest("[data-decl]");
+    if (declBtn) {
+      const linked = claimsForDecl(declBtn.dataset.decl);
+      if (linked.length) selectClaim(linked[0].id, { scrollPaper: true, push: true });
+      return;
+    }
+    const clauseBtn = e.target.closest("[data-clause-claim]");
+    if (clauseBtn && clauseBtn.dataset.clauseClaim) {
+      selectClaim(clauseBtn.dataset.clauseClaim, { scrollPaper: true, push: true });
+      return;
+    }
+    const claimBtn = e.target.closest("[data-claim]");
+    if (claimBtn) selectClaim(claimBtn.dataset.claim, { scrollPaper: true, push: true });
   });
 
   fileTabs.addEventListener("click", async (e) => {
@@ -921,6 +1058,8 @@
   });
 
   window.addEventListener("popstate", () => {
+    const swapped = getUrlSwapped();
+    if (swapped !== state.swapped) setSwapped(swapped, { skipUrl: true });
     const id = getUrlClaimId();
     if (id && state.claimById.has(id)) {
       selectClaim(id, { scrollPaper: true, skipUrl: true });
@@ -928,7 +1067,6 @@
   });
 
   bindPaperEvents(paperHtmlRoot);
-  bindPaperEvents(paperScanRoot);
 
   async function boot() {
     try {

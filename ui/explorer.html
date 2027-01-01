@@ -20,38 +20,31 @@
 </head>
 <body>
   <div class="app">
-    <header class="topbar">
-      <div class="topbar-brand">
-        <a class="brand-mark" href="../">autoground math</a>
-        <h1 class="topbar-title" id="page-title">Loading…</h1>
-      </div>
-      <div class="status-strip" id="status-strip">
-        <span class="status-cert" id="status-cert">✓ Certified</span>
-        <div class="triage" id="triage" role="toolbar" aria-label="Claim triage"></div>
-      </div>
-      <div class="topbar-controls">
-        <button type="button" class="quiet-link" id="trust-pill" aria-expanded="false" aria-controls="trust-drawer">Trust boundary</button>
-        <button type="button" class="quiet-link" id="reverse-toggle" aria-pressed="false">Reverse audit</button>
+    <header class="topbar" id="topbar">
+      <div class="topbar-heading">
+        <h1 class="heading-sentence" id="page-title">Loading…</h1>
+        <div class="topbar-aside">
+          <button type="button" class="quiet-link" id="trust-pill" aria-expanded="false" aria-controls="trust-drawer">Trust boundary</button>
+          <button type="button" class="swap-btn" id="swap-toggle" aria-pressed="false" aria-label="Swap paper and Lean" title="Swap paper and Lean">
+            <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="M2.2 5.2h9.2M9.2 3.1 11.6 5.2 9.2 7.3M13.8 10.8H4.6M6.8 8.7 4.4 10.8 6.8 12.9"/>
+            </svg>
+          </button>
+        </div>
       </div>
     </header>
     <div class="trust-drawer" id="trust-drawer" hidden></div>
 
-    <div class="workbench">
+    <div class="workbench" id="workbench">
       <section class="paper-pane" id="paper-pane" aria-label="Official paper">
-        <div class="paper-tools">
-          <button type="button" class="quiet-link view-btn is-active" data-view="html">Paper</button>
-          <button type="button" class="quiet-link view-btn" data-view="scan">Scan</button>
-          <a class="quiet-link" id="pdf-link" href="#" target="_blank" rel="noopener">PDF</a>
-        </div>
         <div class="paper-scroll" id="paper-scroll">
           <div id="paper-html-root"></div>
-          <div id="paper-scan-root" hidden></div>
         </div>
       </section>
 
       <aside class="lean-pane" id="lean-pane" aria-label="Lean formalization">
         <div class="rhs-stack" id="rhs-stack">
-          <section class="reverse-audit" id="reverse-audit" hidden></section>
+          <section class="lean-nav" id="lean-nav" hidden></section>
           <section class="inspector" id="inspector" aria-live="polite">
             <p class="inspector-empty">Select a claim on the paper to see the theorem entry, Mathlib definitions, and certificate.</p>
           </section>
