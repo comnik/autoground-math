@@ -32,7 +32,6 @@
 
   const pageTitle = document.getElementById("page-title");
   const statusCert = document.getElementById("status-cert");
-  const statusGrounded = document.getElementById("status-grounded");
   const verdictEl = document.getElementById("verdict");
   const verdictMark = document.getElementById("verdict-mark");
   const paperHtmlRoot = document.getElementById("paper-html-root");
@@ -42,12 +41,8 @@
   const leanCode = document.getElementById("lean-code");
   const leanScroll = document.getElementById("lean-scroll");
   const fullFile = document.getElementById("full-file");
-  const pdfLink = document.getElementById("pdf-link");
-  const leanLink = document.getElementById("lean-link");
-  const upstreamLink = document.getElementById("upstream-link");
   const trustPill = document.getElementById("trust-pill");
   const trustDrawer = document.getElementById("trust-drawer");
-  const triage = document.getElementById("triage");
   const swapToggle = document.getElementById("swap-toggle");
   const leanNav = document.getElementById("lean-nav");
   const workbench = document.getElementById("workbench");
@@ -429,6 +424,36 @@
     };
   }
 
+  function stripLeadingArticle(title) {
+    return String(title || "").replace(/^(the|a|an)\s+/i, (article) => article.toLowerCase());
+  }
+
+  function upstreamLabel(entry) {
+    if (entry && entry.upstreamLabel) return entry.upstreamLabel;
+    const url = entry && entry.formalizationUrl;
+    if (!url) return "";
+    try {
+      const parsed = new URL(url);
+      const parts = parsed.pathname.split("/").filter(Boolean);
+      if (parsed.hostname === "github.com" && parts.length >= 2) return `${parts[0]}/${parts[1]}`;
+      return parsed.hostname.replace(/^www\./, "");
+    } catch (_err) {
+      return "";
+    }
+  }
+
+  function statementHeading(entry, documentMeta) {
+    if (entry && entry.statementHeading) return entry.statementHeading;
+    const author = documentMeta.author || "";
+    const title = stripLeadingArticle(documentMeta.title || (entry && entry.title) || "");
+    if (author && title) return `${author} statement of ${title}`;
+    return (entry && (entry.informalGroundTruth || entry.title)) || "informal statement";
+  }
+
+  function headingFilterChip(key, count, label, tone) {
+    return `<button type="button" class="triage-chip tone-${tone}${state.filter === key ? " is-active" : ""}" data-filter="${key}"><span class="swatch" aria-hidden="true"></span>${count} ${label}</button>`;
+  }
+
   function renderHeader() {
     const verdict = certificateVerdict();
     const entry = state.proofEntry || {};
@@ -438,35 +463,41 @@
       ((state.regions && state.regions.leanFiles) || []).find((file) => file.path === leanFile)?.label ||
       leanFile.split("/").pop() ||
       "Lean formalization";
-    const informal = documentMeta.author
-      ? `${documentMeta.author} statement`
-      : entry.informalGroundTruth || "Informal statement";
+    const informal = statementHeading(entry, documentMeta);
+    const upstream = upstreamLabel(entry);
+    const pdfHref = documentMeta.pdf ? resolveAssetPath(documentMeta.pdf) : "#";
 
     verdictEl.dataset.state = verdict.valid ? "valid" : "invalid";
     verdictMark.textContent = verdict.valid ? "✓" : "!";
     statusCert.textContent = `${verdict.label} · ${verdict.detail}`;
     topbar.classList.toggle("is-invalid", !verdict.valid);
-    if (statusGrounded) statusGrounded.hidden = true;
 
-    if (pdfLink) {
-      pdfLink.textContent = informal;
-      pdfLink.title = entry.informalGroundTruth || informal;
-      const pdf = documentMeta.pdf;
-      if (pdf) pdfLink.href = resolveAssetPath(pdf);
+    const claims = (state.regions && state.regions.claims) || [];
+    const counts = { all: claims.length, direct: 0, divergence: 0, background: 0 };
+    for (const claim of claims) {
+      const cat = claimCategory(claim.id);
+      if (cat === "certified") counts.direct += 1;
+      else if (cat === "divergence") counts.divergence += 1;
+      else counts.background += 1;
     }
-    if (leanLink) {
-      leanLink.textContent = leanLabel;
-      leanLink.title = entry.formalization || leanLabel;
-    }
-    if (upstreamLink) {
-      if (entry.formalizationUrl) {
-        upstreamLink.hidden = false;
-        upstreamLink.href = entry.formalizationUrl;
-        upstreamLink.textContent = "openai/math";
-      } else {
-        upstreamLink.hidden = true;
+
+    pageTitle.innerHTML = `
+      Verifying
+      <button type="button" class="heading-link" id="lean-link" title="${escapeHtml(entry.formalization || leanLabel)}">${escapeHtml(leanLabel)}</button>${
+        upstream && entry.formalizationUrl
+          ? ` <a class="heading-link" id="upstream-link" href="${escapeHtml(entry.formalizationUrl)}" target="_blank" rel="noopener">${escapeHtml(upstream)}</a>`
+          : ""
       }
-    }
+      against
+      <a class="heading-link" id="pdf-link" href="${escapeHtml(pdfHref)}" target="_blank" rel="noopener" title="${escapeHtml(entry.informalGroundTruth || informal)}">${escapeHtml(informal)}</a>,
+      highlighting
+      <span class="heading-filters" id="triage" role="toolbar" aria-label="Claim triage">
+        ${headingFilterChip("divergence", counts.divergence, "divergences", "divergence")}
+        <span class="heading-sep" aria-hidden="true">|</span>
+        ${headingFilterChip("background", counts.background, "bridges", "bridge")}
+        <span class="heading-sep" aria-hidden="true">|</span>
+        ${headingFilterChip("direct", counts.direct, "correspondences", "direct")}
+      </span>.`;
 
     const trust = (state.regions && state.regions.trustBoundary) || {};
     trustPill.setAttribute("aria-expanded", state.trustOpen ? "true" : "false");
@@ -478,26 +509,6 @@
         <ul>${(trust.details || []).map((d) => `<li>${escapeHtml(d)}</li>`).join("")}</ul>
       `;
     }
-
-    const claims = (state.regions && state.regions.claims) || [];
-    const counts = { all: claims.length, direct: 0, divergence: 0, background: 0 };
-    for (const claim of claims) {
-      const cat = claimCategory(claim.id);
-      if (cat === "certified") counts.direct += 1;
-      else if (cat === "divergence") counts.divergence += 1;
-      else counts.background += 1;
-    }
-    const chips = [
-      ["direct", counts.direct, "direct", "direct"],
-      ["divergence", counts.divergence, "divergences", "divergence"],
-      ["background", counts.background, "bridges", "bridge"],
-    ];
-    triage.innerHTML = chips
-      .map(
-        ([key, count, label, tone]) =>
-          `<button type="button" class="triage-chip tone-${tone}${state.filter === key ? " is-active" : ""}" data-filter="${key}"><span class="swatch" aria-hidden="true"></span>${count} ${label}</button>`
-      )
-      .join("");
 
     swapToggle.setAttribute("aria-pressed", state.swapped ? "true" : "false");
     swapToggle.classList.toggle("is-active", state.swapped);
@@ -903,7 +914,7 @@
     renderHeader();
   });
 
-  triage.addEventListener("click", (e) => {
+  pageTitle.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-filter]");
     if (!btn) return;
     state.filter = state.filter === btn.dataset.filter ? "all" : btn.dataset.filter;
@@ -919,8 +930,10 @@
     setSwapped(!state.swapped, { push: true });
   });
 
-  leanLink.addEventListener("click", async () => {
-    await openFullFile(defaultLeanFile());
+  pageTitle.addEventListener("click", async (e) => {
+    if (e.target.closest("#lean-link")) {
+      await openFullFile(defaultLeanFile());
+    }
   });
 
   leanNav.addEventListener("click", (e) => {

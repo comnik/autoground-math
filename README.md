@@ -89,7 +89,7 @@ Then open `http://localhost:8000` for the catalog, or `http://localhost:8000/bsd
 ## Adding a Proof
 
 1. Create `proofs/<id>/` with its `.brief` certificates, witnesses, generated `data.json`, `paper.html`, and `paper_regions.json`.
-2. Add an entry for `<id>` to `proofs/manifest.json` with `id`, `title`, `subtitle`, `informalGroundTruth`, `formalization`, `dataPath`, and `basePath`.
+2. Add an entry for `<id>` to `proofs/manifest.json` with `id`, `title`, `subtitle`, `informalGroundTruth`, `formalization`, `dataPath`, and `basePath`. Optional heading fields: `statementHeading`, `formalizationUrl`, and `upstreamLabel`.
 3. Write the explorer stub:
    ```bash
    python3 scripts/sync_proof_pages.py

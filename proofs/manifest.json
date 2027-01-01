@@ -7,8 +7,10 @@
       "shortTitle": "Birch & Swinnerton-Dyer",
       "subtitle": "Clay Millennium Prize · OpenAI Lean 4",
       "informalGroundTruth": "Andrew Wiles, Clay Millennium Prize Problem",
+      "statementHeading": "Andrew Wiles statement of the Birch and Swinnerton-Dyer Conjecture",
       "formalization": "OpenAI WeierstrassCurve.Affine.Rat.strongBSD + Mathlib d13f23b7",
       "formalizationUrl": "https://github.com/openai/math/blob/0364b3e0/ComparatorChallenges/FCStrongBSD.lean",
+      "upstreamLabel": "openai/math",
       "dataPath": "proofs/bsd/data.json",
       "basePath": "proofs/bsd"
     }

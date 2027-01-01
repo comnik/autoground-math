@@ -21,34 +21,20 @@
 <body>
   <div class="app">
     <header class="topbar" id="topbar">
-      <div class="topbar-main">
-        <div class="topbar-brand">
-          <a class="brand-mark" href="../">autoground math</a>
-          <h1 class="topbar-title" id="page-title">Loading…</h1>
-        </div>
-        <div class="verdict" id="verdict" data-state="pending">
-          <span class="verdict-mark" id="verdict-mark" aria-hidden="true">…</span>
-          <span class="verdict-label" id="status-cert">Checking certificate</span>
-        </div>
-        <div class="topbar-controls">
+      <div class="topbar-heading">
+        <a class="brand-mark" href="../">autoground math</a>
+        <h1 class="heading-sentence" id="page-title">Loading…</h1>
+        <div class="topbar-aside">
+          <div class="verdict" id="verdict" data-state="pending">
+            <span class="verdict-mark" id="verdict-mark" aria-hidden="true">…</span>
+            <span class="verdict-label" id="status-cert">Checking certificate</span>
+          </div>
           <button type="button" class="quiet-link" id="trust-pill" aria-expanded="false" aria-controls="trust-drawer">Trust boundary</button>
           <button type="button" class="swap-btn" id="swap-toggle" aria-pressed="false" aria-label="Swap paper and Lean" title="Swap paper and Lean">
             <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
               <path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="M2.2 5.2h9.2M9.2 3.1 11.6 5.2 9.2 7.3M13.8 10.8H4.6M6.8 8.7 4.4 10.8 6.8 12.9"/>
             </svg>
           </button>
-        </div>
-      </div>
-      <div class="topbar-sub">
-        <p class="cert-story" id="cert-story">
-          <a class="quiet-link" id="pdf-link" href="#" target="_blank" rel="noopener">Informal statement</a>
-          <span class="cert-against">against</span>
-          <button type="button" class="quiet-link" id="lean-link">Lean formalization</button>
-          <a class="quiet-link" id="upstream-link" href="#" target="_blank" rel="noopener" hidden>Upstream source</a>
-        </p>
-        <div class="status-strip" id="status-strip">
-          <span class="status-grounded" id="status-grounded" hidden></span>
-          <div class="triage" id="triage" role="toolbar" aria-label="Claim triage"></div>
         </div>
       </div>
     </header>
