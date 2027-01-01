@@ -28,7 +28,7 @@ contains a collection of such informal *certificates*, along with a UI to explor
 
 | Proof | Informal Ground Truth | Formalization | Explorer |
 | --- | --- | --- | --- |
-| **Birch and Swinnerton-Dyer Conjecture** | Andrew Wiles, Clay Millennium Prize Problem (`proofs/bsd/ground_truth/birchswin.pdf`) | OpenAI `WeierstrassCurve.Affine.Rat.strongBSD` + Mathlib `d13f23b7` | [`proofs/bsd/`](proofs/bsd/README.md) |
+| **Birch and Swinnerton-Dyer Conjecture** | Andrew Wiles, Clay Millennium Prize Problem (`proofs/bsd/ground_truth/birchswin.pdf`) | OpenAI `WeierstrassCurve.Affine.Rat.strongBSD` + Mathlib `d13f23b7` | [`/bsd/`](https://math.autoground.org/bsd/) |
 
 ## Correspondence Vocabulary Convention
 
@@ -70,9 +70,13 @@ Each contract requirement must have exactly one category: a `corr/diverges` clai
 
 ## Structure
 
-- `index.html`, `ui/` — Static paper-first explorer (zero build step, KaTeX typesetting). The official paper sits on the left with extracted claim overlays; the Lean formalization sits on the right and stays linked to the selected claim.
-- `proofs/manifest.json` — Registry of proofs loaded by the explorer.
+- `index.html`, `ui/index.js` — Certificate catalog at `/`. Lists every proof in `proofs/manifest.json` and links to `/<id>/`.
+- `<id>/index.html` — Tiny static entry page for one proof. It loads the shared explorer in `ui/` with `data-proof-id="<id>"`. GitHub Pages serves both `/<id>/` and `/<id>`.
+- `ui/explorer.html`, `ui/app.js`, `ui/styles.css` — Shared paper-first explorer (zero build step, KaTeX typesetting). The official paper sits on the left with extracted claim overlays; the Lean formalization sits on the right and stays linked to the selected claim.
+- `proofs/manifest.json` — Registry of proofs loaded by the catalog and the explorer.
 - `proofs/<id>/` — Self-contained proof directory containing `.brief` certificates, ground-truth witnesses, Lean/Mathlib sources, generated `data.json`, an HTML rendering of the official paper (`paper.html`), and hardcoded claim-region mappings (`paper_regions.json`) in a format that Jev box-question output can replace later.
+- `scripts/sync_proof_pages.py` — Regenerates each `<id>/index.html` from `ui/explorer.html`.
+- `scripts/validate_site.py` — Checks that every manifest entry has data files and an explorer page.
 
 ## Preview Locally
 
@@ -80,9 +84,20 @@ Each contract requirement must have exactly one category: a `corr/diverges` clai
 python3 -m http.server 8000
 ```
 
-Then open `http://localhost:8000`.
+Then open `http://localhost:8000` for the catalog, or `http://localhost:8000/bsd/` for the BSD explorer.
 
 ## Adding a Proof
 
-1. Create `proofs/<id>/` with its `.brief` certificates, witnesses, and generated `data.json`.
-2. Add an entry for `<id>` to `proofs/manifest.json`.
+1. Create `proofs/<id>/` with its `.brief` certificates, witnesses, generated `data.json`, `paper.html`, and `paper_regions.json`.
+2. Add an entry for `<id>` to `proofs/manifest.json` with `id`, `title`, `subtitle`, `informalGroundTruth`, `formalization`, `dataPath`, and `basePath`.
+3. Write the explorer stub:
+   ```bash
+   python3 scripts/sync_proof_pages.py
+   ```
+   This creates `<id>/index.html` from `ui/explorer.html`. You can also copy `bsd/index.html` and change `data-proof-id` and the document title.
+4. Check the registry:
+   ```bash
+   python3 scripts/validate_site.py
+   python3 scripts/sync_proof_pages.py --check
+   ```
+5. Preview `http://localhost:8000/<id>/`.

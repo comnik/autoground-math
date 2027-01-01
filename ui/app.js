@@ -7,7 +7,7 @@
 (function () {
   "use strict";
 
-  const MANIFEST_URL = "proofs/manifest.json";
+  const MANIFEST_PATH = "proofs/manifest.json";
 
   const state = {
     manifest: null,
@@ -47,12 +47,44 @@
   const reverseToggle = document.getElementById("reverse-toggle");
   const reverseAudit = document.getElementById("reverse-audit");
 
+  function requestedProofId() {
+    const fromDom = document.documentElement.getAttribute("data-proof-id");
+    if (fromDom) return fromDom;
+    const parts = window.location.pathname.split("/").filter(Boolean);
+    if (!parts.length) return "";
+    const last = parts[parts.length - 1];
+    if (last === "index.html" && parts.length >= 2) return parts[parts.length - 2];
+    return last;
+  }
+
+  function siteRootUrl() {
+    const proofId = requestedProofId();
+    const url = new URL(window.location.href);
+    let path = url.pathname;
+    if (path.endsWith("/index.html")) path = path.slice(0, -"index.html".length);
+    if (!path.endsWith("/")) path += "/";
+    if (proofId) {
+      const suffix = `/${proofId}/`;
+      if (path.endsWith(suffix)) path = path.slice(0, -proofId.length - 1);
+    }
+    if (!path.endsWith("/")) path += "/";
+    return `${url.origin}${path}`;
+  }
+
+  function siteUrl(relPath) {
+    if (!relPath) return "";
+    if (/^(https?:)?\/\//i.test(relPath)) return relPath;
+    return new URL(String(relPath).replace(/^\/+/, ""), siteRootUrl()).href;
+  }
+
   function resolveAssetPath(relPath) {
     if (!relPath) return "";
     if (/^(https?:)?\/\//i.test(relPath) || relPath.startsWith("/")) return relPath;
     const base = (state.proofEntry && state.proofEntry.basePath) || "";
-    if (!base) return relPath;
-    return `${base.replace(/\/+$/, "")}/${relPath.replace(/^\/+/, "")}`;
+    const joined = base
+      ? `${base.replace(/\/+$/, "")}/${relPath.replace(/^\/+/, "")}`
+      : relPath;
+    return siteUrl(joined);
   }
 
   function escapeHtml(str) {
@@ -679,15 +711,37 @@
     fullFile.scrollIntoView({ block: "nearest" });
   }
 
+  function selectProofEntry() {
+    const proofs = (state.manifest && state.manifest.proofs) || [];
+    const requested = requestedProofId();
+    if (requested) {
+      const match = proofs.find((proof) => proof.id === requested);
+      if (match) return match;
+      throw new Error(`Unknown proof "${requested}"`);
+    }
+    const fallbackId = state.manifest && state.manifest.defaultProof;
+    return proofs.find((proof) => proof.id === fallbackId) || proofs[0];
+  }
+
+  function defaultClaimId() {
+    const claims = (state.regions && state.regions.claims) || [];
+    if (state.claimById.has("p1_ec_non_singular_proj")) return "p1_ec_non_singular_proj";
+    return (claims[0] && claims[0].id) || "";
+  }
+
   async function loadProof() {
-    const entry = state.manifest.proofs[0];
+    const entry = selectProofEntry();
+    if (!entry) throw new Error("No proof is registered in the manifest");
     state.proofEntry = entry;
     const base = entry.basePath;
+    const dataUrl = siteUrl(entry.dataPath);
+    const regionsUrl = siteUrl(`${base}/paper_regions.json`);
+    const paperUrl = siteUrl(`${base}/paper.html`);
 
     const [dataResp, regionsResp, paperResp] = await Promise.all([
-      fetch(entry.dataPath),
-      fetch(`${base}/paper_regions.json`),
-      fetch(`${base}/paper.html`),
+      fetch(dataUrl),
+      fetch(regionsUrl),
+      fetch(paperUrl),
     ]);
     if (!dataResp.ok) throw new Error(`Failed to load ${entry.dataPath}`);
     if (!regionsResp.ok) throw new Error(`Failed to load ${base}/paper_regions.json`);
@@ -717,8 +771,10 @@
     const initial =
       requested && state.claimById.has(requested)
         ? requested
-        : "p1_ec_non_singular_proj";
-    await selectClaim(initial, { scrollPaper: Boolean(requested), skipUrl: !requested });
+        : defaultClaimId();
+    if (initial) {
+      await selectClaim(initial, { scrollPaper: Boolean(requested), skipUrl: !requested });
+    }
   }
 
   function showLoadError(err) {
@@ -876,8 +932,9 @@
 
   async function boot() {
     try {
-      const resp = await fetch(MANIFEST_URL);
-      if (!resp.ok) throw new Error(`Failed to load ${MANIFEST_URL}`);
+      const manifestUrl = siteUrl(MANIFEST_PATH);
+      const resp = await fetch(manifestUrl);
+      if (!resp.ok) throw new Error(`Failed to load ${MANIFEST_PATH}`);
       state.manifest = await resp.json();
       await loadProof();
     } catch (err) {

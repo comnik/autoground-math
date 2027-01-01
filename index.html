@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>autoground math — Paper ↔ Lean Explorer</title>
-  <meta name="description" content="Paper-first explorer linking extracted claims on the official BSD statement to the Lean 4 formalization." />
+  <title>autoground math</title>
+  <meta name="description" content="Certificates tying Lean formalizations to informal problem statements, certified by autoground." />
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%232A2A2A'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-family='Georgia,serif' font-style='italic' font-size='36' fill='%23f8f8f8'%3E%E2%8A%A2%3C/text%3E%3C/svg%3E" />
 
@@ -12,65 +12,36 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
-
   <link rel="stylesheet" href="ui/styles.css" />
 </head>
-<body>
-  <div class="app">
-    <header class="topbar">
-      <div class="topbar-brand">
-        <span class="brand-mark">autoground math</span>
-        <h1 class="topbar-title" id="page-title">Loading…</h1>
-      </div>
-      <div class="status-strip" id="status-strip">
-        <span class="status-cert" id="status-cert">✓ Certified</span>
-        <div class="triage" id="triage" role="toolbar" aria-label="Claim triage"></div>
-      </div>
-      <div class="topbar-controls">
-        <button type="button" class="quiet-link" id="trust-pill" aria-expanded="false" aria-controls="trust-drawer">Trust boundary</button>
-        <button type="button" class="quiet-link" id="reverse-toggle" aria-pressed="false">Reverse audit</button>
-      </div>
+<body class="catalog-body">
+  <main class="catalog">
+    <header class="catalog-head">
+      <p class="brand-mark">autoground math</p>
+      <h1>Certificates</h1>
+      <p class="catalog-lede">
+        An autoground certificate is an informal proof that a Lean formalization matches its
+        natural-language problem statement. Each certificate below can be opened as a paper-first
+        explorer.
+      </p>
+      <p class="catalog-links">
+        <a href="https://autoground.org">autoground.org</a>
+        <a href="https://github.com/comnik/autoground-math">Repository</a>
+      </p>
     </header>
-    <div class="trust-drawer" id="trust-drawer" hidden></div>
 
-    <div class="workbench">
-      <section class="paper-pane" id="paper-pane" aria-label="Official paper">
-        <div class="paper-tools">
-          <button type="button" class="quiet-link view-btn is-active" data-view="html">Paper</button>
-          <button type="button" class="quiet-link view-btn" data-view="scan">Scan</button>
-          <a class="quiet-link" id="pdf-link" href="proofs/bsd/ground_truth/birchswin.pdf" target="_blank" rel="noopener">PDF</a>
-        </div>
-        <div class="paper-scroll" id="paper-scroll">
-          <div id="paper-html-root"></div>
-          <div id="paper-scan-root" hidden></div>
-        </div>
-      </section>
+    <section class="catalog-sheet" aria-labelledby="certificate-heading">
+      <h2 id="certificate-heading" class="catalog-sheet-title">Available certificates</h2>
+      <div id="certificate-list">
+        <p class="catalog-status">Loading certificates…</p>
+      </div>
+      <p class="catalog-status catalog-error" id="index-error" hidden></p>
+    </section>
+  </main>
 
-      <aside class="lean-pane" id="lean-pane" aria-label="Lean formalization">
-        <div class="rhs-stack" id="rhs-stack">
-          <section class="reverse-audit" id="reverse-audit" hidden></section>
-          <section class="inspector" id="inspector" aria-live="polite">
-            <p class="inspector-empty">Select a claim on the paper to see the theorem entry, Mathlib definitions, and certificate.</p>
-          </section>
-
-          <section class="full-file" id="full-file" hidden>
-            <div class="full-file-head">
-              <span>Full file</span>
-              <button type="button" class="quiet-link" id="full-file-close">Close</button>
-            </div>
-            <div class="file-tabs" id="file-tabs" role="tablist" aria-label="Lean source files"></div>
-            <div class="lean-scroll" id="lean-scroll">
-              <pre class="lean-code" id="lean-code" tabindex="0"></pre>
-            </div>
-          </section>
-        </div>
-      </aside>
-    </div>
-  </div>
-
-  <script src="ui/app.js"></script>
+  <noscript>
+    <p class="catalog-status">Enable JavaScript to list certificates from the manifest.</p>
+  </noscript>
+  <script src="ui/index.js"></script>
 </body>
 </html>
