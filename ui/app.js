@@ -31,9 +31,6 @@
   };
 
   const pageTitle = document.getElementById("page-title");
-  const statusCert = document.getElementById("status-cert");
-  const verdictEl = document.getElementById("verdict");
-  const verdictMark = document.getElementById("verdict-mark");
   const paperHtmlRoot = document.getElementById("paper-html-root");
   const paperScroll = document.getElementById("paper-scroll");
   const inspector = document.getElementById("inspector");
@@ -396,13 +393,6 @@
     const corrTotal = Number(summary.correspondenceTotal);
     const reasons = [];
 
-    if (!total || grounded < total || ungrounded.length) {
-      reasons.push(`${grounded}/${total || "?"} grounded`);
-    }
-    if (corrTotal && corrPassed < corrTotal) {
-      reasons.push(`correspondence ${corrPassed}/${corrTotal}`);
-    }
-
     const checkNames = [
       ["truth", "truth.brief"],
       ["lean_statement", "lean_statement.brief"],
@@ -412,6 +402,12 @@
       const passed = reportPassed(state.checkReports[key]);
       if (passed === false) reasons.push(`${label} check failed`);
     }
+    if (!total || grounded < total || ungrounded.length) {
+      reasons.push(`${grounded}/${total || "?"} claims grounded`);
+    }
+    if (corrTotal && corrPassed < corrTotal) {
+      reasons.push(`correspondence ${corrPassed}/${corrTotal}`);
+    }
 
     const valid = reasons.length === 0 && grounded === total && total > 0;
     return {
@@ -419,8 +415,7 @@
       grounded,
       total,
       reasons,
-      label: valid ? "Valid certificate" : "Invalid certificate",
-      detail: valid ? `${grounded}/${total} grounded` : reasons.join(" · ") || "Certificate checks did not pass",
+      detail: valid ? `${grounded}/${total} claims grounded` : reasons.join(", ") || "certificate checks did not pass",
     };
   }
 
@@ -466,11 +461,16 @@
     const informal = statementHeading(entry, documentMeta);
     const upstream = upstreamLabel(entry);
     const pdfHref = documentMeta.pdf ? resolveAssetPath(documentMeta.pdf) : "#";
+    const formalizationPhrase = `
+      <button type="button" class="heading-link" id="lean-link" title="${escapeHtml(entry.formalization || leanLabel)}">${escapeHtml(leanLabel)}</button>${
+        upstream && entry.formalizationUrl
+          ? ` from <a class="heading-link" id="upstream-link" href="${escapeHtml(entry.formalizationUrl)}" target="_blank" rel="noopener">${escapeHtml(upstream)}</a>`
+          : ""
+      }`;
+    const statementPhrase = `<a class="heading-link" id="pdf-link" href="${escapeHtml(pdfHref)}" target="_blank" rel="noopener" title="${escapeHtml(entry.informalGroundTruth || informal)}">${escapeHtml(informal)}</a>`;
 
-    verdictEl.dataset.state = verdict.valid ? "valid" : "invalid";
-    verdictMark.textContent = verdict.valid ? "✓" : "!";
-    statusCert.textContent = `${verdict.label} · ${verdict.detail}`;
     topbar.classList.toggle("is-invalid", !verdict.valid);
+    topbar.dataset.verdict = verdict.valid ? "valid" : "invalid";
 
     const claims = (state.regions && state.regions.claims) || [];
     const counts = { all: claims.length, direct: 0, divergence: 0, background: 0 };
@@ -481,23 +481,31 @@
       else counts.background += 1;
     }
 
-    pageTitle.innerHTML = `
-      Verifying
-      <button type="button" class="heading-link" id="lean-link" title="${escapeHtml(entry.formalization || leanLabel)}">${escapeHtml(leanLabel)}</button>${
-        upstream && entry.formalizationUrl
-          ? ` <a class="heading-link" id="upstream-link" href="${escapeHtml(entry.formalizationUrl)}" target="_blank" rel="noopener">${escapeHtml(upstream)}</a>`
-          : ""
-      }
-      against
-      <a class="heading-link" id="pdf-link" href="${escapeHtml(pdfHref)}" target="_blank" rel="noopener" title="${escapeHtml(entry.informalGroundTruth || informal)}">${escapeHtml(informal)}</a>,
-      highlighting
+    const filters = `
       <span class="heading-filters" id="triage" role="toolbar" aria-label="Claim triage">
         ${headingFilterChip("divergence", counts.divergence, "divergences", "divergence")}
         <span class="heading-sep" aria-hidden="true">|</span>
         ${headingFilterChip("background", counts.background, "bridges", "bridge")}
         <span class="heading-sep" aria-hidden="true">|</span>
         ${headingFilterChip("direct", counts.direct, "correspondences", "direct")}
-      </span>.`;
+      </span>`;
+
+    if (verdict.valid) {
+      pageTitle.innerHTML = `
+        <span class="heading-verdict is-valid"><span class="heading-check" aria-hidden="true">✓</span> Verified</span>
+        ${formalizationPhrase}
+        against
+        ${statementPhrase},
+        <span class="heading-tail">highlighting ${filters}.</span>`;
+    } else {
+      pageTitle.innerHTML = `
+        <span class="heading-verdict is-invalid">Could not verify</span>
+        ${formalizationPhrase}
+        against
+        ${statementPhrase}:
+        <span class="heading-failure">${escapeHtml(verdict.detail)}.</span>
+        <span class="heading-tail">Highlighting ${filters}.</span>`;
+    }
 
     const trust = (state.regions && state.regions.trustBoundary) || {};
     trustPill.setAttribute("aria-expanded", state.trustOpen ? "true" : "false");
@@ -506,6 +514,7 @@
     if (state.trustOpen) {
       trustDrawer.innerHTML = `
         <strong>Verified boundary.</strong> ${escapeHtml(trust.summary || "")}
+        <p class="trust-grounded">${escapeHtml(verdict.grounded)}/${escapeHtml(verdict.total)} claims grounded.</p>
         <ul>${(trust.details || []).map((d) => `<li>${escapeHtml(d)}</li>`).join("")}</ul>
       `;
     }
