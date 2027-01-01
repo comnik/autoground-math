@@ -72,7 +72,7 @@ Each contract requirement must have exactly one category: a `corr/diverges` clai
 
 - `index.html`, `ui/index.js` — Certificate catalog at `/`. Lists every proof in `proofs/manifest.json` and links to `/<id>/`.
 - `<id>/index.html` — Tiny static entry page for one proof. It loads the shared explorer in `ui/` with `data-proof-id="<id>"`. GitHub Pages serves both `/<id>/` and `/<id>`.
-- `ui/explorer.html`, `ui/app.js`, `ui/styles.css` — Shared paper-first explorer (zero build step, KaTeX typesetting). The official paper sits on the left with extracted claim overlays; the Lean formalization sits on the right and stays linked to the selected claim.
+- `ui/explorer.html`, `ui/app.js`, `ui/styles.css` — Shared paper-first explorer (zero build step, KaTeX typesetting). The official paper sits on the left with extracted claim overlays; the Lean formalization sits on the right and stays linked to the selected claim. The header reports the certificate verdict from `data.json` and the saved `autoground check` reports. A swap control puts Lean on the left for reverse navigation.
 - `proofs/manifest.json` — Registry of proofs loaded by the catalog and the explorer.
 - `proofs/<id>/` — Self-contained proof directory containing `.brief` certificates, ground-truth witnesses, Lean/Mathlib sources, generated `data.json`, an HTML rendering of the official paper (`paper.html`), and hardcoded claim-region mappings (`paper_regions.json`) in a format that Jev box-question output can replace later.
 - `scripts/sync_proof_pages.py` — Regenerates each `<id>/index.html` from `ui/explorer.html`.
